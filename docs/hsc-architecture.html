@@ -149,7 +149,7 @@ footer{padding:26px;text-align:center;color:var(--muted);font-size:13px;border-t
 <script>
 const features=[
  ['啟動與公開 API','main.js 沒有靜態 import，先同步佔用 window.Liko.HSC 再動態載入 app.js；app.js 註冊公開 API 後呼叫 initialize()。主程式與 loader 版本獨立，主程式版本號來自 package.json。',[['Bootstrap','防重複佔位與動態載入','main.js'],['App','公開 API 與入口','app.js'],['Init','等待 SDK、登入、設定，再安裝 Hooks 與卸載','core/core-init.js'],['Build','bootstrap 與應用兩個 chunk','../vite.config.js'],['Loader','正式與本機載入器','../loader.user.js,../loader.local.user.js']]],
- ['BC Hooks 與相容','Hook 分散在負責功能的模組內，共 20 個 BC 函式列入相容基準（R133）；掛鉤前先確認函式存在。每週比對 BC 原始碼雜湊並以 issue 通知。',[['Hooks','繪製、氛圍、座標錨點、高潮','core/hooks.js'],['Screen Guard','離開聊天室時清暫態效果','core/core-init.js'],['Checker','雜湊與存在性檢查','../scripts/check-bc-compat.mjs,../scripts/bc-compat-issue.mjs'],['Baseline','R133 函式雜湊基準','../scripts/bc-compat-baseline.json'],['Workflow','每週比對','../.github/workflows/bc-compat.yml'],['Tests','檢查器測試','../scripts/test-bc-compat.mjs'],['Docs','相容追蹤說明','../docs/automation.md']]],
+ ['BC Hooks 與相容','Hook 分散在負責功能的模組內，共 20 個 BC 函式列入相容基準（R134）；掛鉤前先確認函式存在。每週比對 BC 原始碼雜湊並以 issue 通知。',[['Hooks','繪製、氛圍、座標錨點、高潮','core/hooks.js'],['Screen Guard','離開聊天室時清暫態效果','core/core-init.js'],['Checker','雜湊與存在性檢查','../scripts/check-bc-compat.mjs,../scripts/bc-compat-issue.mjs'],['Baseline','R134 函式雜湊基準','../scripts/bc-compat-baseline.json'],['Workflow','每週比對','../.github/workflows/bc-compat.yml'],['Tests','檢查器測試','../scripts/test-bc-compat.mjs'],['Docs','相容追蹤說明','../docs/automation.md']]],
  ['設定與儲存','設定存 ExtensionSettings（LZString 壓縮，5 KB 警戒線），公告副本放 OnlineSharedSettings.HSC；本機備份依帳號分開，大量文本與上傳音檔存 IndexedDB liko-hsc。',[['Defaults','預設設定與常數','core/config.js'],['Data','深合併、驗證與舊版遷移','core/settings-data.js'],['Storage','讀寫、備份、匯出入、公告','core/storage.js'],['Tests','設定往返與遷移','../scripts/test-settings.mjs']]],
  ['語音觸發流程','以 MutationObserver 監看聊天紀錄偵測 [Voice] 與觸發詞（不是 hook ChatRoomMessage）；HSC 自己輸出的訊息帶標記而被略過；白名單驗證後交給效果流程。',[['Observer','聊天節點解析與白名單展開','ui/panel.js'],['Command','/hsc 指令','core/commands.js'],['Util','觸發入口與強度計算','util/util.js'],['Runner','只在聊天室內組合效果','effects/run.js'],['Tests','[Voice] 偽造與白名單隱私','../scripts/test-security.mjs']]],
  ['視覺效果','螺旋、電波、暗角、扭曲與粉紅暈染；催眠氛圍透過 Player.GetBlurLevel／GetTints 交給 BC 原生繪製管線，其餘效果掛在 #hsc-overlay，層級集中宣告。',[['Overlay','圖層順序宣告','util/zlayers.js'],['Geometry','畫布常數與幾何','util/geometry.js'],['Spiral','螺旋與電波','effects/spiral.js,effects/waves.js'],['Screen','暗角、扭曲與粉紅暈染','effects/vignette.js,effects/distort.js,effects/pink-flash.js'],['Atmosphere','模糊與淡紫染色','effects/atmosphere.js']]],
@@ -171,7 +171,7 @@ const PIPE=[
  ['功能／效果','logic','effects/ · hypno/ · expansion/ · util/ · core/commands.js'],
  ['資料','data','core/ 的 config、settings-data、storage · ExtensionSettings · IndexedDB liko-hsc'],
  ['通訊','net','core/net.js 隱藏訊息佇列（HSC_PermQuery、SetTexts、Hypnotized…）· OnlineSharedSettings.HSC'],
- ['BC 邊界','bc','Hook BC 函式（基準 R133 共 20 個），分散在 core/ effects/ hypno/ ui/'],
+ ['BC 邊界','bc','Hook BC 函式（基準 R134 共 20 個），分散在 core/ effects/ hypno/ ui/'],
  ['遊戲與其他玩家','verify','BC 伺服器、房內其他 HSC 玩家']
 ];
 

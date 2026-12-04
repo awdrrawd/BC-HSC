@@ -107,8 +107,9 @@ import { safeDisplayName, cleanStringList, clampNumber } from '../util/text.js';
             _registerHscScreen();
             // 假畫面沒有對應的 Screens/<Module>/HSC_ProfileEdit/Text_HSC_ProfileEdit.csv，
             // 讓 TextLoad 遇到我們的畫面時直接不呼叫 next()，跳過那次一定會 404 的抓取。
+            // R134 的 CommonSetScreenWrapped 會 await TextLoad().loadedPromise，回傳值需帶此欄位。
             modApi.hookFunction('TextLoad', 1, (args, next) => {
-                if (typeof CurrentScreen !== 'undefined' && CurrentScreen === HSC_SCREEN) return true;
+                if (typeof CurrentScreen !== 'undefined' && CurrentScreen === HSC_SCREEN) return { loadedPromise: Promise.resolve() };
                 return next(args);
             });
 
