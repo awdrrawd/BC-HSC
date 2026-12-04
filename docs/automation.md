@@ -39,7 +39,7 @@
 
 每週一對照 Bondage Club 原始碼，確認 HSC 掛鉤的 20 個 BC 函式仍存在、**函式內容與基準相同**，以及 `eslint.config.js` 的 BC 全域符號仍存在。差異只開或更新一則 `bc-compat` issue（內容沒變不重複打擾，差異消失自動關閉）；工作流程本身不會失敗，也不影響部署。本機：`BC_SOURCE_DIR=<BC 根目錄> npm run check:bc`。
 
-- 基準檔 `scripts/bc-compat-baseline.json` 記錄每個被 hook 函式的內容雜湊（原始碼 CRC32，CRLF 先正規化，與 ModSDK 的 `originalHash` 同一演算法），目前對應 BC **R133**。雜湊不同代表 BC 改動了該函式，請檢視 hook 行為是否仍正確。
+- 基準檔 `scripts/bc-compat-baseline.json` 記錄每個被 hook 函式的內容雜湊（原始碼 CRC32，CRLF 先正規化，與 ModSDK 的 `originalHash` 同一演算法），目前對應 BC **R134**。雜湊不同代表 BC 改動了該函式，請檢視 hook 行為是否仍正確。
 - 確認無誤後更新基準並提交：`node scripts/check-bc-compat.mjs --bc-dir <BC 原始碼> --update`。**每次新增、移除 hook 後也要更新**，否則下次檢查會列出「基準尚未收錄／已不再 hook」。
 - `Player.GetBlurLevel` 這類成員（定義在 `CharacterCreate` 內）頂層找不到時，改找任何位置的同名函式屬性，只用於偵測變動。
 - 執行期組出名稱的 hook（例如高潮函式候選）無法解析，須在旁邊加 `// bc-compat: any-of 名稱A 名稱B …`；依列出順序，第一個存在的就是實際被 hook 的目標，只記錄它的雜湊，全部不存在才算缺失。
