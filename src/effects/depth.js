@@ -11,6 +11,7 @@ import { addHypno } from '../hypno/hypno.js';
 import { playSoundCategory, triggerBreathSound } from './sound.js';
 import { getCatalystTexts, getChatHistoryLines, getOverlay, pickRandom, randInt, resolveMe } from '../util/util.js';
 import { HSC_Z } from '../util/zlayers.js';
+import { warnOnce } from '../util/diag.js';
 
     // ════════════════════════════════════════
     //  背景催眠深度循環（與 VOICE 觸發分離）
@@ -52,9 +53,9 @@ import { HSC_Z } from '../util/zlayers.js';
             if (E.pant)        triggerSteamParticles(true, true);   // 單一喘氣（人物身上）
             addArousal('depth');   // 日常干擾興奮值
             // 催眠值：開催眠動畫 → 先播特效、第 5 秒才漲（破百時清場播符咒）；否則即時漲
-            if (CONFIG.hypnoAnimEnabled) setTimeout(() => { try { if (active()) addHypno('depth'); } catch {} }, 5000); else addHypno('depth');
+            if (CONFIG.hypnoAnimEnabled) setTimeout(() => { try { if (active()) addHypno('depth'); } catch (err) { warnOnce('depth:runDepthEffect', err); } }, 5000); else addHypno('depth');
         } catch (e) {
-            console.warn('🐈‍⬛ [HSC] 深度效果錯誤:', e.message);
+            console.warn('🐈‍⬛ [HSC] 深度效果錯誤:', e);
         }
     }
 
@@ -102,7 +103,7 @@ import { HSC_Z } from '../util/zlayers.js';
                 const pool = ChatRoomCharacter.filter(c => c && c.Canvas && c.Canvas.width);
                 if (pool.length) srcChar = pool[Math.floor(Math.random() * pool.length)];
             }
-        } catch {}
+        } catch (err) { warnOnce('depth:depthGhostWhisperer', err); }
         const src = srcChar && srcChar.Canvas;
         if (!src || !src.width) return;
         const all = getCatalystTexts().concat(getChatHistoryLines()).filter(Boolean);
@@ -217,13 +218,13 @@ import { HSC_Z } from '../util/zlayers.js';
                             ctx.globalAlpha = _ghost.alpha;
                             ctx.drawImage(_ghostTemp, 0, 0);
                             ctx.globalAlpha = prevA;
-                        } catch {}
+                        } catch (err) { warnOnce('depth:hookGhostDraw', err); }
                     }
                 }
                 return next(args);
             });
         } catch (e) {
-            console.warn('🐈‍⬛ [HSC] DrawCharacter hook 失敗:', e.message);
+            console.warn('🐈‍⬛ [HSC] DrawCharacter hook 失敗:', e);
         }
     }
 

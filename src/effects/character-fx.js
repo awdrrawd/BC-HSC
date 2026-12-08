@@ -6,6 +6,7 @@ import { BODY_PANT_DY, DEPTH_PANT_EXTRA, HEAD_OFFSET, _cachedRect, _cachedScaleX
 import { getOverlay } from '../util/util.js';
 import { HSC_Z } from '../util/zlayers.js';
 import { hscServerSend } from '../core/net.js';
+import { warnOnce } from '../util/diag.js';
 
     // ════════════════════════════════════════
     //  8. 表情
@@ -85,7 +86,7 @@ import { hscServerSend } from '../core/net.js';
             const g = item?.Asset?.Group
                    || (typeof AssetGroupGet === 'function' ? AssetGroupGet(Player?.AssetFamily || 'Female3DCG', group) : null);
             if (g && Array.isArray(g.AllowExpression)) arr = [...g.AllowExpression];
-        } catch {}
+        } catch (err) { warnOnce('character-fx:getExpressionOptions', err); }
         if (!arr.includes(null)) arr = [null, ...arr];
         _exprOptCache[group] = arr;
         return arr;
@@ -112,7 +113,7 @@ import { hscServerSend } from '../core/net.js';
             const img = new Image();
             img.onload = () => cb(img);
             img.src = cv.toDataURL('image/webp', 0.9);
-        } catch {}
+        } catch (err) { warnOnce('character-fx:captureFaceImage', err); }
     }
 
     // ════════════════════════════════════════
@@ -171,7 +172,7 @@ function hypnoOrgasm(climax) {
         } else {
             if (typeof ActivitySetArousal === 'function') ActivitySetArousal(Player, 99);   // 邊緣：吊在臨界
         }
-    } catch (e) { console.warn('🐈‍⬛ [HSC] 催眠高潮觸發失敗:', e.message); }
+    } catch (e) { console.warn('🐈‍⬛ [HSC] 催眠高潮觸發失敗:', e); }
 }
 
 function addArousal(kind) {
@@ -202,7 +203,7 @@ function addArousal(kind) {
         try {
             // 主人的「禁止說話」規則同樣適用於自動說話
             if (typeof ChatRoomOwnerPresenceRule === 'function' && ChatRoomOwnerPresenceRule('BlockTalk', null)) return false;
-        } catch {}
+        } catch (err) { warnOnce('character-fx:sendGarbledChat', err); }
         let data = null;
         try {
             if (typeof ChatRoomGenerateChatRoomChatMessage === 'function') {
@@ -217,7 +218,7 @@ function addArousal(kind) {
                     data.Dictionary = [{ Effects: out.effects, Original: msg }];
                 }
             }
-        } catch (e) { console.warn('🐈‍⬛ [HSC] 堵嘴說話處理失敗:', e.message); }
+        } catch (e) { console.warn('🐈‍⬛ [HSC] 堵嘴說話處理失敗:', e); }
         if (!data) return false;   // 取不到 BC 的說話處理 → 不送，避免無視堵嘴
         try { ServerSend('ChatRoomChat', data); return true; } catch { return false; }
     }
@@ -325,7 +326,7 @@ function addArousal(kind) {
                         || (() => { const p = otherCharMouthScreenPos(C, dp); return { x: p.x, y: p.y + BODY_PANT_DY + DEPTH_PANT_EXTRA + 5 }; })();
                     if (m) _emitBreathPuff(overlay, { x: m.x, y: m.y, ss });
                 }
-            } catch {}
+            } catch (err) { warnOnce('character-fx:loop', err); }
             setTimeout(loop, breathIntervalMs(_otherPantInten[memberNum] || 1));
         };
         loop();

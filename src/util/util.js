@@ -2,6 +2,7 @@ import { transientEffects } from '../effects/lifecycle.js';
 import { CONFIG } from '../core/config.js';
 import { runEffect } from '../effects/run.js';
 import { HSC_Z } from './zlayers.js';
+import { warnOnce } from './diag.js';
 
     // ════════════════════════════════════════
     //  取得目前興奮度（0~100）
@@ -39,7 +40,7 @@ import { HSC_Z } from './zlayers.js';
             _bcxReminderCache = rule?.data?.customData?.reminderText ?? [];
             return _bcxReminderCache;
         } catch (e) {
-            console.warn('🐈‍⬛ [HSC] BCX 清單讀取失敗:', e.message);
+            console.warn('🐈‍⬛ [HSC] BCX 清單讀取失敗:', e);
             return (_bcxReminderCache = []);
         }
     }
@@ -144,7 +145,7 @@ import { HSC_Z } from './zlayers.js';
         try {
             await runEffect(item.text, item.isTest ?? false);
         } catch (e) {
-            console.error('🐈‍⬛ [HSC] 效果執行錯誤:', e.message);
+            console.error('🐈‍⬛ [HSC] 效果執行錯誤:', e);
         } finally {
             isEffectPlaying = false;
             if (effectQueue.length > 0) setTimeout(processQueue, 300);
@@ -178,7 +179,7 @@ import { HSC_Z } from './zlayers.js';
                 const l = TranslationLanguage.toLowerCase();
                 return l === 'cn' || l === 'tw';
             }
-        } catch {}
+        } catch (err) { warnOnce('util:isZh', err); }
         return (navigator.language || '').toLowerCase().startsWith('zh');
     }
 

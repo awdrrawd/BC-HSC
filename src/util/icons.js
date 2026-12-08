@@ -1,3 +1,4 @@
+import { warnOnce } from './diag.js';
 // ════════════════════════════════════════
 //  HSC module: icons.js
 //  註冊按鈕圖示：HSC-iconW（白底用）/ HSC-iconB（黑底用）
@@ -72,7 +73,7 @@ export function loadHscImage(name, onReady) {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     let stage = 0;   // 0=CDN 中 / 1=已回退 Pages / 2=放棄
-    img.addEventListener('load', () => { try { onReady && onReady(img); } catch {} });
+    img.addEventListener('load', () => { try { onReady && onReady(img); } catch (err) { warnOnce('icons:loadHscImage', err); } });
     img.addEventListener('error', () => {
         if (stage === 0) { stage = 1; img.src = assetUrl(name); }   // CDN 失敗 → Pages（仍保留 crossOrigin）
         else { stage = 2; }                                          // 都失敗 → 放棄，維持乾淨

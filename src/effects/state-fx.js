@@ -14,6 +14,7 @@ import { getOverlay, extractChatText, randInt } from '../util/util.js';
 import { bcToScreen, getPlayerHeadScreenPos, refreshCanvasCache } from '../util/geometry.js';
 import { HSC_Z } from '../util/zlayers.js';
 import { ui } from '../expansion/i18n.js';
+import { warnOnce } from '../util/diag.js';
 
 const _FONT = '"Noto Sans TC", "Microsoft JhengHei", sans-serif';
 // 黑邊（四向實心描邊）+ 對應顏色光暈 —— 不論字色都保證可讀
@@ -212,7 +213,7 @@ function _addLocalLine(text) {
         el.textContent = text;
         log.appendChild(el);
         log.scrollTop = log.scrollHeight;
-    } catch {}
+    } catch (err) { warnOnce('state-fx:_addLocalLine', err); }
 }
 
 // 回傳 true → 呼叫端應攔截該訊息（不顯示原本的進出訊息）

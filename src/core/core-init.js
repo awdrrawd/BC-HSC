@@ -18,6 +18,7 @@ import { hookProfileButton, hookRemoteEdit, registerPreferenceScreen } from '../
 import { HSCDB, loadSettings, publishSharedSettings, waitForExtensionSettings } from './storage.js';
 import { injectStyles } from '../ui/styles.js';
 import { clearBCXCache, startLoginTriggerGuard } from '../util/util.js';
+import { warnOnce } from '../util/diag.js';
 
     // ════════════════════════════════════════
     //  等待工具
@@ -78,9 +79,9 @@ import { clearBCXCache, startLoginTriggerGuard } from '../util/util.js';
     function clearTransientEffects() {
         transientEffects.stop();
         forcedEffects.stop();
-        try { updateCrowd(false); } catch {}
-        try { stopHypnoAnim(); } catch {}
-        try { updateHeadTalisman(); } catch {}   // 非 ChatRoom → want=false → 收起
+        try { updateCrowd(false); } catch (err) { warnOnce('core-init:clearTransientEffects', err); }
+        try { stopHypnoAnim(); } catch (err) { warnOnce('core-init:clearTransientEffects#2', err); }
+        try { updateHeadTalisman(); } catch (err) { warnOnce('core-init:clearTransientEffects#3', err); }   // 非 ChatRoom → want=false → 收起
         const overlay = document.getElementById('hsc-overlay');
         if (overlay) overlay.innerHTML = '';
         const canvas = document.getElementById('MainCanvas') || document.querySelector('canvas');
@@ -94,8 +95,8 @@ import { clearBCXCache, startLoginTriggerGuard } from '../util/util.js';
             started = true;
             clearBCXCache();
             setupDOMObserver();
-            try { publishSharedSettings(); } catch {}
-            try { if (isForced()) { updateCrowd(true); updateHeadTalisman(); } } catch {}
+            try { publishSharedSettings(); } catch (err) { warnOnce('core-init:enter', err); }
+            try { if (isForced()) { updateCrowd(true); updateHeadTalisman(); } } catch (err) { warnOnce('core-init:enter#2', err); }
         };
         // 即使載入時已在聊天室，仍須註冊後續離房與重進的生命週期。
         modApi.hookFunction('ChatRoomRun', 0, (args, next) => {
@@ -131,7 +132,7 @@ import { clearBCXCache, startLoginTriggerGuard } from '../util/util.js';
                 repository: 'https://github.com/awdrrawd/BC-HSC',
             }));
         } catch (e) {
-            console.error('🐈‍⬛ [HSC] ❌ registerMod 失敗:', e.message);
+            console.error('🐈‍⬛ [HSC] ❌ registerMod 失敗:', e);
             return;
         }
         console.log(`🐈‍⬛ [HSC] ✅ v${MOD_VER} loaded`);
@@ -154,7 +155,7 @@ import { clearBCXCache, startLoginTriggerGuard } from '../util/util.js';
         await waitForExtensionSettings();
         // ★ 先把伺服器公告的上次催眠狀態存起來（要在 publishSharedSettings 覆寫前先讀）
         let _savedHypno = null;
-        try { _savedHypno = Player?.OnlineSharedSettings?.[ES_KEY]?.hypno || null; } catch {}
+        try { _savedHypno = Player?.OnlineSharedSettings?.[ES_KEY]?.hypno || null; } catch (err) { warnOnce('core-init:initialize', err); }
         // 還原設定 + 開啟本地 DB + 對外公告
         loadSettings();
         await HSCDB.open();
@@ -169,19 +170,19 @@ import { clearBCXCache, startLoginTriggerGuard } from '../util/util.js';
                 // 催眠系統已停用（總開關或催眠狀態關）卻殘留公告 → 不還原，改公告清除，
                 //  否則他人頭上會一直殘留進度球/符咒（停用者自己看不到，難以察覺）。
                 if (CONFIG.enabled && CONFIG.hypnoEnabled) restoreHypnoState(hs.v, hs.f, hs.r, hs.inf);
-                else { try { disableHypno(); } catch {} }
+                else { try { disableHypno(); } catch (err) { warnOnce('core-init:initialize#3', err); } }
             }
-        } catch {}
+        } catch (err) { warnOnce('core-init:initialize#2', err); }
         // 資料保險：頁面關閉/重整前，強制送出 BC 帳號更新佇列。
         //  BC 的 ServerAccountUpdate 對 OnlineSharedSettings 等是 debounce ~2 秒且「沒有 unload flush」，
         //  關頁/重連若落在這 2 秒內，剛改的資料就永遠不會送出 → 看起來像被清空。這裡補上 flush。
         try {
             if (typeof window !== 'undefined' && !window._hscUnloadFlush) {
-                window._hscUnloadFlush = () => { try { if (typeof ServerAccountUpdate?.SyncToServer === 'function') ServerAccountUpdate.SyncToServer(); } catch {} };
+                window._hscUnloadFlush = () => { try { if (typeof ServerAccountUpdate?.SyncToServer === 'function') ServerAccountUpdate.SyncToServer(); } catch (err) { warnOnce('core-init:_hscUnloadFlush', err); } };
                 window.addEventListener('pagehide', window._hscUnloadFlush);
                 window.addEventListener('beforeunload', window._hscUnloadFlush);
             }
-        } catch {}
+        } catch (err) { warnOnce('core-init:initialize#4', err); }
 
         if (modApi) {
             try {
@@ -194,7 +195,7 @@ import { clearBCXCache, startLoginTriggerGuard } from '../util/util.js';
                         stopDOMObserver();
                         if (_screenGuard)      { clearInterval(_screenGuard); _screenGuard = null; }
                         if (_screenGuardUnhook) { try { _screenGuardUnhook(); } catch {} _screenGuardUnhook = null; }
-                        try { stopHypnoAnim(); updateHeadTalisman(); } catch {}
+                        try { stopHypnoAnim(); updateHeadTalisman(); } catch (err) { warnOnce('core-init:initialize#5', err); }
                         if (_depthTimer)       { clearInterval(_depthTimer); setDepthTimer(null); }
                         removePanel();
                         const overlay = document.getElementById('hsc-overlay');

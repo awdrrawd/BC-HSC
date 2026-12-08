@@ -5,6 +5,7 @@ import { soundUrl, fetchAsset } from '../util/icons.js';
 import { EXT } from '../ui/preference.js';
 import { HSCDB, saveSettings } from '../core/storage.js';
 import { T } from '../util/util.js';
+import { warnOnce } from '../util/diag.js';
 
     // ════════════════════════════════════════
     //  聲音系統
@@ -129,7 +130,7 @@ import { T } from '../util/util.js';
                 sources.add(src);
                 if (stopPrev) _previewSrc = src;
                 src.onended = () => { sources.delete(src); src.disconnect(); g.disconnect(); if (_previewSrc === src) _previewSrc = null; };
-            } catch {}
+            } catch (err) { warnOnce('sound:playSoundEntry', err); }
         });
     }
     // 播放某分類的隨機一個（hypno/climax/depth/voice）；無設定回傳 false
