@@ -7,6 +7,7 @@
 // ════════════════════════════════════════
 
 import { modApi } from '../core/config.js';
+import { warnOnce } from '../util/diag.js';
 
 // 取觸發者名稱（送出時作為 {0} 代入；接收端顯示時已由引擎替換）
 function _senderName() {
@@ -17,14 +18,14 @@ function _senderName() {
 // 安裝接收端 hook（共用引擎內部只裝一次；多插件共用同一個 ChatRoomMessage hook）
 export function hookL10n() {
     try { window.Liko?.__Sys_L10N__?.install(modApi); }
-    catch (e) { console.warn('🐈‍⬛ [HSC] L10N install 失敗:', e.message); }
+    catch (e) { console.warn('🐈‍⬛ [HSC] L10N install 失敗:', e); }
 }
 
 // 發一條在地化系統 Action：底本走英文，另夾帶 Liko_L10N 標記讓接收端依語言替換。
 //  key 對應 HSC-l10n.js 內的字串；{0} 由觸發者名稱代入。
 export function sendLocalizedAction(key) {
     try { window.Liko?.__Sys_L10N__?.send('HSC', key, _senderName()); }
-    catch {}
+    catch (err) { warnOnce('l10n:sendLocalizedAction', err); }
 }
 
 // 測試指令：送一條 l10n_test（各端會依自己語言即時顯示）。console 用 window.Liko.HSC.l10nTest()

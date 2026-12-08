@@ -6,6 +6,7 @@ import { applyDepthLoop } from '../effects/depth.js';
 import { ui } from '../expansion/i18n.js';
 import { resolveWhitelistNumbers } from '../ui/panel.js';
 import { hscServerSend } from './net.js';
+import { warnOnce } from '../util/diag.js';
 
     // ════════════════════════════════════════
     //  儲存層
@@ -62,10 +63,10 @@ import { hscServerSend } from './net.js';
                 const s = JSON.parse(raw);
                 CONFIG.sounds = mergeDefaults(makeDefaultConfig().sounds, s);
             }
-        } catch {}
+        } catch (err) { warnOnce('storage:loadSounds', err); }
     }
     function saveSounds() {
-        try { localStorage.setItem(SND_LS_KEY, JSON.stringify(CONFIG.sounds)); } catch {}
+        try { localStorage.setItem(SND_LS_KEY, JSON.stringify(CONFIG.sounds)); } catch (err) { warnOnce('storage:saveSounds', err); }
     }
 
     // 等待 ExtensionSettings 由伺服器載入（最多 ~15 秒）
@@ -97,21 +98,21 @@ import { hscServerSend } from './net.js';
         else if (bkSaved)                 { saved = bkSaved; rawUsed = bkRaw; restoreToAccount = esTs < bkTs; }  // 備份較新 → 用備份（並補回帳號）
         else if (esSaved)                 { saved = esSaved; rawUsed = esRaw; }                       // 只有帳號
         let loaded = false;
-        if (saved) { try { _applySaved(saved); loaded = true; } catch (e) { console.warn('🐈‍⬛ [HSC] 設定套用失敗:', e.message); } }
+        if (saved) { try { _applySaved(saved); loaded = true; } catch (e) { console.warn('🐈‍⬛ [HSC] 設定套用失敗:', e); } }
         if (!loaded) setConfig(makeDefaultConfig());   // 全新帳號：用預設
         _settingsLoaded = true;                        // ← 之後才允許存檔
         loadSounds();   // 音效改從 localStorage（跨帳號共用）
         setExpressionSets(CONFIG.expressionSets);
         // 讓帳號與備份都同步為「較新的那份」
         if (loaded && rawUsed) {
-            try { localStorage.setItem(_backupKey(), rawUsed); } catch {}   // 刷新備份
+            try { localStorage.setItem(_backupKey(), rawUsed); } catch (err) { warnOnce('storage:loadSettings', err); }   // 刷新備份
             if (restoreToAccount) {
                 try {
                     if (!Player.ExtensionSettings) Player.ExtensionSettings = {};
                     Player.ExtensionSettings[ES_KEY] = rawUsed;
                     if (typeof ServerPlayerExtensionSettingsSync === 'function') ServerPlayerExtensionSettingsSync(ES_KEY);
                     console.log(`🐈‍⬛ [HSC] ⚠️ 帳號資料落後/遺失（帳號 ts=${esTs} < 備份 ts=${bkTs}），已從本機備份還原並補回帳號`);
-                } catch {}
+                } catch (err) { warnOnce('storage:loadSettings#2', err); }
             }
         }
     }
@@ -135,11 +136,11 @@ import { hscServerSend } from './net.js';
                 if (typeof ServerPlayerExtensionSettingsSync === 'function') {
                     ServerPlayerExtensionSettingsSync(ES_KEY);
                 }
-                try { localStorage.setItem(_backupKey(), compressed); } catch {}   // 同步本機備份
+                try { localStorage.setItem(_backupKey(), compressed); } catch (err) { warnOnce('storage:doSave', err); }   // 同步本機備份
                 saveSounds();   // 音效另存 localStorage（跨帳號共用）
                 setExpressionSets(CONFIG.expressionSets);
             } catch (e) {
-                console.warn('🐈‍⬛ [HSC] 設定儲存失敗:', e.message);
+                console.warn('🐈‍⬛ [HSC] 設定儲存失敗:', e);
             }
         };
         if (immediate) { if (_saveTimer) { clearTimeout(_saveTimer); _saveTimer = null; } doSave(); return; }
@@ -178,7 +179,7 @@ import { hscServerSend } from './net.js';
             //  極小訊息、去重＋節流佇列；不依賴 BC 是否把 OSS re-sync 到房間，涵蓋 $friend 等不觸發角色同步的變更。
             _broadcastPermChanged();
         } catch (e) {
-            console.warn('🐈‍⬛ [HSC] OnlineSharedSettings 公告失敗:', e.message);
+            console.warn('🐈‍⬛ [HSC] OnlineSharedSettings 公告失敗:', e);
         }
     }
 
@@ -191,7 +192,7 @@ import { hscServerSend } from './net.js';
             try {
                 const inRoom = (typeof ServerPlayerIsInChatRoom === 'function') ? ServerPlayerIsInChatRoom() : true;
                 if (inRoom) hscServerSend('HSC_Changed', [{ Tag: 'HSC_Changed' }], { dedupeKey: 'changed', dedupeMs: 500 });
-            } catch {}
+            } catch (err) { warnOnce('storage:_broadcastPermChanged', err); }
         }, 200);
     }
 
@@ -216,7 +217,7 @@ import { hscServerSend } from './net.js';
             _hypnoPubKey = key;
             _hypnoPubForced = payload.f;
             _hypnoPubAt = Date.now();
-        } catch {}
+        } catch (err) { warnOnce('storage:_pushHypno', err); }
     }
     function publishHypnoState(v, forced, color, style, immediate = false, remSec = 0, inf = false, baseSec = 0) {
         try {
@@ -236,7 +237,7 @@ import { hscServerSend } from './net.js';
                 // 節流中：排一次尾端公告，確保最終狀態一定送出
                 _hypnoPubTimer = setTimeout(() => { _hypnoPubTimer = null; _pushHypno(payload, key); }, 6000 - gap);
             }
-        } catch {}
+        } catch (err) { warnOnce('storage:publishHypnoState', err); }
     }
 
     // ── IndexedDB（本機上傳音效 / 大量文本）──
@@ -300,7 +301,7 @@ import { hscServerSend } from './net.js';
             setTimeout(() => URL.revokeObjectURL(url), 1000);
             printChat(ui('exportDone'), 6000);
         } catch (e) {
-            console.warn('🐈‍⬛ [HSC] 匯出失敗:', e.message);
+            console.warn('🐈‍⬛ [HSC] 匯出失敗:', e);
         }
     }
 
@@ -319,7 +320,7 @@ import { hscServerSend } from './net.js';
                     applySettings(saved);
                     printChat(ui('importDone'), 6000);
                 } catch (e) {
-                    console.warn('🐈‍⬛ [HSC] 匯入失敗:', e.message);
+                    console.warn('🐈‍⬛ [HSC] 匯入失敗:', e);
                     printChat('⚠️ HSC 設定匯入失敗：' + e.message, 8000);
                 }
             };

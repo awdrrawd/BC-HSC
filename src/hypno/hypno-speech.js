@@ -12,6 +12,7 @@ import { CONFIG, modApi } from '../core/config.js';
 import { isForced } from './hypno.js';
 import { sendLocalizedAction } from '../expansion/l10n.js';
 import { resolveMe, pickRandom } from '../util/util.js';
+import { warnOnce } from '../util/diag.js';
 
 let _busy = false;
 
@@ -25,7 +26,7 @@ function sendChat(text) {
         } else if (typeof ServerSend === 'function') {
             ServerSend('ChatRoomChat', { Type: 'Chat', Content: String(text) });
         }
-    } catch {}
+    } catch (err) { warnOnce('hypno-speech:sendChat', err); }
 }
 
 // 自慰：優先跑 BC 的 MasturbateHand 活動（會自動發訊息）；無法執行則發 Action 描述
@@ -43,7 +44,7 @@ function doMasturbate() {
                 if (group) { ActivityRun(Player, Player, group, { Activity: act, Group: gName }, true); return; }
             }
         }
-    } catch {}
+    } catch (err) { warnOnce('hypno-speech:doMasturbate', err); }
     sendLocalizedAction('hs_lewdFallback');   // 無法執行活動 → 文字描述
 }
 
@@ -59,7 +60,7 @@ export function maybeInterceptHypnoSpeech() {
     // 只攔「一般說話」：略過指令(/)、OOC(( )、表情(*)、指令(.)
     if (/^[/(*.]/.test(t)) return false;
     // 悄悄話（有指定對象）不攔
-    try { if (typeof ChatRoomTargetMemberNumber === 'number' && ChatRoomTargetMemberNumber >= 0) return false; } catch {}
+    try { if (typeof ChatRoomTargetMemberNumber === 'number' && ChatRoomTargetMemberNumber >= 0) return false; } catch (err) { warnOnce('hypno-speech:maybeInterceptHypnoSpeech', err); }
 
     const low = t.toLowerCase();
     // 允許說的話：整句剛好符合 → 不陷入思考，照常說出（清醒詞自己說無效，故不特別處理）
@@ -88,7 +89,7 @@ export function maybeInterceptHypnoSpeech() {
                 sendLocalizedAction('hs_lewd');
                 doMasturbate();
             }
-        } catch {}
+        } catch (err) { warnOnce('hypno-speech:maybeInterceptHypnoSpeech#2', err); }
         finally { _busy = false; }
     }, 2000);
     return true;
@@ -103,6 +104,6 @@ export function hookHypnoSpeech() {
             return next(args);
         });
     } catch (e) {
-        console.warn('🐈‍⬛ [HSC] 催眠說話攔截 hook 失敗:', e.message);
+        console.warn('🐈‍⬛ [HSC] 催眠說話攔截 hook 失敗:', e);
     }
 }

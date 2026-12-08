@@ -5,6 +5,7 @@ import { triggerClimaxEffect } from '../effects/climax.js';
 import { _charAnchor, _charDrawPos, playerDrawPos, pruneStaleCharPositions } from '../util/geometry.js';
 import { drawHypnoStatusForChar } from '../hypno/hypno-orb.js';
 import { effectScale } from '../util/util.js';
+import { warnOnce } from '../util/diag.js';
 
     // ════════════════════════════════════════
     //  Hook ChatRoomCharacterViewDrawOverlay
@@ -31,7 +32,7 @@ import { effectScale } from '../util/util.js';
                 // 催眠進度球：自己讀執行期值、他人讀 OnlineSharedSettings（畫在 LSCG 狀態上方）
                 //  跟隨 BC 的隱藏圖示狀態：ChatRoomHideIconState >= 2 時一併隱藏（與原生 icon 一致）
                 if (typeof ChatRoomHideIconState === 'undefined' || ChatRoomHideIconState < 2) {
-                    try { drawHypnoStatusForChar(character, charX, charY, zoom); } catch {}
+                    try { drawHypnoStatusForChar(character, charX, charY, zoom); } catch (err) { warnOnce('hooks:hookDrawCharacter', err); }
                 }
                 // 用 MemberNumber 比對，比 IsPlayer() 更可靠
                 const isMe = character?.MemberNumber != null &&
@@ -51,7 +52,7 @@ import { effectScale } from '../util/util.js';
                 return result;
             });
         } catch (e) {
-            console.warn('🐈‍⬛ [HSC] ⚠️ ChatRoomCharacterViewDrawOverlay hook 失敗:', e.message);
+            console.warn('🐈‍⬛ [HSC] ⚠️ ChatRoomCharacterViewDrawOverlay hook 失敗:', e);
         }
     }
 
@@ -78,7 +79,7 @@ import { effectScale } from '../util/util.js';
                 return t ? base.concat([t]) : base;
             });
         } catch (e) {
-            console.warn('🐈‍⬛ [HSC] 氛圍 hook 失敗:', e.message);
+            console.warn('🐈‍⬛ [HSC] 氛圍 hook 失敗:', e);
         }
     }
 
@@ -183,11 +184,11 @@ import { effectScale } from '../util/util.js';
                         _charAnchor[C.MemberNumber] = { x: X, y: Y, zoom: Zoom, t: now };
                         if (now - _lastPrune > 30000) { _lastPrune = now; pruneStaleCharPositions(60000, now); }
                     }
-                } catch {}
+                } catch (err) { warnOnce('hooks:hookCharAnchor', err); }
                 return r;
             });
         } catch (e) {
-            console.warn('🐈‍⬛ [HSC] ⚠️ DrawCharacter 座標記錄 hook 失敗:', e.message);
+            console.warn('🐈‍⬛ [HSC] ⚠️ DrawCharacter 座標記錄 hook 失敗:', e);
         }
     }
 

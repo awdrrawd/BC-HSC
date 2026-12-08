@@ -14,7 +14,7 @@
     "prebuild": "node scripts/copy-assets.mjs",
     "build": "vite build",
     "lint": "eslint . --max-warnings 0",
-    "test": "node scripts/test-lifecycle.mjs && node scripts/test-settings.mjs && node scripts/test-expressions.mjs && node scripts/test-preference-layout.mjs && node scripts/test-security.mjs && node scripts/test-bc-compat.mjs && node scripts/check-translations.mjs",
+    "test": "node scripts/test-diag.mjs && node scripts/test-lifecycle.mjs && node scripts/test-settings.mjs && node scripts/test-expressions.mjs && node scripts/test-preference-layout.mjs && node scripts/test-security.mjs && node scripts/test-bc-compat.mjs && node scripts/check-translations.mjs",
     "check": "npm run lint && npm test && npm run build",
     "check:bc": "node scripts/check-bc-compat.mjs",
     "sync:i18n": "node scripts/sync-i18n.mjs",

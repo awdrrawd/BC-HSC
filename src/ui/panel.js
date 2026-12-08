@@ -9,6 +9,7 @@ import { preloadSounds } from '../effects/sound.js';
 import { handleStateChatFx } from '../effects/state-fx.js';
 import { saveSettings } from '../core/storage.js';
 import { T, TOGGLE_LABELS, extractChatText, triggerVoiceEffect } from '../util/util.js';
+import { warnOnce } from '../util/diag.js';
 
     // ════════════════════════════════════════
     //  HSC 控制面板
@@ -62,7 +63,7 @@ import { T, TOGGLE_LABELS, extractChatText, triggerVoiceEffect } from '../util/u
             try {
                 if (typeof PreferenceSubscreenExtensionsOpen === 'function')
                     PreferenceSubscreenExtensionsOpen(PREF_ID);
-            } catch {}
+            } catch (err) { warnOnce('panel:gearBtn', err); }
         });
         gearBtn.title = T('開啟設定頁','Open settings');
 
@@ -268,7 +269,7 @@ import { T, TOGGLE_LABELS, extractChatText, triggerVoiceEffect } from '../util/u
     // ── 白名單代號展開（$owner=主人 Player.Ownership；$lover=愛人 Player.Lovership + AFC）──
     function getOwnerNumbers() {
         const out = [];
-        try { const o = Player?.Ownership; if (o && o.MemberNumber != null) out.push(Number(o.MemberNumber)); } catch {}
+        try { const o = Player?.Ownership; if (o && o.MemberNumber != null) out.push(Number(o.MemberNumber)); } catch (err) { warnOnce('panel:getOwnerNumbers', err); }
         return out;
     }
     function getLoverNumbers() {
@@ -278,7 +279,7 @@ import { T, TOGGLE_LABELS, extractChatText, triggerVoiceEffect } from '../util/u
             const ls = Player?.Lovership;
             if (Array.isArray(ls)) ls.forEach(o => { if (o && o.MemberNumber != null) out.push(Number(o.MemberNumber)); });
             else if (ls && ls.MemberNumber != null) out.push(Number(ls.MemberNumber));
-        } catch {}
+        } catch (err) { warnOnce('panel:getLoverNumbers', err); }
         // AFC 擴充：Player.ExtensionSettings.AFC.l[] 每筆第一個元素是 ID
         try {
             const raw = Player?.ExtensionSettings?.AFC;
@@ -288,7 +289,7 @@ import { T, TOGGLE_LABELS, extractChatText, triggerVoiceEffect } from '../util/u
                 catch { const d = (typeof LZString !== 'undefined') && LZString.decompressFromBase64(raw); if (d) obj = JSON.parse(d); }
                 if (obj && Array.isArray(obj.l)) obj.l.forEach(e => { if (Array.isArray(e) && e[0] != null) out.push(Number(e[0])); });
             }
-        } catch {}
+        } catch (err) { warnOnce('panel:getLoverNumbers#2', err); }
         return out;
     }
     function getFriendNumbers() {
@@ -392,7 +393,7 @@ import { T, TOGGLE_LABELS, extractChatText, triggerVoiceEffect } from '../util/u
                     if (!(node instanceof HTMLElement)) continue;
                     maybeFadeChatNode(node);   // 訊息浮現視窗內 → 新訊息字體慢慢浮現
                     handleChatNode(node);
-                    try { handleStateChatFx(node); } catch {}   // 強控中：彈幕 / 訊息妨礙
+                    try { handleStateChatFx(node); } catch (err) { warnOnce('panel:setupDOMObserver', err); }   // 強控中：彈幕 / 訊息妨礙
                 }
             }
         });

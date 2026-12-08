@@ -8,6 +8,7 @@ import { CONFIG } from '../core/config.js';
 import { assetUrl, imageUrl } from '../util/icons.js';
 import { getOverlay } from '../util/util.js';
 import { HSC_Z } from '../util/zlayers.js';
+import { warnOnce } from '../util/diag.js';
 
 const CROWD_URL = imageUrl('HSC-crowd1.png');   // CDN 優先（純 DOM 顯示，非畫布，不涉汙染）
 let _crowdEl = null;
@@ -18,7 +19,7 @@ function _inDialog() {
     try {
         if (typeof CurrentCharacter !== 'undefined' && CurrentCharacter != null) return true;
         if (typeof CurrentScreen !== 'undefined' && CurrentScreen !== 'ChatRoom') return true;
-    } catch {}
+    } catch (err) { warnOnce('crowd:_inDialog', err); }
     return false;
 }
 function _crowdVisLoop() {
@@ -43,7 +44,7 @@ function _placeCrowd(el) {
 
 // show=true 且 CONFIG.crowd → 顯示；否則淡出移除。可安全重複呼叫（永不丟例外）。
 export function updateCrowd(show) {
-    try { _updateCrowd(show); } catch (e) { console.warn('🐈‍⬛ [HSC] 人群更新失敗:', e.message); }
+    try { _updateCrowd(show); } catch (e) { console.warn('🐈‍⬛ [HSC] 人群更新失敗:', e); }
 }
 function _updateCrowd(show) {
     if (show && CONFIG.crowd) {

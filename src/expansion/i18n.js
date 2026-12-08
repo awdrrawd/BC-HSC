@@ -27,7 +27,7 @@ import { assetUrl } from '../util/icons.js';
                 // 每支語言檔同時註冊 UI 與 L10N，只需載入一次。
                 await eng.ensure(I18N_NS, urlMap, lang);
             }
-        } catch (e) { console.warn('🐈‍⬛ [HSC] i18n 載入失敗，改用中文原文:', e.message); }
+        } catch (e) { console.warn('🐈‍⬛ [HSC] i18n 載入失敗，改用中文原文:', e); }
     }
     // 玩家在設定頁「切換語言」時呼叫：按需抓「新語言」的字庫檔（初始化只載了當時語言＋EN，
     //  沒抓的語言原本會退回英文——這裡補抓後，畫面下一幀就會顯示該語言）。URL 去重不會重抓已載入的。
@@ -38,7 +38,7 @@ import { assetUrl } from '../util/icons.js';
             const lang = (sel && sel !== 'auto') ? sel : hscLang();
             const urlMap = _stringsUrlMap();
             await eng.ensure(I18N_NS, urlMap, lang);
-        } catch (e) { console.warn('🐈‍⬛ [HSC] 切換語言載入失敗:', e.message); }
+        } catch (e) { console.warn('🐈‍⬛ [HSC] 切換語言載入失敗:', e); }
     }
     // 可選語言（auto = 依遊戲語系）
     const HSC_LANGS = ['auto', 'TW', 'CN', 'EN', 'JA', 'KO', 'DE', 'FR', 'ES', 'VI', 'RU', 'UA'];

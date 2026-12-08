@@ -4,6 +4,7 @@ import { ui } from '../expansion/i18n.js';
 import { _panel, buildPanel, removePanel } from '../ui/panel.js';
 import { T, triggerVoiceEffect } from '../util/util.js';
 import { wake } from '../hypno/hypno.js';
+import { warnOnce } from '../util/diag.js';
 
     // ════════════════════════════════════════
     //  /hsc 指令系統
@@ -42,7 +43,7 @@ import { wake } from '../hypno/hypno.js';
                 }, timeoutMs);
             }
             return;
-        } catch {}
+        } catch (err) { warnOnce('commands:printChat', err); }
         try {
             if (typeof ChatRoomMessage === 'function') {
                 ChatRoomMessage({
@@ -54,7 +55,7 @@ import { wake } from '../hypno/hypno.js';
                 });
                 return;
             }
-        } catch {}
+        } catch (err) { warnOnce('commands:printChat#2', err); }
     }
 
     function handleHSCCommand(input) {
@@ -136,7 +137,7 @@ import { wake } from '../hypno/hypno.js';
                 return true;
             }
         } catch (e) {
-            console.warn('🐈‍⬛ [HSC] CommandCombine 註冊失敗:', e.message);
+            console.warn('🐈‍⬛ [HSC] CommandCombine 註冊失敗:', e);
         }
         return false;
     }
@@ -152,7 +153,7 @@ import { wake } from '../hypno/hypno.js';
                     ElementValue('InputChat', '');
                     return;
                 }
-            } catch {}
+            } catch (err) { warnOnce('commands:ChatRoomSendChat', err); }
             return _origChatRoomSendChat.apply(this, arguments);
         };
     }

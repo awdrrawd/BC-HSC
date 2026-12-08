@@ -26,6 +26,7 @@ import { loadHscImage } from '../util/icons.js';
 import { getOverlay } from '../util/util.js';
 import { HSC_Z } from '../util/zlayers.js';
 import { playerDrawPos, refreshCanvasCache, getPlayerHeadScreenPos, _cachedScaleX } from '../util/geometry.js';
+import { warnOnce } from '../util/diag.js';
 
 const COLS = 6, ROWS = 2, CELL_AR = 0.5, BASE_W = 320;
 const CHAR_AR_FALLBACK = 0.5; // 快照失敗時的人物寬高比後備值（500:1000）
@@ -43,7 +44,7 @@ export const ANIM = {
 
 // crossOrigin 乾淨載入（CDN 優先 → Pages 回退）；不然畫到離屏 canvas 後 toDataURL 會因汙染丟例外。
 let _img = null, _imgReady = false;
-try { _img = loadHscImage('HSC-Status-Code1.png', () => { _imgReady = true; }); } catch {}
+try { _img = loadHscImage('HSC-Status-Code1.png', () => { _imgReady = true; }); } catch (err) { warnOnce('hypno-anim:top', err); }
 
 function _cell() {
     const i = Math.min(11, Math.max(0, (CONFIG.hypnoAnimStyle || 1) - 1));
@@ -260,7 +261,7 @@ export function playHypnoAnim(done) {
             }
             place(cx + (Math.random() - 0.5) * A.shakeAmt * 2, yHead + (Math.random() - 0.5) * A.shakeAmt * 2, wOf(hHead), talisOp);
         }
-        else { stopHypnoAnim(); if (done) { try { done(); } catch {} } return; }
+        else { stopHypnoAnim(); if (done) { try { done(); } catch (err) { warnOnce('hypno-anim:step', err); } } return; }
         _rafMain = requestAnimationFrame(step);
     };
     function place(px, py, wpx, opacity) { _place(talis, px, py, wpx, opacity); }
