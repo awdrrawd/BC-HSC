@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 const reportPath = process.argv[2];
 if (!reportPath) { console.error('用法：node scripts/bc-compat-issue.mjs <report.json>'); process.exit(2); }
 const r = JSON.parse(readFileSync(reportPath, 'utf8'));
-const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' });
+const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
 const hooks = [...r.missingHooks].sort();
 // 已列在 hook 清單的符號不重複列出
@@ -30,7 +30,8 @@ ${hooks.length ? `\n### 找不到被 hook 的函式（該功能可能失效）\n
 > 確認 hook 在新版 BC 仍正確後，在本機執行 \`node scripts/check-bc-compat.mjs --bc-dir <BC 原始碼> --update\` 更新基準並提交。
 > 此 issue 會在內容改變時更新，差異消失後自動關閉。`;
 
-try { gh('label', 'create', 'bc-compat', '--color', 'FBCA04', '--description', 'BC 版本相容性提醒'); } catch {}
+try { gh('label', 'create', 'bc-compat', '--color', 'FBCA04', '--description', 'BC 版本相容性提醒'); }
+catch (error) { if (!/already exists/i.test(String(error.stderr))) throw error; }
 const open = JSON.parse(gh('issue', 'list', '--label', 'bc-compat', '--state', 'open', '--json', 'number,body', '--limit', '1'));
 const existing = open[0];
 const tmp = process.env.RUNNER_TEMP ? process.env.RUNNER_TEMP + '/bc-compat-body.md' : 'bc-compat-body.md';

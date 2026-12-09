@@ -17,7 +17,7 @@ import { warnOnce } from '../util/diag.js';
     // ════════════════════════════════════════
     function _sheetChar() {
         try { return (typeof InformationSheetSelection !== 'undefined') ? InformationSheetSelection : null; }
-        catch { return null; }
+        catch { return null; /* silent-ok: 讀取 BC 狀態失敗用安全預設 */ }
     }
     function _isOther(C) {
         return C && C.MemberNumber != null && Player && C.MemberNumber !== Player.MemberNumber;
@@ -75,9 +75,9 @@ import { warnOnce } from '../util/diag.js';
 
     // 其他插件是否正在全螢幕子頁（BCX / LSCG / MPA）→ 我們就不畫按鈕、也不接管，讓路給它們
     function _otherModSubscreenOpen() {
-        try { if (window.bcx && typeof window.bcx.inBcxSubscreen === 'function' && window.bcx.inBcxSubscreen()) return true; } catch {}
-        try { if (window.LSCG_REMOTE_WINDOW_OPEN) return true; } catch {}
-        try { if (window.MPA && window.MPA.menuLoaded) return true; } catch {}
+        try { if (window.bcx && typeof window.bcx.inBcxSubscreen === 'function' && window.bcx.inBcxSubscreen()) return true; } catch { /* silent-ok: 其他外掛不存在或版本不符屬正常 */ }
+        try { if (window.LSCG_REMOTE_WINDOW_OPEN) return true; } catch { /* silent-ok: 其他外掛不存在或版本不符屬正常 */ }
+        try { if (window.MPA && window.MPA.menuLoaded) return true; } catch { /* silent-ok: 其他外掛不存在或版本不符屬正常 */ }
         return false;
     }
 

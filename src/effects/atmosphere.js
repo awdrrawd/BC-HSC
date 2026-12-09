@@ -30,8 +30,8 @@ export function activateHypnoAtmosphere(durationMs, { blur = true, tint = true, 
 }
 export function clearHypnoAtmosphere() { _atmStart = 0; _atmDur = 0; _blurMax = 0; _tintOn = false; }
 
-function _allowBlur() { try { return Player?.GraphicsSettings?.AllowBlur !== false; } catch { return true; } }
-function _allowTints() { try { return Player?.ImmersionSettings?.AllowTints !== false; } catch { return true; } }
+function _allowBlur() { try { return Player?.GraphicsSettings?.AllowBlur !== false; } catch { return true; /* silent-ok: 讀取 BC 狀態失敗用安全預設 */ } }
+function _allowTints() { try { return Player?.ImmersionSettings?.AllowTints !== false; } catch { return true; /* silent-ok: 讀取 BC 狀態失敗用安全預設 */ } }
 
 // 淡入 600ms / 維持 / 淡出 800ms，回傳 0~1 係數
 function _factor() {

@@ -65,7 +65,7 @@ function _enterForced() {
     // 符咒動畫：只在陷入催眠（破百）時播一次儀式（會先清場）；播完才顯示人群/頭上符咒。
     //  未開催眠動畫 → 直接顯示人群。
     if (CONFIG.hypnoAnimEnabled) {
-        try { playHypnoAnim(() => { updateCrowd(true); updateHeadTalisman(); }); } catch { updateCrowd(true); updateHeadTalisman(); }
+        try { playHypnoAnim(() => { updateCrowd(true); updateHeadTalisman(); }); } catch (err) { warnOnce('hypno:_enterForced#2', err); updateCrowd(true); updateHeadTalisman(); }
     } else {
         updateCrowd(true);
         updateHeadTalisman();   // 頭上符咒獨立於動畫 → 未開動畫也要顯示
@@ -150,8 +150,8 @@ export function disableHypno() {
     try { stopHypnoAnim(); } catch (err) { warnOnce('hypno:disableHypno#2', err); }
     try { updateHeadTalisman(); } catch (err) { warnOnce('hypno:disableHypno#3', err); }
     // 清空 overlay 上所有暫態特效（喘氣、彈幕、螺旋、煙霧等）＋還原畫布濾鏡/位移
-    try { const ov = document.getElementById('hsc-overlay'); if (ov) ov.innerHTML = ''; } catch {}
-    try { const cv = document.getElementById('MainCanvas') || document.querySelector('canvas'); if (cv) { cv.style.filter = ''; cv.style.transform = ''; } } catch {}
+    try { const ov = document.getElementById('hsc-overlay'); if (ov) ov.innerHTML = ''; } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ }
+    try { const cv = document.getElementById('MainCanvas') || document.querySelector('canvas'); if (cv) { cv.style.filter = ''; cv.style.transform = ''; } } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ }
     // OnlineSharedSettings：催眠進度 0、狀態 false（立即送出，讓他人不再看到你被催眠）
     try { publishHypnoState(0, false, CONFIG.hypnoAnimColor, CONFIG.hypnoAnimStyle, true, 0, false, 1); } catch (err) { warnOnce('hypno:disableHypno#4', err); }
 }

@@ -1,4 +1,5 @@
 import { CONFIG } from '../core/config.js';
+import { warnOnce } from './diag.js';
 
     // ════════════════════════════════════════
     //  時間設定
@@ -150,7 +151,7 @@ import { CONFIG } from '../core/config.js';
             const offset = (typeof ChatRoomCharacterViewOffset !== 'undefined') ? ChatRoomCharacterViewOffset : 0;
             // BC 一個「畫面」顯示最多 10 人（上排 5 + 下排 5）
             return myIdx >= offset && myIdx < offset + 10;
-        } catch { return true; }
+        } catch (err) { warnOnce('geometry:isPlayerOnCurrentPage', err); return true; }
     }
 
     // ignoreHeadshot=true → 強制用「人物身上」座標（給深度喘氣用，不受中央頭像影響）

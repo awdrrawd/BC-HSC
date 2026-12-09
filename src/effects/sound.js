@@ -1,5 +1,5 @@
 import { transientEffects } from './lifecycle.js';
-import { printChat } from '../core/commands.js';
+import { notifyUser, printChat } from '../core/commands.js';
 import { CONFIG } from '../core/config.js';
 import { soundUrl, fetchAsset } from '../util/icons.js';
 import { EXT } from '../ui/preference.js';
@@ -75,6 +75,7 @@ import { warnOnce } from '../util/diag.js';
                 _soundBufferCache.set(url, buf);
             })
                 .catch(e => {
+                warnOnce(`sound:preload:${url}`, e);
                 // 每次重新進房間只通知一次，避免多個 URL 連續刷訊息
                 if (!_failNotified) {
                     _failNotified = true;
@@ -96,22 +97,20 @@ import { warnOnce } from '../util/diag.js';
             if (!entry) return resolve(null);
             if (_soundBufferCache.has(entry)) return resolve(_soundBufferCache.get(entry));
             const ctx = _getAudioCtx();
-            const onAB = ab => ctx.decodeAudioData(ab.slice(0))
-                .then(buf => { _soundBufferCache.set(entry, buf); resolve(buf); })
-                .catch(() => resolve(null));
-            if (entry.startsWith('idb:')) {
-                HSCDB.get('sounds', entry.slice(4)).then(rec => {
-                    if (rec && rec.bytes) onAB(rec.bytes); else resolve(null);
+            const load = entry.startsWith('idb:')
+                ? HSCDB.get('sounds', entry.slice(4)).then(rec => rec?.bytes ?? null)
+                : fetchAsset(entry).then(r => {
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    return r.arrayBuffer();
                 });
-            } else {
-                fetchAsset(entry).then(r => r.ok ? r.arrayBuffer() : Promise.reject())
-                    .then(onAB).catch(() => resolve(null));
-            }
+            load.then(ab => ab ? ctx.decodeAudioData(ab.slice(0)) : null)
+                .then(buf => { if (buf) _soundBufferCache.set(entry, buf); resolve(buf); })
+                .catch(err => { warnOnce(`sound:load:${entry}`, err); resolve(null); });
         });
     }
     const sources = new Set();
     transientEffects.onStop(() => {
-        for (const src of sources) { try { src.stop(); } catch {} }
+        for (const src of sources) { try { src.stop(); } catch { /* silent-ok: 已停止的音源 */ } }
         sources.clear();
         _previewSrc = null;
     });
@@ -122,7 +121,7 @@ import { warnOnce } from '../util/diag.js';
             if (!active()) return;
             if (!buf) return;
             try {
-                if (stopPrev && _previewSrc) { try { _previewSrc.stop(); } catch {} _previewSrc = null; }
+                if (stopPrev && _previewSrc) { try { _previewSrc.stop(); } catch { /* silent-ok: 已停止的音源 */ } _previewSrc = null; }
                 const ctx = _getAudioCtx();
                 const src = ctx.createBufferSource(); src.buffer = buf;
                 const g = ctx.createGain(); g.gain.value = Math.min(Math.max(vol, 0), 1);
@@ -152,12 +151,16 @@ import { warnOnce } from '../util/diag.js';
             r.onload = async () => {
                 const id = 'snd_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
                 const name = f.name.replace(/\.[^.]+$/, '');   // 去副檔名當名稱
-                await HSCDB.put('sounds', { id, name, bytes: r.result });
+                if (!await HSCDB.put('sounds', { id, name, bytes: r.result })) {
+                    notifyUser(T('⚠️ HSC 音效儲存失敗（本機儲存空間不足或無法使用）', '⚠️ HSC could not store the sound (local storage full or unavailable)'));
+                    return;   // 不可把格子指向不存在的紀錄
+                }
                 _sndNameCache[id] = name;
                 CONFIG.sounds[cat][idx] = 'idb:' + id;
                 saveSettings();
                 EXT._localLoaded = false;   // 讓音效庫重新載入顯示
             };
+            r.onerror = () => { warnOnce('sound:uploadRead', r.error); notifyUser(T('⚠️ HSC 無法讀取音效檔案', '⚠️ HSC could not read the sound file')); };
             r.readAsArrayBuffer(f);
         };
         inp.click();
@@ -165,9 +168,12 @@ import { warnOnce } from '../util/diag.js';
     const _sndNameCache = {}; // id -> filename（顯示用）
 
     // 刪除一個本機音效（從 DB 移除、清掉所有引用的格子、刷新音效庫）
-    function deleteLocalSound(id) {
+    async function deleteLocalSound(id) {
         const ref = 'idb:' + id;
-        try { HSCDB.delete('sounds', id); } catch {}
+        if (!await HSCDB.delete('sounds', id)) {
+            notifyUser(T('⚠️ HSC 音效刪除失敗', '⚠️ HSC could not delete the sound'));
+            return;
+        }
         for (const cat in CONFIG.sounds) {
             CONFIG.sounds[cat] = (CONFIG.sounds[cat] || []).map(e => (e === ref ? '' : e));
         }

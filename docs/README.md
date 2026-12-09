@@ -12,6 +12,7 @@
 | [automation.md](automation.md) | 指令、GitHub Actions、需要的 GitHub 設定、BC 相容追蹤 |
 | [standalone-screen.md](standalone-screen.md) | 實作筆記：做一個不被其他 mod 干擾的獨立全螢幕畫面（含 HSC 對照） |
 | [ritual-coordinates.md](ritual-coordinates.md) | 實作筆記：催眠儀式動畫的座標系原則 |
+| [error-handling-audit.md](error-handling-audit.md) | catch 規則、讀取失敗行為與待辦 |
 | [verification.md](verification.md) | **待辦**：尚需遊戲內驗收或釐清的項目 |
 
 ## 維護原則

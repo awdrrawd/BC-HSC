@@ -1,6 +1,7 @@
 import { mergeDefaults, normalizeSettings, serializeSettings } from './settings-data.js';
 import { disableHypno } from '../hypno/hypno.js';
-import { printChat } from './commands.js';
+import { notifyUser, printChat } from './commands.js';
+import { T } from '../util/util.js';
 import { CONFIG, ES_KEY, MOD_VER, makeDefaultConfig, setConfig, setExpressionSets } from './config.js';
 import { applyDepthLoop } from '../effects/depth.js';
 import { ui } from '../expansion/i18n.js';
@@ -21,7 +22,7 @@ import { warnOnce } from '../util/diag.js';
             const raw = JSON.stringify(serializeConfig());
             const comp = LZString.compressToBase64(raw);
             return comp.length;
-        } catch { return 0; }
+        } catch (err) { warnOnce('storage:estimateESBytes', err); return 0; }
     }
 
     function serializeConfig() { return serializeSettings(CONFIG); }
@@ -38,9 +39,36 @@ import { warnOnce } from '../util/diag.js';
     }
     // ★ 載入完成前禁止存檔：避免「設定還沒讀到就先存出預設值」把帳號上的資料蓋掉（BCX 用 firstTimeInit 擋）。
     let _settingsLoaded = false;
-    // 解析一份壓縮字串為 saved 物件（失敗回 null）
+    // ★ 載入到無法安全覆蓋的資料時暫停寫入帳號與備份；匯入或重設（使用者明確操作）才解除。
+    let _saveBlocked = false;
+    // 解析壓縮字串。「沒有資料」→ value/error 皆為 null；「資料毀損」→ error 有值。
     function _decodeSaved(raw) {
-        try { if (!raw) return null; const json = LZString.decompressFromBase64(raw); return json ? JSON.parse(json) : null; } catch { return null; }
+        if (!raw) return { value: null, error: null };
+        try {
+            const json = LZString.decompressFromBase64(raw);
+            if (!json) throw new Error('Decompression returned no data');
+            const value = JSON.parse(json);
+            if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Settings must be an object');
+            return { value, error: null };
+        } catch (error) { return { value: null, error }; /* silent-ok: 錯誤交給呼叫端處理 */ }
+    }
+    // 把無法使用的原始字串另存一份；鍵名含內容雜湊，重複載入不會堆積副本。
+    function _quarantine(source, raw, error) {
+        console.warn(`🐈‍⬛ [HSC] ⚠️ 設定資料無法使用（${source}）:`, error);
+        try {
+            const text = typeof raw === 'string' ? raw : JSON.stringify(raw);
+            let hash = 0;
+            for (let i = 0; i < text.length; i++) hash = (Math.imul(hash, 31) + text.charCodeAt(i)) | 0;
+            localStorage.setItem(`${_backupKey().replace('_backup_', '_corrupt_')}_${source}_${(hash >>> 0).toString(36)}`, text);
+            return true;
+        } catch (err) { warnOnce('storage:_quarantine', err); return false; }
+    }
+    function _writeBackup(raw) {
+        try { localStorage.setItem(_backupKey(), raw); }
+        catch (err) {
+            warnOnce('storage:_writeBackup', err);
+            notifyUser(T('⚠️ HSC 本機設定備份寫入失敗（瀏覽器儲存空間已滿或被停用）', '⚠️ HSC could not write the local settings backup (browser storage full or disabled)'));
+        }
     }
     function _applySaved(saved) {
         setConfig(normalizeSettings(makeDefaultConfig(), saved));
@@ -51,6 +79,7 @@ import { warnOnce } from '../util/diag.js';
         const sounds = CONFIG.sounds;
         _applySaved(saved);
         CONFIG.sounds = sounds;
+        _saveBlocked = false;
         if (!CONFIG.enabled || !CONFIG.hypnoEnabled) disableHypno();
         applyDepthLoop();
         saveSettings(true);
@@ -66,7 +95,10 @@ import { warnOnce } from '../util/diag.js';
         } catch (err) { warnOnce('storage:loadSounds', err); }
     }
     function saveSounds() {
-        try { localStorage.setItem(SND_LS_KEY, JSON.stringify(CONFIG.sounds)); } catch (err) { warnOnce('storage:saveSounds', err); }
+        try { localStorage.setItem(SND_LS_KEY, JSON.stringify(CONFIG.sounds)); } catch (err) {
+            warnOnce('storage:saveSounds', err);
+            notifyUser(T('⚠️ HSC 音效設定無法保存（瀏覽器儲存空間已滿或被停用）', '⚠️ HSC could not save sound settings (browser storage full or disabled)'));
+        }
     }
 
     // 等待 ExtensionSettings 由伺服器載入（最多 ~15 秒）
@@ -88,24 +120,42 @@ import { warnOnce } from '../util/diag.js';
         //  代表帳號資料遺失，改用備份並補回帳號。
         const esRaw = Player?.ExtensionSettings?.[ES_KEY];
         let bkRaw = null;
-        try { bkRaw = localStorage.getItem(_backupKey()); } catch { /* 儲存被禁用：只用帳號資料 */ }
-        const esSaved = _decodeSaved(esRaw);
-        const bkSaved = _decodeSaved(bkRaw);
-        const esTs = (esSaved && +esSaved.ts) || 0;
-        const bkTs = (bkSaved && +bkSaved.ts) || 0;
-        let saved = null, rawUsed = null, restoreToAccount = false;
-        if (esSaved && esTs >= bkTs)      { saved = esSaved; rawUsed = esRaw; }                       // 帳號較新或相同 → 用帳號
-        else if (bkSaved)                 { saved = bkSaved; rawUsed = bkRaw; restoreToAccount = esTs < bkTs; }  // 備份較新 → 用備份（並補回帳號）
-        else if (esSaved)                 { saved = esSaved; rawUsed = esRaw; }                       // 只有帳號
-        let loaded = false;
-        if (saved) { try { _applySaved(saved); loaded = true; } catch (e) { console.warn('🐈‍⬛ [HSC] 設定套用失敗:', e); } }
-        if (!loaded) setConfig(makeDefaultConfig());   // 全新帳號：用預設
+        try { bkRaw = localStorage.getItem(_backupKey()); } catch (err) { warnOnce('storage:readBackup', err); }
+        const es = { source: 'account', raw: esRaw, ..._decodeSaved(esRaw) };
+        const bk = { source: 'backup', raw: bkRaw, ..._decodeSaved(bkRaw) };
+        const esTs = +es.value?.ts || 0;
+        const bkTs = +bk.value?.ts || 0;
+        // 較新者優先（同時間用帳號）；首選套用失敗時再試另一份。
+        const order = es.value && esTs >= bkTs ? [es, bk] : [bk, es];
+        let used = null;
+        for (const item of order) {
+            if (!item.value) continue;
+            try { _applySaved(item.value); used = item; break; }
+            catch (error) { item.error = error; /* silent-ok: 儲存被禁用時只用帳號資料 */ }
+        }
+        const failed = [es, bk].filter(item => item.error);
+        let preserved = true;
+        for (const item of failed) preserved = _quarantine(item.source, item.raw, item.error) && preserved;
+        const loaded = !!used;
+        const rawUsed = used?.raw;
+        const restoreToAccount = used === bk && (!!es.error || esTs < bkTs);
+        if (!loaded) setConfig(makeDefaultConfig());   // 全新帳號或資料無法使用：用預設
+        // 有壞資料，且沒有可用版本或原檔備份失敗 → 不可自動覆蓋
+        _saveBlocked = failed.length > 0 && (!loaded || !preserved);
         _settingsLoaded = true;                        // ← 之後才允許存檔
+        if (_saveBlocked) {
+            if (_saveTimer) { clearTimeout(_saveTimer); _saveTimer = null; }
+            notifyUser(T('⚠️ HSC 設定讀取異常，已暫停儲存以保護原資料。請匯入設定檔，或在確定放棄舊資料後「重設」。',
+                '⚠️ HSC could not read your settings safely. Saving is paused to protect them. Import a settings file, or use Reset if you accept losing the old data.'));
+        } else if (failed.length) {
+            notifyUser(T('⚠️ HSC 有一份設定資料毀損，已改用另一份；原資料另存於瀏覽器 localStorage（HSC_settings_corrupt_…）。',
+                '⚠️ One copy of your HSC settings was unreadable; the other copy was loaded. The original is kept in localStorage (HSC_settings_corrupt_…).'));
+        }
         loadSounds();   // 音效改從 localStorage（跨帳號共用）
         setExpressionSets(CONFIG.expressionSets);
         // 讓帳號與備份都同步為「較新的那份」
-        if (loaded && rawUsed) {
-            try { localStorage.setItem(_backupKey(), rawUsed); } catch (err) { warnOnce('storage:loadSettings', err); }   // 刷新備份
+        if (loaded && !_saveBlocked) {
+            _writeBackup(rawUsed);   // 刷新備份
             if (restoreToAccount) {
                 try {
                     if (!Player.ExtensionSettings) Player.ExtensionSettings = {};
@@ -124,6 +174,7 @@ import { warnOnce } from '../util/diag.js';
         const doSave = () => {
             try {
                 if (!_settingsLoaded || !Player) return;
+                if (_saveBlocked) { saveSounds(); return; }   // 音效獨立存放，仍可保存
                 if (!Player.ExtensionSettings) Player.ExtensionSettings = {}; // 從未有設定的帳號需自建
                 const cfg = serializeConfig();
                 cfg.ts = Date.now();   // 存檔時間戳（帳號與本機備份共用同一個 → 供載入時比對是否遺失）
@@ -131,12 +182,12 @@ import { warnOnce } from '../util/diag.js';
                 const compressed = LZString.compressToBase64(raw);
                 // 存前驗證：壓縮→解壓→比對，壞了就不寫（不覆蓋帳號上的好資料）
                 const check = _decodeSaved(compressed);
-                if (!check || typeof check !== 'object') { console.warn('🐈‍⬛ [HSC] 存檔資料驗證失敗，略過本次寫入'); return; }
+                if (!check.value) { console.warn('🐈‍⬛ [HSC] 存檔資料驗證失敗，略過本次寫入', check.error); return; }
                 Player.ExtensionSettings[ES_KEY] = compressed;
                 if (typeof ServerPlayerExtensionSettingsSync === 'function') {
                     ServerPlayerExtensionSettingsSync(ES_KEY);
                 }
-                try { localStorage.setItem(_backupKey(), compressed); } catch (err) { warnOnce('storage:doSave', err); }   // 同步本機備份
+                _writeBackup(compressed);   // 同步本機備份
                 saveSounds();   // 音效另存 localStorage（跨帳號共用）
                 setExpressionSets(CONFIG.expressionSets);
             } catch (e) {
@@ -241,10 +292,23 @@ import { warnOnce } from '../util/diag.js';
     }
 
     // ── IndexedDB（本機上傳音效 / 大量文本）──
+    //  失敗不往外拋：put/delete 回 false、get 回 null、getAll 回 null（空庫回 []），並記錄真正原因。
+    function _dbTx(db, store, mode, run, tag, fallback) {
+        return new Promise(resolve => {
+            const fail = err => { warnOnce(tag, err); resolve(fallback); };
+            try {
+                const tx = db.transaction(store, mode);
+                const req = run(tx.objectStore(store));
+                tx.oncomplete = () => resolve(mode === 'readonly' ? (req.result ?? null) : true);
+                tx.onabort = () => fail(tx.error);   // 含配額不足：只會觸發 abort
+            } catch (err) { fail(err); }
+        });
+    }
     const HSCDB = {
         db: null,
         open() {
             return new Promise(resolve => {
+                const fail = err => { warnOnce('HSCDB.open', err); resolve(false); };
                 try {
                     const req = indexedDB.open('liko-hsc', 1);
                     req.onupgradeneeded = e => {
@@ -253,38 +317,14 @@ import { warnOnce } from '../util/diag.js';
                         if (!db.objectStoreNames.contains('texts'))  db.createObjectStore('texts',  { keyPath: 'key' });
                     };
                     req.onsuccess = () => { this.db = req.result; resolve(true); };
-                    req.onerror   = () => resolve(false);
-                } catch { resolve(false); }
+                    req.onerror   = () => fail(req.error);
+                } catch (err) { fail(err); }
             });
         },
-        put(store, rec) {
-            return new Promise(resolve => {
-                try { const tx = this.db.transaction(store, 'readwrite'); tx.objectStore(store).put(rec);
-                      tx.oncomplete = () => resolve(true); tx.onerror = () => resolve(false); }
-                catch { resolve(false); }
-            });
-        },
-        get(store, key) {
-            return new Promise(resolve => {
-                try { const req = this.db.transaction(store, 'readonly').objectStore(store).get(key);
-                      req.onsuccess = () => resolve(req.result || null); req.onerror = () => resolve(null); }
-                catch { resolve(null); }
-            });
-        },
-        getAll(store) {
-            return new Promise(resolve => {
-                try { const req = this.db.transaction(store, 'readonly').objectStore(store).getAll();
-                      req.onsuccess = () => resolve(req.result || []); req.onerror = () => resolve([]); }
-                catch { resolve([]); }
-            });
-        },
-        delete(store, key) {
-            return new Promise(resolve => {
-                try { const tx = this.db.transaction(store, 'readwrite'); tx.objectStore(store).delete(key);
-                      tx.oncomplete = () => resolve(true); tx.onerror = () => resolve(false); }
-                catch { resolve(false); }
-            });
-        },
+        put(store, rec)    { return _dbTx(this.db, store, 'readwrite', os => os.put(rec), 'HSCDB.put', false); },
+        get(store, key)    { return _dbTx(this.db, store, 'readonly', os => os.get(key), 'HSCDB.get', null); },
+        getAll(store)      { return _dbTx(this.db, store, 'readonly', os => os.getAll(), 'HSCDB.getAll', null); },
+        delete(store, key) { return _dbTx(this.db, store, 'readwrite', os => os.delete(key), 'HSCDB.delete', false); },
     };
 
     // ════════════════════════════════════════
@@ -302,6 +342,7 @@ import { warnOnce } from '../util/diag.js';
             printChat(ui('exportDone'), 6000);
         } catch (e) {
             console.warn('🐈‍⬛ [HSC] 匯出失敗:', e);
+            notifyUser(T('⚠️ HSC 設定匯出失敗：', '⚠️ HSC settings export failed: ') + e.message);
         }
     }
 
@@ -324,6 +365,7 @@ import { warnOnce } from '../util/diag.js';
                     printChat('⚠️ HSC 設定匯入失敗：' + e.message, 8000);
                 }
             };
+            r.onerror = () => { warnOnce('storage:importRead', r.error); notifyUser(T('⚠️ HSC 無法讀取匯入檔案', '⚠️ HSC could not read the import file')); };
             r.readAsText(f);
         };
         inp.click();

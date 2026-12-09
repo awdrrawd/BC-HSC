@@ -95,7 +95,7 @@ export const HSC_ICON_B = imageUrl('HSC-iconB.png');
         if (typeof DrawCacheImage === 'undefined' || !DrawCacheImage || typeof DrawCacheImage.set !== 'function') return;
         DrawCacheImage.set(HSC_ICON_W, loadHscImage('HSC-iconW.png'));
         DrawCacheImage.set(HSC_ICON_B, loadHscImage('HSC-iconB.png'));
-    } catch { /* 取不到 BC 快取 → 交回 BC 原生載入（多半仍為 crossOrigin） */ }
+    } catch (err) { warnOnce('icons:top', err); }
 })();
 
 // ── 判定「當前 UI 主題色」是否過深 ──
@@ -119,7 +119,7 @@ function _computeThemeIsDark() {
                 ? ColorAPI.getThemeColor()
                 : ColorAPI.getCanvasColor({ x: 1000, y: 110, size: 8 });
             if (color) { const d = ColorAPI.isDark(color); if (d !== null) return d; }
-        } catch { /* ColorAPI 呼叫失敗 → LCE / 本地取樣 */ }
+        } catch (err) { warnOnce('icons:_computeThemeIsDark', err); }
     }
 
     try {
@@ -128,7 +128,7 @@ function _computeThemeIsDark() {
             const d = _isDarkColor(theme.Main);
             if (d !== null) return d;
         }
-    } catch { /* LCE 不可用 → 本地取樣 */ }
+    } catch (err) { warnOnce('icons:_computeThemeIsDark#2', err); }
 
     const sampled = _sampleCanvasColor({ x: 1000, y: 110, size: 8 });
     const sampledDark = _isDarkColor(sampled);
@@ -167,7 +167,7 @@ function _sampleCanvasColor({ x, y, size }) {
             if (next > count) { best = key; count = next; }
         }
         return best === null ? null : `#${best.toString(16).padStart(6, '0')}`;
-    } catch { return null; }
+    } catch (err) { warnOnce('icons:_sampleCanvasColor', err); return null; }
 }
 
 function _isDarkColor(color, threshold = 0.5) {

@@ -58,6 +58,19 @@ import { warnOnce } from '../util/diag.js';
         } catch (err) { warnOnce('commands:printChat#2', err); }
     }
 
+    // 重要失敗通知：不在聊天室時先等聊天紀錄出現，訊息不自動消失；相同內容不重複排隊。
+    const _pendingNotices = new Set();
+    function notifyUser(text) {
+        if (_pendingNotices.has(text)) return;
+        _pendingNotices.add(text);
+        const flush = () => {
+            if (!document.getElementById('TextAreaChatLog')) { setTimeout(flush, 3000); return; }
+            _pendingNotices.delete(text);
+            printChat(text);
+        };
+        flush();
+    }
+
     function handleHSCCommand(input) {
         const parts = input.trim().split(/\s+/);
         if (parts[0].toLowerCase() !== '/hsc') return false;
@@ -84,6 +97,7 @@ import { warnOnce } from '../util/diag.js';
                     printChat(ui('cantOpenSettings'));
                 }
             } catch (e) {
+                console.warn('🐈‍⬛ [HSC] 開啟設定頁失敗:', e);
                 printChat('⚠️ ' + T('開啟設定頁失敗','Failed to open settings') + ': ' + e.message);
             }
             return true;
@@ -197,7 +211,7 @@ import { warnOnce } from '../util/diag.js';
 
 
 export {
-    printChat,
+    printChat, notifyUser,
     handleHSCCommand,
     registerCommandOnce,
     hookChatInput,

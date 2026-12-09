@@ -9,6 +9,7 @@ import { runDepthEffect } from './effects/depth.js';
 import { getHypnoValue, isForced, wake } from './hypno/hypno.js';
 import { playHypnoAnim } from './hypno/hypno-anim.js';
 import { EXT } from './ui/preference.js';
+import { getSwallowedCounts } from './util/diag.js';
 import { l10nTest } from './expansion/l10n.js';
 import { initialize } from './core/core-init.js';
 import { getExpressionState } from './effects/character-fx.js';
@@ -44,6 +45,7 @@ if (alreadyInitialized) {
         exportSettings,
         importSettings,
         l10nTest: (key) => l10nTest(key),
+        diag: () => getSwallowedCounts(),
     };
 
     initialize().catch((error) => {

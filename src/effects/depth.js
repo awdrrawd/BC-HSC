@@ -115,7 +115,7 @@ import { warnOnce } from '../util/diag.js';
         //  預先壓暗只在「剛好用到快取」時生效 → 造成「有時黑有時不黑」。渲染後再壓暗就一律是黑影。
         const fc = document.createElement('canvas'); fc.width = src.width; fc.height = src.height;
         const x = fc.getContext('2d');
-        try { x.drawImage(src, 0, 0); } catch { return; }
+        try { x.drawImage(src, 0, 0); } catch (err) { warnOnce('depth:depthGhostWhisperer#2', err); return; }
 
         // 建立「人影角色」克隆（共用被抽中角色的外觀，但用壓暗後的畫布）
         //  → 用 BC 自己的 DrawCharacter 繪製（身高/姿勢/縮放完全正確，不變形）。
