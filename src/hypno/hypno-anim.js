@@ -98,7 +98,7 @@ function _snapshotCharacter() {
             cv.getContext('2d').drawImage(src, 0, 0);
         }
         return { url: cv.toDataURL(), w: cv.width, h: cv.height };
-    } catch { return null; }
+    } catch (err) { warnOnce('hypno-anim:_snapshotCharacter', err); return null; }
 }
 
 const _lerp = (a, b, t) => a + (b - a) * t;
@@ -111,7 +111,7 @@ export function stopHypnoAnim() {
     _running = false;
     if (_rafMain) { cancelAnimationFrame(_rafMain); _rafMain = null; }
     if (_shakeTimer) { clearTimeout(_shakeTimer); _shakeTimer = null; }
-    if (_wrap) { const w = _wrap; _wrap = null; try { w.remove(); } catch {} }
+    if (_wrap) { const w = _wrap; _wrap = null; try { w.remove(); } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ } }
 }
 
 // 建一顆符咒 canvas（含光暈層＋精靈層），回傳 el
@@ -152,7 +152,7 @@ export function playHypnoAnim(done) {
     //  放掉 _headEl 才能在儀式播完後由 updateHeadTalisman() 重新建立，不會卡住）。
     if (_headRAF) { cancelAnimationFrame(_headRAF); _headRAF = null; }
     _headEl = null;
-    try { getOverlay().innerHTML = ''; } catch {}
+    try { getOverlay().innerHTML = ''; } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ }
     refreshCanvasCache();
     const canvas = document.getElementById('MainCanvas') || document.querySelector('canvas');
     if (!canvas) { if (done) done(); return; }
@@ -300,6 +300,6 @@ export function updateHeadTalisman() {
         _headRAF = requestAnimationFrame(loop);
     } else if (_headEl) {
         if (_headRAF) { cancelAnimationFrame(_headRAF); _headRAF = null; }
-        const e = _headEl; _headEl = null; try { e.remove(); } catch {}
+        const e = _headEl; _headEl = null; try { e.remove(); } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ }
     }
 }

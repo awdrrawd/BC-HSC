@@ -9,7 +9,7 @@ function warnOnce(tag, err) {
     if (n > 1) return;
     try {
         console.warn(`🐈‍⬛ [HSC] ⚠️ 已忽略的錯誤（${tag}，同位置僅記錄一次）:`, err);
-    } catch { /* console 不可用時不再往外拋 */ }
+    } catch { /* silent-ok: console 不可用時不可再往外拋 */ }
 }
 
 // 除錯用：回傳各 tag 累計被忽略的次數

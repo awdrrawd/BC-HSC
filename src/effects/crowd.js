@@ -70,6 +70,6 @@ function _updateCrowd(show) {
     } else if (_crowdEl) {
         const el = _crowdEl; _crowdEl = null;
         el.style.opacity = '0';
-        setTimeout(() => { try { el.remove(); } catch {} }, 1000);
+        setTimeout(() => { try { el.remove(); } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ } }, 1000);
     }
 }

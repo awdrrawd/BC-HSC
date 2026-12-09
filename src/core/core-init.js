@@ -194,7 +194,7 @@ import { warnOnce } from '../util/diag.js';
                         clearExprEffects();
                         stopDOMObserver();
                         if (_screenGuard)      { clearInterval(_screenGuard); _screenGuard = null; }
-                        if (_screenGuardUnhook) { try { _screenGuardUnhook(); } catch {} _screenGuardUnhook = null; }
+                        if (_screenGuardUnhook) { try { _screenGuardUnhook(); } catch (err) { warnOnce('core-init:initialize#6', err); } _screenGuardUnhook = null; }
                         try { stopHypnoAnim(); updateHeadTalisman(); } catch (err) { warnOnce('core-init:initialize#5', err); }
                         if (_depthTimer)       { clearInterval(_depthTimer); setDepthTimer(null); }
                         removePanel();
@@ -205,7 +205,7 @@ import { warnOnce } from '../util/diag.js';
                         const canvas = document.getElementById('MainCanvas') || document.querySelector('canvas');
                         if (canvas) { canvas.style.filter = ''; canvas.style.transform = ''; }
                 });
-            } catch {
+            } catch { /* silent-ok: 舊版 bcModSdk 不支援 onUnload */
                 // 舊版 bcModSdk 不支援 onUnload，忽略即可
             }
         }
@@ -234,7 +234,7 @@ import { warnOnce } from '../util/diag.js';
                     }
                     return next(args);
                 });
-            } catch { _screenGuardUnhook = null; }
+            } catch (err) { warnOnce('core-init:initialize#7', err); _screenGuardUnhook = null; }
         }
         // Compatibility fallback for versions where CommonSetScreen cannot be hooked.
         if (!_screenGuardUnhook && !_screenGuard) {

@@ -62,7 +62,7 @@ import { assetUrl } from '../util/icons.js';
             if (sel && sel !== 'auto') return sel;
             const raw = (typeof TranslationLanguage !== 'undefined' ? TranslationLanguage : '') || 'EN';
             return normLang(raw) || 'EN';
-        } catch { return 'EN'; }
+        } catch { return 'EN'; /* silent-ok: 讀取 BC 狀態失敗用安全預設 */ }
     }
 
     // 取翻譯：引擎（__Sys_i18n__）有此 key 就用引擎 t()，並把 HSC 自己算好的語言（含手動選擇）

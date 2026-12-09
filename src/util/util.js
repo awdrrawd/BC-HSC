@@ -10,7 +10,7 @@ import { warnOnce } from './diag.js';
     function getArousalLevel() {
         try {
             return Player?.ArousalSettings?.Progress ?? 0;
-        } catch { return 0; }
+        } catch { return 0; /* silent-ok: 讀取 BC 狀態失敗用安全預設 */ }
     }
 
     // intensity 0.5~2.0，由 CONFIG.intensity × 興奮度加成
@@ -77,7 +77,7 @@ import { warnOnce } from './diag.js';
             t = t.replace(/\s+/g, ' ').trim();
             t = t.replace(/^(?:\s|↩️|↩)+/, '').replace(/^[:：]\s*/, '');
             return t;
-        } catch { return ''; }
+        } catch (err) { warnOnce('util:extractChatText', err); return ''; }
     }
 
     // 從聊天室 DOM 取最近的「聊天」訊息文字（給彈幕當情境旁白；不含名稱、不含悄悄話/動作）
@@ -92,7 +92,7 @@ import { warnOnce } from './diag.js';
                 if (txt && txt.length >= 2 && txt.length <= 60) out.push(txt);
             }
             return out;
-        } catch { return []; }
+        } catch (err) { warnOnce('util:getChatHistoryLines', err); return []; }
     }
 
     // 催眠文本來源：BCX 提醒清單 + 內建自訂文本（永遠併用）

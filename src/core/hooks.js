@@ -133,7 +133,7 @@ import { warnOnce } from '../util/diag.js';
                 modApi.hookFunction(fn, 0, orgasmHandler);
                 orgasmHooked = true;
                 break;
-            } catch { /* 保底：極少數情況仍失敗就試下一個 */ }
+            } catch (err) { warnOnce('hooks:hookOrgasmStage', err); }
         }
         if (!orgasmHooked) {
             _hookOrgasmPoll();

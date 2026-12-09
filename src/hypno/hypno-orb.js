@@ -275,5 +275,5 @@ export function drawHypnoStatusForChar(C, charX, charY, zoom) {
 
         // 頭上符咒（強控中；自己與他人用同一支繪製 → 尺寸/位置一致）。獨立於進度球，互不影響。
         if (showTalis) _drawTalisOnHead(C, color, style);
-    } catch { /* 靜默，避免中斷 BC 繪製 */ }
+    } catch (err) { warnOnce('hypno-orb:drawHypnoStatusForChar', err); }
 }

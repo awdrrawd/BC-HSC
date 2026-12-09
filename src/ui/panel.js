@@ -286,17 +286,17 @@ import { warnOnce } from '../util/diag.js';
             if (raw) {
                 let obj = null;
                 try { obj = JSON.parse(raw); }
-                catch { const d = (typeof LZString !== 'undefined') && LZString.decompressFromBase64(raw); if (d) obj = JSON.parse(d); }
+                catch { const d = (typeof LZString !== 'undefined') && LZString.decompressFromBase64(raw); if (d) obj = JSON.parse(d); /* silent-ok: 非 JSON 時改試 LZString，仍失敗由外層記錄 */ }
                 if (obj && Array.isArray(obj.l)) obj.l.forEach(e => { if (Array.isArray(e) && e[0] != null) out.push(Number(e[0])); });
             }
         } catch (err) { warnOnce('panel:getLoverNumbers#2', err); }
         return out;
     }
     function getFriendNumbers() {
-        try { return Array.isArray(Player?.FriendList) ? Player.FriendList.map(Number) : []; } catch { return []; }
+        try { return Array.isArray(Player?.FriendList) ? Player.FriendList.map(Number) : []; } catch { return []; /* silent-ok: 讀取 BC 狀態失敗用安全預設 */ }
     }
     function getWhiteNumbers() {
-        try { return Array.isArray(Player?.WhiteList) ? Player.WhiteList.map(Number) : []; } catch { return []; }
+        try { return Array.isArray(Player?.WhiteList) ? Player.WhiteList.map(Number) : []; } catch { return []; /* silent-ok: 讀取 BC 狀態失敗用安全預設 */ }
     }
     // 把白名單（數字 + $owner/$lover/$friend/$white 代號）展開成 MemberNumber 集合
     //  publicOnly=true：用於「公開可讀」的 OnlineSharedSettings 快照。$friend / $white 是玩家的私人名單，
@@ -321,7 +321,7 @@ import { warnOnce } from '../util/diag.js';
             const el = node.matches?.('.ChatMessage') ? node : node.querySelector?.('.ChatMessage');
             const s  = el?.getAttribute('data-sender');
             return s != null ? Number(s) : null;
-        } catch { return null; }
+        } catch (err) { warnOnce('panel:getNodeSender', err); return null; }
     }
 
     // 處理新進聊天節點：① [Voice] 本地催眠訊息 ② 聊天或悄悄話說出觸發詞

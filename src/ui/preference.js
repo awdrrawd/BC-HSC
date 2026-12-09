@@ -12,6 +12,7 @@ import { SOUND_DEFAULTS, SOUND_PRESETS, _sndNameCache, deleteLocalSound, playSou
 import { HSCDB, applySettings, exportSettings, importSettings, publishSharedSettings, saveSettings } from '../core/storage.js';
 import { HSC_Z } from '../util/zlayers.js';
 import { warnOnce } from '../util/diag.js';
+import { T } from '../util/util.js';
 
     // ════════════════════════════════════════
     //  設定頁（PreferenceRegisterExtensionSetting）
@@ -109,10 +110,10 @@ import { warnOnce } from '../util/diag.js';
         _cleanup() {
             this._clearExprPreview();
             this._unbindCanvasEvents();
-            for (const id in this._inputs) { try { this._inputs[id].remove(); } catch {} }
+            for (const id in this._inputs) { try { this._inputs[id].remove(); } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ } }
             this._inputs = {};
             this._drag = null;
-            if (this._demoEl) { try { this._demoEl.remove(); } catch {} this._demoEl = null; this._demoCur = ''; }
+            if (this._demoEl) { try { this._demoEl.remove(); } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ } this._demoEl = null; this._demoCur = ''; }
         },
 
         // ── canvas 事件（拖曳滑桿 / 滾輪卷軸）──
@@ -579,7 +580,7 @@ import { warnOnce } from '../util/diag.js';
                 });
                 document.body.appendChild(inp);
                 inp.oninput = inp.onchange = () => { try { onPick(inp.value); } catch (err) { warnOnce('preference:onchange', err); } };
-                const done = () => setTimeout(() => { try { inp.remove(); } catch {} }, 200);
+                const done = () => setTimeout(() => { try { inp.remove(); } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ } }, 200);
                 inp.addEventListener('blur', done);
                 inp.click();
             } });
@@ -993,7 +994,7 @@ import { warnOnce } from '../util/diag.js';
                 CONFIG.emoteList     = ui('defaultEmotes').split('\n').map(s => s.trim()).filter(Boolean);
                 CONFIG.triggerWords  = [];
                 CONFIG.responseList  = ui('defaultResponses').split('\n').map(s => s.trim()).filter(Boolean);
-                try { document.activeElement && document.activeElement.blur(); } catch {}
+                try { document.activeElement && document.activeElement.blur(); } catch { /* silent-ok: blur 失敗無影響 */ }
                 saveSettings(); publishSharedSettings();
             });
         },
@@ -1017,7 +1018,7 @@ import { warnOnce } from '../util/diag.js';
             if (r.cats.some(c => c.editable)) {
                 this.btn(CONTENT_X, flow.block(PREF_LAYOUT.rowHeight, PREF_LAYOUT.sectionGap), 320, PREF_LAYOUT.rowHeight, ui('remoteEditSave'), '#21872F', '',
                     () => {
-                        try { document.activeElement && document.activeElement.blur(); } catch {}
+                        try { document.activeElement && document.activeElement.blur(); } catch { /* silent-ok: blur 失敗無影響 */ }
                         try { r.onSave && r.onSave(r.cats); } catch (err) { warnOnce('preference:_run_texts_remote', err); }
                         this.closeRemote();
                     });
@@ -1097,7 +1098,7 @@ import { warnOnce } from '../util/diag.js';
             DrawRect(bx, by, bs, bs, 'rgba(20,5,30,0.6)');
             DrawEmptyRect(bx, by, bs, bs, '#8E44A1');
             if (this._exprFaceImg) {
-                try { MainCanvas.drawImage(this._exprFaceImg, bx, by, bs, bs); } catch {}
+                try { MainCanvas.drawImage(this._exprFaceImg, bx, by, bs, bs); } catch { /* silent-ok: 每幀繪製，圖片未就緒時略過 */ }
             } else {
                 DrawText(ui('previewLoading'), bx + bs / 2, by + bs / 2, '#555', '');
             }
@@ -1171,8 +1172,9 @@ import { warnOnce } from '../util/diag.js';
 
             // 載入本機上傳清單（一次）
             if (!this._localLoaded) {
-                this._localLoaded = true; this._localSnd = [];
+                this._localLoaded = true; this._localSnd = []; this._localSndError = false;
                 HSCDB.getAll('sounds').then(list => {
+                    this._localSndError = list === null;
                     this._localSnd = list || [];
                     (list || []).forEach(r => { _sndNameCache[r.id] = r.name; });
                 });
@@ -1182,6 +1184,9 @@ import { warnOnce } from '../util/diag.js';
             const groups = [['preset', ui('snd_preset'), SOUND_PRESETS.map(p => ({ entry: p.url, name: p.name }))]];
             if (this._localSnd && this._localSnd.length)
                 groups.push(['local', ui('snd_local'), this._localSnd.map(r => ({ entry: 'idb:' + r.id, name: r.name }))]);
+
+            if (this._localSndError)
+                groups.push(['local', T('⚠️ 本機音效庫無法讀取', '⚠️ Local sounds unreadable'), []]);
 
             // 清單視窗（可卷動；比原本短 20px）
             const LX = 1368, LW = 484, LY0 = 256, LBOT = 818, ROW = 38, HEAD = 30;
@@ -1239,7 +1244,7 @@ import { warnOnce } from '../util/diag.js';
             this.sep(675, 'Pincree');
             this.sep(710, 'pixabay');
             this.btn(740, 760, 320, 56, ui('about_report'), '#465980', '',
-                () => { try { window.open('https://github.com/awdrrawd/liko-Plugin-Repository/issues', '_blank'); } catch {} });
+                () => { try { window.open('https://github.com/awdrrawd/liko-Plugin-Repository/issues', '_blank'); } catch { /* silent-ok: 開新分頁被阻擋 */ } });
             this._track(840);
         },
     };

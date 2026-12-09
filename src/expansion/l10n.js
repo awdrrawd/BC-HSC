@@ -30,11 +30,7 @@ export function sendLocalizedAction(key) {
 
 // 測試指令：送一條 l10n_test（各端會依自己語言即時顯示）。console 用 window.Liko.HSC.l10nTest()
 export function l10nTest(key = 'l10n_test') {
-    try {
-        if (typeof ServerSend !== 'function' || typeof Player === 'undefined') return '⚠️ 無法發送（未在遊戲內）';
-        window.Liko?.__Sys_L10N__?.send('HSC', key, _senderName());
-        return '📤 已送出 L10N 測試：裝了引擎的各端會依自己語言顯示，未裝者看到英文底本。';
-    } catch (e) {
-        return '⚠️ 錯誤：' + e.message;
-    }
+    if (typeof ServerSend !== 'function' || typeof Player === 'undefined') return '⚠️ 無法發送（未在遊戲內）';
+    window.Liko?.__Sys_L10N__?.send('HSC', key, _senderName());   // 例外直接拋到 console，保留 stack
+    return '📤 已送出 L10N 測試：裝了引擎的各端會依自己語言顯示，未裝者看到英文底本。';
 }

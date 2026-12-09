@@ -166,7 +166,7 @@ function hypnoOrgasm(climax) {
         if (Player.ArousalSettings.Active === 'Inactive') return;
         if (climax) {
             if (typeof ActivitySetArousal === 'function') ActivitySetArousal(Player, 100);
-            try { window.ActivityOrgasmRuined = false; } catch {}
+            try { window.ActivityOrgasmRuined = false; } catch { /* silent-ok: 唯讀全域時略過 */ }
             if (typeof ActivityOrgasmStart === 'function') ActivityOrgasmStart(Player);
             else if (typeof ActivityOrgasmPrepare === 'function') ActivityOrgasmPrepare(Player);   // 舊版後備
         } else {
@@ -220,7 +220,7 @@ function addArousal(kind) {
             }
         } catch (e) { console.warn('🐈‍⬛ [HSC] 堵嘴說話處理失敗:', e); }
         if (!data) return false;   // 取不到 BC 的說話處理 → 不送，避免無視堵嘴
-        try { ServerSend('ChatRoomChat', data); return true; } catch { return false; }
+        try { ServerSend('ChatRoomChat', data); return true; } catch (err) { warnOnce('character-fx:sendGarbledChat#2', err); return false; }
     }
 
     // ════════════════════════════════════════
@@ -256,7 +256,7 @@ function addArousal(kind) {
                 // BC 接收端移除前導 * 並略過自動名稱；已有標記的模板不重複添加。
                 ServerSend('ChatRoomChat', { Type: 'Emote', Content: msg.startsWith('*') ? msg : '*' + msg });
             }
-        } catch { /* 靜默 */ }
+        } catch (err) { warnOnce('character-fx:sendStatusEmote', err); }
     }
 
     // ════════════════════════════════════════
@@ -276,8 +276,8 @@ function addArousal(kind) {
             el._hscFaded = true;
             el.classList.add('hsc-chat-emerge');
             // 動畫結束後移除 class，避免殘留影響後續樣式
-            setTimeout(() => { try { el.classList.remove('hsc-chat-emerge'); } catch {} }, 2600);
-        } catch {}
+            setTimeout(() => { try { el.classList.remove('hsc-chat-emerge'); } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ } }, 2600);
+        } catch (err) { warnOnce('character-fx:maybeFadeChatNode', err); }
     }
 
     // ════════════════════════════════════════
@@ -412,7 +412,7 @@ function addArousal(kind) {
                 if (el === _centerHeadEl) _centerHeadEl = null;
                 el.remove();
             }, dur - 800);
-        } catch { /* 跨域或無 Canvas 時靜默 */ }
+        } catch (err) { warnOnce('character-fx:showCenterHeadshot', err); }
     }
 
 

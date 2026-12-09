@@ -31,13 +31,13 @@ function sendChat(text) {
 
 // 自慰：優先跑 BC 的 MasturbateHand 活動（會自動發訊息）；無法執行則發 Action 描述
 function doMasturbate() {
-    try { if (typeof DrawFlashScreen === 'function') DrawFlashScreen('#F347B4', 1500, 500); } catch {}
+    try { if (typeof DrawFlashScreen === 'function') DrawFlashScreen('#F347B4', 1500, 500); } catch (err) { warnOnce('hypno-speech:doMasturbate#2', err); }
     try {
         const family = (typeof Player !== 'undefined' && Player.AssetFamily) || 'Female3DCG';
         const act = (typeof AssetGetActivity === 'function') ? AssetGetActivity(family, 'MasturbateHand') : null;
         const canInteract = !Player.CanInteract || Player.CanInteract();
         if (act && canInteract && Array.isArray(act.Target)) {
-            const valid = act.Target.filter(g => { try { return ActivityCanBeDone(Player, 'MasturbateHand', g); } catch { return false; } });
+            const valid = act.Target.filter(g => { try { return ActivityCanBeDone(Player, 'MasturbateHand', g); } catch (err) { warnOnce('hypno-speech:doMasturbate#3', err); return false; } });
             if (valid.length) {
                 const gName = valid[Math.floor(Math.random() * valid.length)];
                 const group = (typeof AssetGroupGet === 'function') ? AssetGroupGet(family, gName) : null;
@@ -53,7 +53,7 @@ export function maybeInterceptHypnoSpeech() {
     if (_busy) return false;
     if (!CONFIG.enabled || !CONFIG.hypnoEnabled || !isForced()) return false;
     let val;
-    try { val = ElementValue('InputChat'); } catch { return false; }
+    try { val = ElementValue('InputChat'); } catch (err) { warnOnce('hypno-speech:maybeInterceptHypnoSpeech#3', err); return false; }
     if (typeof val !== 'string') return false;
     const t = val.trim();
     if (!t) return false;
@@ -67,7 +67,7 @@ export function maybeInterceptHypnoSpeech() {
     const allowed = (CONFIG.allowedPhrases || []).map(s => String(s).trim().toLowerCase()).filter(Boolean);
     if (allowed.includes(low)) return false;
 
-    try { ElementValue('InputChat', ''); } catch {}   // 清空輸入，阻止原本送出
+    try { ElementValue('InputChat', ''); } catch (err) { warnOnce('hypno-speech:maybeInterceptHypnoSpeech#4', err); }   // 清空輸入，阻止原本送出
     _busy = true;
     const active = transientEffects.checkpoint();
     const forcedActive = forcedEffects.checkpoint();

@@ -5,6 +5,7 @@ import { CONFIG } from '../core/config.js';
 import { isForced } from '../hypno/hypno.js';
 import { effectScale } from '../util/util.js';
 import { HSC_Z } from '../util/zlayers.js';
+import { warnOnce } from '../util/diag.js';
 
 export function triggerScreenDistort() {
     if (!CONFIG.screenDistort) return;
@@ -17,7 +18,7 @@ export function triggerScreenDistort() {
 
     // 截圖
     let dataURL;
-    try { dataURL = canvas.toDataURL(); } catch { return; } // 跨域保護時跳過
+    try { dataURL = canvas.toDataURL(); } catch (err) { warnOnce('distort:triggerScreenDistort', err); return; } // 跨域保護時跳過
 
     const rect    = canvas.getBoundingClientRect();
     const snap = document.createElement('img');
