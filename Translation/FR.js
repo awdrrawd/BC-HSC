@@ -9,10 +9,10 @@
     if (!L) { console.error('[Liko HSC FR] Liko 尚未載入'); return; }
     var UI = {
     "loaded": {
-        "FR": "HSC v{v} chargé \n/hsc help | /hsc setting | /hsc show test\nPensez à vérifier les réglages lors de la première utilisation ou après une mise à jour !"
+        "FR": "HSC v{v} chargé \n/hsc help | /hsc setting | /hsc show panneau\nPensez à vérifier les réglages lors de la première utilisation ou après une mise à jour !"
     },
     "help": {
-        "FR": "🌀 HSC v{v} commandes :\n  /hsc setting       — Ouvrir les réglages\n  /hsc show          — Afficher le panneau\n  /hsc test [texte]  — Déclencher l'effet\n  /hsc climax        — Tester l'effet d'apogée"
+        "FR": "🌀 HSC v{v} commandes :\n  /hsc setting       — Ouvrir les réglages\n  /hsc show          — Afficher le panneau\n  /hsc test [texte]  — Déclencher l'effet\n  /hsc climax        — Tester l\n  /hsc wake          — Se réveiller aussitôt'effet d'apogée"
     },
     "cmdUnknown": {
         "FR": "⚠️ [HSC] Commande inconnue « {sub} », tapez /hsc help"

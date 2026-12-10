@@ -5,7 +5,7 @@
 ## 啟動與公開邊界
 
 - `src/main.js`：**沒有任何靜態 import**。ES 模組的相依會先於入口本體執行，若在此靜態匯入，防重複檢查就來不及阻止相依模組建立 hook、計時器或 DOM。它同步佔用 `window.Liko.HSC = {}`，再動態載入 `app.js`；載入失敗時只釋放自己尚未完成的佔位，之後可重試。
-- `src/app.js`：空物件代表載入中的佔位，已有 `version` 才代表另一個實例完成初始化。通過後註冊公開 API（`trigger`、`test`、`runDepth`、`command`、`inSubscreen`、`hypno`、`isForced`、`wake`、`anim`、`getConfig`、`save`、`reload`、`exportSettings`、`importSettings`、`l10nTest`，以及 `expressions.getState`，`apiVersion` 1），再呼叫 `initialize()`。
+- `src/app.js`：空物件代表載入中的佔位，已有 `version` 才代表另一個實例完成初始化。通過後註冊公開 API（`trigger`、`test`、`runDepth`、`command`、`inSubscreen`、`hypno`、`isForced`、`wake`、`anim`、`getConfig`、`save`、`reload`、`exportSettings`、`importSettings`、`l10nTest`、`diag`，以及 `expressions.getState`，`apiVersion` 1），再呼叫 `initialize()`。
 - 建置為 `dist/assets/main.js`（約 2 KB）與 `app.js`；兩個檔案必須一起發佈。主程式版本號來自 `package.json`，經 Vite `define` 注入為 `__HSC_VERSION__`；`loader.user.js` 版本獨立。
 
 ## 模組邊界
@@ -18,7 +18,7 @@
 | `ui/` | 聊天室控制面板、BC 偏好設定頁、個人資料頁遠端編輯、CSS |
 | `expansion/` | 共用翻譯引擎（`BC_i18n.js` 為執行期 fetch 的 IIFE）、UI 字串與聊天在地化 |
 | `util/` | 幾何與畫布常數、文字、圖示與主題色取樣、z-index 宣告、通用工具 |
-| `Translation/` | 11 語系字庫，一國一檔（UI 與聊天在地化各一套） |
+| `Translation/` | 11 語系字庫，一國一檔（UI 與聊天在地化各一套）；`index.html` 為翻譯輔助工具（Translation Studio），不隨 Pages 發布 |
 | `Assets/` | `Icon/`、`Images/`、`Sound/` 素材；build 前由 `scripts/copy-assets.mjs` 複製到 `public/` |
 
 共用可變狀態（`CONFIG`、`EXPRESSION_SETS`、`modApi`、`_depthTimer`、`_domObserver`…）集中由擁有模組以 ESM live-binding 匯出，重新指派一律經 setter（`setConfig`、`setModApi`…），其他模組只讀。

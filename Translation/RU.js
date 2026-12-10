@@ -9,10 +9,10 @@
     if (!L) { console.error('[Liko HSC RU] Liko 尚未載入'); return; }
     var UI = {
     "loaded": {
-        "RU": "HSC v{v} загружен \n/hsc help | /hsc setting | /hsc show тест\nНе забудьте проверить настройки при первом использовании или после обновления!"
+        "RU": "HSC v{v} загружен \n/hsc help | /hsc setting | /hsc show панель\nНе забудьте проверить настройки при первом использовании или после обновления!"
     },
     "help": {
-        "RU": "🌀 HSC v{v} команды:\n  /hsc setting       — Открыть настройки\n  /hsc show          — Показать панель\n  /hsc test [текст]  — Запустить эффект\n  /hsc climax        — Тест эффекта оргазма"
+        "RU": "🌀 HSC v{v} команды:\n  /hsc setting       — Открыть настройки\n  /hsc show          — Показать панель\n  /hsc test [текст]  — Запустить эффект\n  /hsc climax        — Тест эффекта оргазма\n  /hsc wake          — Мгновенно проснуться"
     },
     "cmdUnknown": {
         "RU": "⚠️ [HSC] Неизвестная команда «{sub}», введите /hsc help"

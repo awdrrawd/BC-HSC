@@ -57,6 +57,8 @@
                 .map(key => [key, typeof v[key] === 'string' ? v[key] : null])));
         const ranges = { intensity: [0.1, 3], autoWakeMin: [15, 99], hypnoExtendSec: [10, 990], depthIntervalMin: [1, 99], hypnoAnimStyle: [1, 12], arousalStepVoice: [0, 20], arousalStepDepth: [0, 20], hypnoVoiceStep: [0, 20], hypnoDepthStep: [0, 20] };
         for (const [key, [min, max]] of Object.entries(ranges)) result[key] = Math.max(min, Math.min(max, result[key]));
+        // 顏色會進入 CSS／innerHTML（效果演示）與公告；只接受 #rrggbb，匯入或同步來的惡意字串一律退回預設。
+        if (typeof result.hypnoAnimColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(result.hypnoAnimColor)) result.hypnoAnimColor = defaults.hypnoAnimColor;
         for (const key of ['customTexts', 'emoteList', 'wakeWords', 'responseList', 'allowedPhrases', 'triggerWords']) result[key] = result[key].filter(v => typeof v === 'string');
         for (const key of Object.keys(result.editModes)) if (!['off', 'whitelist', 'any'].includes(result.editModes[key])) result.editModes[key] = defaults.editModes[key];
         for (const [key, values] of Object.entries({ nameCensor: ['off', 'player', 'network'], climaxMode: ['orgasm', 'always'], faceCensorStyle: ['circle', 'line'], textSource: ['ES', 'DB'], soundSource: ['ES', 'DB'] })) if (!values.includes(result[key])) result[key] = defaults[key];

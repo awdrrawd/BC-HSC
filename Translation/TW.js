@@ -9,10 +9,10 @@
     if (!L) { console.error('[Liko HSC TW] Liko 尚未載入'); return; }
     var UI = {
     "loaded": {
-        "TW": "HSC v{v} 已載入 \n/hsc help 說明 | /hsc setting 設定頁 | /hsc show 效果測試\n首次使用或更新時記得前往設定頁檢查！"
+        "TW": "HSC v{v} 已載入 \n/hsc help 說明 | /hsc setting 設定頁 | /hsc show 控制面板\n首次使用或更新時記得前往設定頁檢查！"
     },
     "help": {
-        "TW": "🌀 HSC v{v} 指令列表：\n  /hsc setting       — 開啟偏好設定頁\n  /hsc show          — 顯示控制面板\n  /hsc test [文字]   — 立即觸發效果\n  /hsc climax        — 測試高潮特效"
+        "TW": "🌀 HSC v{v} 指令列表：\n  /hsc setting       — 開啟偏好設定頁\n  /hsc show          — 顯示控制面板\n  /hsc test [文字]   — 立即觸發效果\n  /hsc climax        — 測試高潮特效\n  /hsc wake          — 強控中立即清醒"
     },
     "cmdUnknown": {
         "TW": "⚠️ [HSC] 未知指令「{sub}」，輸入 /hsc help 查看說明"

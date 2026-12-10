@@ -9,10 +9,10 @@
     if (!L) { console.error('[Liko HSC EN] Liko 尚未載入'); return; }
     var UI = {
     "loaded": {
-        "EN": "HSC v{v} loaded \n/hsc help | /hsc setting | /hsc show test\nRemember to check the settings page on first use or after updates!"
+        "EN": "HSC v{v} loaded \n/hsc help | /hsc setting | /hsc show panel\nRemember to check the settings page on first use or after updates!"
     },
     "help": {
-        "EN": "🌀 HSC v{v} commands:\n  /hsc setting       — Open settings page\n  /hsc show          — Show control panel\n  /hsc test [text]   — Trigger effect now\n  /hsc climax        — Test climax effect"
+        "EN": "🌀 HSC v{v} commands:\n  /hsc setting       — Open settings page\n  /hsc show          — Show control panel\n  /hsc test [text]   — Trigger effect now\n  /hsc climax        — Test climax effect\n  /hsc wake          — Wake up immediately"
     },
     "cmdUnknown": {
         "EN": "⚠️ [HSC] Unknown command \"{sub}\", type /hsc help"
