@@ -87,7 +87,7 @@ npm ci
 npm run dev       # vite build --watch + preview :5174，搭配 loader.local.user.js
 npm run build     # 產生 dist/（不進版控）
 npm run lint      # ESLint，警告數必須為 0
-npm test          # 生命週期、設定、表情、偏好排版、安全、BC 相容、翻譯
+npm test          # 吞錯規則、診斷、儲存、生命週期、設定、表情、偏好排版、安全、BC 相容、翻譯
 npm run check     # lint + test + build
 npm run check:bc  # BC_SOURCE_DIR=<BC 根目錄>，比對被掛鉤的 BC 函式
 ```

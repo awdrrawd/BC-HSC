@@ -5,7 +5,7 @@
 | 指令 | 內容 |
 |---|---|
 | `npm run lint` | ESLint，`--max-warnings 0`；`no-undef` 會抓出漏掉的跨模組 import |
-| `npm test` | 依序執行：生命週期取消／清理、設定往返與遷移、表情回歸、偏好設定排版與白名單按鈕、安全回歸、BC 相容檢查器、翻譯鍵與佔位符 |
+| `npm test` | 依序執行：吞錯規則（`check-swallowed-errors`）、診斷計數、儲存讀取安全、生命週期取消／清理、設定往返與遷移、表情回歸、偏好設定排版與白名單按鈕、安全回歸、BC 相容檢查器、翻譯鍵與佔位符 |
 | `npm run check` | lint → test → build |
 | `npm run check:bc` | 對照 BC 原始碼，見下方「BC 相容追蹤」 |
 
@@ -48,4 +48,5 @@
 
 ## 已知限制
 
-載入器的 `@require`（bcmodsdk）與圖示／CDN 仍指向 `@main`；要鎖到 commit SHA 或 tag，必須由維護者決定釘選哪個版本。
+- 載入器的 `@require`（bcmodsdk）與圖示／CDN 仍指向 `@main`；要鎖到 commit SHA 或 tag，必須由維護者決定釘選哪個版本。
+- `sync-i18n.yml` 呼叫的共用 workflow 以 `@main` 引用（且該 job 具 `contents: write`）；建議由維護者改釘到共用 repo 的 commit SHA，之後交由 Dependabot 更新。

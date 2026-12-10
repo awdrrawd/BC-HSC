@@ -9,10 +9,10 @@
     if (!L) { console.error('[Liko HSC KO] Liko 尚未載入'); return; }
     var UI = {
     "loaded": {
-        "KO": "HSC v{v} 로드됨 \n/hsc help | /hsc setting | /hsc show 테스트\n처음 사용하거나 업데이트 후 설정 페이지를 확인하세요!"
+        "KO": "HSC v{v} 로드됨 \n/hsc help | /hsc setting | /hsc show 패널\n처음 사용하거나 업데이트 후 설정 페이지를 확인하세요!"
     },
     "help": {
-        "KO": "🌀 HSC v{v} 명령어 목록：\n  /hsc setting       — 환경설정 페이지 열기\n  /hsc show          — 컨트롤 패널 표시\n  /hsc test [텍스트] — 즉시 효과 발동\n  /hsc climax        — 절정 효과 테스트"
+        "KO": "🌀 HSC v{v} 명령어 목록：\n  /hsc setting       — 환경설정 페이지 열기\n  /hsc show          — 컨트롤 패널 표시\n  /hsc test [텍스트] — 즉시 효과 발동\n  /hsc climax        — 절정 효과 테스트\n  /hsc wake          — 즉시 깨어나기"
     },
     "cmdUnknown": {
         "KO": "⚠️ [HSC] 알 수 없는 명령어 「{sub}」, /hsc help 를 입력하세요"

@@ -238,7 +238,7 @@ export function drawHypnoStatusForChar(C, charX, charY, zoom) {
             if (!hs) return;                             // 對方沒裝 HSC / 沒公告
             v = Math.max(0, Math.min(100, hs.v || 0));
             forced = !!hs.f;
-            color = hs.c || '#f500b4';
+            color = (typeof hs.c === 'string' && /^#[0-9a-f]{6}$/i.test(hs.c)) ? hs.c : '#f500b4';   // 他人公告不可信：只收 #rrggbb
             style = hs.s || 1;
             showOrb = !!CONFIG.seeOthersHypno;
             showTalis = !!CONFIG.seeOthersTalisman && forced;

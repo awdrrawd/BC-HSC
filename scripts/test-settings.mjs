@@ -18,6 +18,10 @@ assert.equal(invalid.intensity, defaults.intensity);
 assert.equal(invalid.enabled, defaults.enabled);
 assert.equal(invalid.hypnoExtendSec, 10);
 assert.deepEqual(invalid.responseList, ['ok']);
+for (const bad of ['"><img src=x onerror=alert(1)>', 'red', '#12345', '#gggggg', 123, null]) {
+    assert.equal(normalizeSettings(defaults, { hypnoAnimColor: bad }).hypnoAnimColor, defaults.hypnoAnimColor, `hypnoAnimColor must reject ${String(bad)}`);
+}
+assert.equal(normalizeSettings(defaults, { hypnoAnimColor: '#A1b2C3' }).hypnoAnimColor, '#A1b2C3');
 for (const input of [null, [], 2, 'bad']) assert.throws(() => normalizeSettings(defaults, input));
 assert.equal(serializeSettings({ ...defaults, textSource: 'DB' }).customTexts.length, 0);
 console.log('Settings round trip, migration, type/range validation and persistence coverage passed.');

@@ -9,10 +9,10 @@
     if (!L) { console.error('[Liko HSC DE] Liko 尚未載入'); return; }
     var UI = {
     "loaded": {
-        "DE": "HSC v{v} geladen \n/hsc help | /hsc setting | /hsc show Test\nBei Erstnutzung oder nach Updates bitte die Einstellungen prüfen!"
+        "DE": "HSC v{v} geladen \n/hsc help | /hsc setting | /hsc show Bedienfeld\nBei Erstnutzung oder nach Updates bitte die Einstellungen prüfen!"
     },
     "help": {
-        "DE": "🌀 HSC v{v} Befehle:\n  /hsc setting       — Einstellungen öffnen\n  /hsc show          — Bedienfeld anzeigen\n  /hsc test [Text]   — Effekt jetzt auslösen\n  /hsc climax        — Höhepunkt-Effekt testen"
+        "DE": "🌀 HSC v{v} Befehle:\n  /hsc setting       — Einstellungen öffnen\n  /hsc show          — Bedienfeld anzeigen\n  /hsc test [Text]   — Effekt jetzt auslösen\n  /hsc climax        — Höhepunkt-Effekt testen\n  /hsc wake          — Sofort aufwachen"
     },
     "cmdUnknown": {
         "DE": "⚠️ [HSC] Unbekannter Befehl „{sub}\", /hsc help eingeben"

@@ -9,10 +9,10 @@
     if (!L) { console.error('[Liko HSC UA] Liko 尚未載入'); return; }
     var UI = {
     "loaded": {
-        "UA": "HSC v{v} завантажено \n/hsc help | /hsc setting | /hsc show тест\nНе забудьте перевірити налаштування при першому використанні або після оновлення!"
+        "UA": "HSC v{v} завантажено \n/hsc help | /hsc setting | /hsc show панель\nНе забудьте перевірити налаштування при першому використанні або після оновлення!"
     },
     "help": {
-        "UA": "🌀 HSC v{v} команди:\n  /hsc setting       — Відкрити налаштування\n  /hsc show          — Показати панель\n  /hsc test [текст]  — Запустити ефект\n  /hsc climax        — Тест ефекту оргазму"
+        "UA": "🌀 HSC v{v} команди:\n  /hsc setting       — Відкрити налаштування\n  /hsc show          — Показати панель\n  /hsc test [текст]  — Запустити ефект\n  /hsc climax        — Тест ефекту оргазму\n  /hsc wake          — Негайно прокинутися"
     },
     "cmdUnknown": {
         "UA": "⚠️ [HSC] Невідома команда «{sub}», введіть /hsc help"

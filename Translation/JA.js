@@ -9,10 +9,10 @@
     if (!L) { console.error('[Liko HSC JA] Liko 尚未載入'); return; }
     var UI = {
     "loaded": {
-        "JA": "HSC v{v} 読み込み完了 \n/hsc help | /hsc setting | /hsc show テスト\n初回使用時・更新後は設定ページをご確認ください！"
+        "JA": "HSC v{v} 読み込み完了 \n/hsc help | /hsc setting | /hsc show パネル\n初回使用時・更新後は設定ページをご確認ください！"
     },
     "help": {
-        "JA": "🌀 HSC v{v} コマンド一覧：\n  /hsc setting       — 設定ページを開く\n  /hsc show          — コントロールパネル表示\n  /hsc test [文字]   — 効果を今すぐ発動\n  /hsc climax        — 絶頂エフェクトのテスト"
+        "JA": "🌀 HSC v{v} コマンド一覧：\n  /hsc setting       — 設定ページを開く\n  /hsc show          — コントロールパネル表示\n  /hsc test [文字]   — 効果を今すぐ発動\n  /hsc climax        — 絶頂エフェクトのテスト\n  /hsc wake          — 強制状態を今すぐ解除"
     },
     "cmdUnknown": {
         "JA": "⚠️ [HSC] 不明なコマンド「{sub}」。/hsc help で確認してください"
