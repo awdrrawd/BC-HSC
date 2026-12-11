@@ -123,14 +123,13 @@ import { warnOnce } from '../util/diag.js';
                     return;   // 不呼叫 next → profile 與其它插件都不繪製
                 }
                 const r = next(args);
-                const domSheet = typeof window.InformationSheetMenuButton === 'function';
-                const menu = domSheet && document.getElementById('information-sheet-screen-menu');
+                const menu = document.getElementById('information-sheet-screen-menu');
                 const otherScreen = _otherModSubscreenOpen();
                 if (menuButton && (menuButton.parentNode !== menu || otherScreen)) {
                     menuButton.remove();
                     menuButton = null;
                 }
-                if (otherScreen || (domSheet && !menu)) return r;   // 別的插件全螢幕子頁 → 不畫我們的按鈕
+                if (otherScreen || !menu) return r;   // 別的插件全螢幕子頁／選單尚未建立 → 不畫我們的按鈕
                 const C = _sheetChar();
                 const info = C && _isOther(C) && C.OnlineSharedSettings && C.OnlineSharedSettings[ES_KEY];
                 if (info && CONFIG.showProfileButton) {
@@ -153,23 +152,18 @@ import { warnOnce } from '../util/diag.js';
                     const darkBg = themeResolvedFor === themeKey
                         ? hscThemeIsDark()
                         : (themeResolvedFor = themeKey, refreshThemeIsDark());
-                    if (menu) {
-                        const icon = darkBg ? HSC_ICON_B : HSC_ICON_W;
-                        const disabled = hscOff || !canEdit;
-                        if (!menuButton || menuState.C !== C || menuState.tip !== tip ||
-                            menuState.icon !== icon || menuState.disabled !== disabled) {
-                            menuButton?.remove();
-                            menuButton = window.InformationSheetMenuButton('hsc-profile-edit', () => {
-                                if (_sheetChar() === C && !_otherModSubscreenOpen()) openRemoteSettings(C);
-                            }, icon, tip);
-                            menuButton.disabled = disabled;
-                            menu.append(menuButton);
-                            menuState = { C, tip, icon, disabled };
-                        }
-                        return r;
+                    const icon = darkBg ? HSC_ICON_B : HSC_ICON_W;
+                    const disabled = hscOff || !canEdit;
+                    if (!menuButton || menuState.C !== C || menuState.tip !== tip ||
+                        menuState.icon !== icon || menuState.disabled !== disabled) {
+                        menuButton?.remove();
+                        menuButton = InformationSheetMenuButton('hsc-profile-edit', () => {
+                            if (_sheetChar() === C && !_otherModSubscreenOpen()) openRemoteSettings(C);
+                        }, icon, tip);
+                        menuButton.disabled = disabled;
+                        menu.append(menuButton);
+                        menuState = { C, tip, icon, disabled };
                     }
-                    DrawButton(1715, 75, 90, 90, '', "White", '', tip, hscOff || !canEdit);
-                    DrawImageResize(darkBg ? HSC_ICON_B : HSC_ICON_W, 1717, 77, 86, 86);
                 } else if (menuButton) {
                     menuButton.remove();
                     menuButton = null;
@@ -179,18 +173,7 @@ import { warnOnce } from '../util/diag.js';
             modApi.hookFunction('InformationSheetClick', 5, (args, next) => {
                 // remote 設定頁開啟 → 點擊交給 EXT（分頁/離開/存檔）
                 if (EXT.ctx === 'remote' && EXT.remote) { try { EXT.click(); } catch (err) { warnOnce('profile:hookProfileButton#2', err); } return; }
-                if (typeof window.InformationSheetMenuButton === 'function' || _otherModSubscreenOpen()) return next(args);   // 讓路給別的插件
-                const C = _sheetChar();
-                const info = C && _isOther(C) && C.OnlineSharedSettings && C.OnlineSharedSettings[ES_KEY];
-                if (info && CONFIG.showProfileButton && MouseIn(1715, 75, 90, 90)) {
-                    if (info.enabled === false) return;   // 對方停用 HSC → 吃掉點擊（灰鈕不開啟）
-                    const can = _permFor(C, info);
-                    if (can.catalyst || can.status || can.trigger || can.wake || can.response || can.allowed) {
-                        openRemoteSettings(C);   // 內部會先確保拿到對方當前文本，再（真正切換時）清 DOM 並開啟
-                    }
-                    return;   // 吃掉此點擊，避免落到 UBC 的同位置按鈕
-                }
-                return next(args);
+                return next(args);   // 個人資料頁為 DOM 選單，按鈕由 InformationSheetRun 掛上，不需處理畫布點擊
             });
             // 離開 profile（Esc / BC 離開流程）→ 若 remote 設定頁開著，先關掉它、留在 profile
             modApi.hookFunction('InformationSheetExit', 5, (args, next) => {

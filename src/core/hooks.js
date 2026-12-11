@@ -87,7 +87,6 @@ import { warnOnce } from '../util/diag.js';
     //  Hook OrgasmStage：偵測玩家進入 Stage 2（真正高潮）
     //  不依賴 [Voice] 觸發，任何高潮都可以觸發破片特效
     // ════════════════════════════════════════
-    let _lastOrgasmStage = 0;
     let _climaxCooldown  = false;  // 防止同一次高潮重複觸發
 
     function hookOrgasmStage() {
@@ -97,7 +96,7 @@ import { warnOnce } from '../util/diag.js';
             const result = next(args);
             const [C] = args;
             // ActivityOrgasmStart 在「被破壞/失敗的高潮」時也會被呼叫（此時 OrgasmStage 被重設為 0，
-            //  不會進入 Stage 2）；舊版沒檢查 → 失敗高潮也噴出高潮特效。輪詢備援本來就有此檢查，這裡補齊。
+            //  不會進入 Stage 2），因此必須確認 OrgasmStage === 2 才觸發特效。
             if (C && typeof C.IsPlayer === 'function' && C.IsPlayer()
                 && C.ArousalSettings?.OrgasmStage === 2
                 && typeof CurrentScreen !== 'undefined' && CurrentScreen === 'ChatRoom') {
@@ -114,55 +113,10 @@ import { warnOnce } from '../util/diag.js';
             return result;
         };
 
-        // 嘗試多個 BC 版本中可能存在的高潮函數名，靜默嘗試，失敗就用輪詢
-        // bc-compat: any-of ActivityOrgasm ActivityOrgasmStart ActivityOrgasmPrepare
-        const orgasmFnCandidates = [
-            'ActivityOrgasm',
-            'ActivityOrgasmStart',
-            'ActivityOrgasmPrepare',
-        ];
-        let orgasmHooked = false;
-        for (const fn of orgasmFnCandidates) {
-            // ★ 先確認函式存在再 hook：對不存在的名稱直接呼叫 modApi.hookFunction 會拋錯，
-            //   而 bcModSdk 的 API 呼叫外層沒有 try/finally → BCX 的 apiEndpointEnter 收尾被跳過，
-            //   "ModSDK hookFunction by Liko - HSC" 這顆 context 殘留在 BCX 堆疊上，登入後第一個
-            //   root context（點擊 / socket 訊息）就會報 "Root context when we already have context"。
-            //   先探測就完全不觸發那次拋錯，警告消失。
-            if (typeof window[fn] !== 'function') continue;
-            try {
-                modApi.hookFunction(fn, 0, orgasmHandler);
-                orgasmHooked = true;
-                break;
-            } catch (err) { warnOnce('hooks:hookOrgasmStage', err); }
-        }
-        if (!orgasmHooked) {
-            _hookOrgasmPoll();
-        }
-    }
-
-    // fallback：每 500ms 輪詢 OrgasmStage
-    let _orgasmPollTimer = null;
-    function stopOrgasmPoll() { if (_orgasmPollTimer) { clearInterval(_orgasmPollTimer); _orgasmPollTimer = null; } }
-    function _hookOrgasmPoll() {
-        if (_orgasmPollTimer) return;
-        _orgasmPollTimer = setInterval(() => {
-            if (!CONFIG.climax || _climaxCooldown) return;
-            if (typeof CurrentScreen === 'undefined' || CurrentScreen !== 'ChatRoom') {
-                _lastOrgasmStage = Player?.ArousalSettings?.OrgasmStage ?? 0;
-                return;
-            }
-            const stage = Player?.ArousalSettings?.OrgasmStage ?? 0;
-            if (stage >= 2 && _lastOrgasmStage < 2) {
-                _climaxCooldown = true;
-                const scale = effectScale();
-                setTimeout(() => {
-                    triggerClimaxEffect(scale);
-                    triggerPinkFlash();
-                }, 400);
-                setTimeout(() => { _climaxCooldown = false; }, 8000);
-            }
-            _lastOrgasmStage = stage;
-        }, 500);
+        // ActivityOrgasmStart 會在高潮進入 Stage 2 時呼叫（被破壞／失敗的高潮不會進入 Stage 2，由 handler 檢查）
+        try {
+            modApi.hookFunction('ActivityOrgasmStart', 0, orgasmHandler);
+        } catch (err) { warnOnce('hooks:hookOrgasmStage', err); }
     }
 
 
@@ -198,6 +152,4 @@ export {
     hookAtmosphere,
     hookOrgasmStage,
     hookCharAnchor,
-    _hookOrgasmPoll,
-    stopOrgasmPoll,
 };

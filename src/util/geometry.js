@@ -77,16 +77,12 @@ import { warnOnce } from './diag.js';
     const DEPTH_PANT_EXTRA = 0;
 
     // 把角色 asset 座標 (ax, ay) 轉成 BC 畫布座標（預設玩家；可傳入其他角色與其繪製座標）
-    //  身高/姿勢偏移優先用 BC 原生 CharacterAppearance[XY]Offset（含 ForceUpButton 等邊界，
-    //  最聰明也最不會與 BC 脫節）；舊版沒有這兩個函數時才退回本地公式。
+    //  身高/姿勢偏移直接用 BC 原生 CharacterAppearance[XY]Offset（含 ForceUpButton 等邊界，
+    //  不自行複製公式，才不會與 BC 脫節）。
     function bodyAssetToBc(ax, ay, C = Player, dp = playerDrawPos) {
         const ratio = (typeof C?.HeightRatio === 'number') ? C.HeightRatio : 1;
-        const prop  = (typeof C?.HeightRatioProportion === 'number') ? C.HeightRatioProportion : 1;
-        const hMod  = (typeof C?.HeightModifier === 'number') ? C.HeightModifier : 0;
-        const xOff  = (typeof CharacterAppearanceXOffset === 'function')
-            ? CharacterAppearanceXOffset(C, ratio) : 500 * (1 - ratio) / 2;
-        const yOff  = (typeof CharacterAppearanceYOffset === 'function')
-            ? CharacterAppearanceYOffset(C, ratio) : 1000 * (1 - ratio) * prop - hMod * ratio;
+        const xOff  = CharacterAppearanceXOffset(C, ratio);
+        const yOff  = CharacterAppearanceYOffset(C, ratio);
         const z     = dp.zoom;
         return {
             x: dp.x + z * (xOff + ax * ratio),

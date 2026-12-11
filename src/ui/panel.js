@@ -274,11 +274,9 @@ import { warnOnce } from '../util/diag.js';
     }
     function getLoverNumbers() {
         const out = [];
-        // 原生 Lovership：物件陣列（舊版可能單一物件）
+        // 原生 Lovership：物件陣列（NPC 戀人沒有 MemberNumber）
         try {
-            const ls = Player?.Lovership;
-            if (Array.isArray(ls)) ls.forEach(o => { if (o && o.MemberNumber != null) out.push(Number(o.MemberNumber)); });
-            else if (ls && ls.MemberNumber != null) out.push(Number(ls.MemberNumber));
+            (Player?.Lovership ?? []).forEach(o => { if (o && o.MemberNumber != null) out.push(Number(o.MemberNumber)); });
         } catch (err) { warnOnce('panel:getLoverNumbers', err); }
         // AFC 擴充：Player.ExtensionSettings.AFC.l[] 每筆第一個元素是 ID
         try {

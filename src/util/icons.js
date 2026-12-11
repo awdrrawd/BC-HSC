@@ -86,18 +86,6 @@ export function loadHscImage(name, onReady) {
 export const HSC_ICON_W = imageUrl('HSC-iconW.png');
 export const HSC_ICON_B = imageUrl('HSC-iconB.png');
 
-// 預先用「永不放棄 crossOrigin」的方式載入兩個按鈕圖，塞進 BC 的圖片快取（DrawCacheImage）。
-//  這樣 DrawImageResize(HSC_ICON_*) 與偏好頁註冊鈕的 Image() 都會重用這份乾淨圖，
-//  不會走到 BC「失敗後拿掉 crossOrigin」的路徑而汙染 MainCanvas。
-(function _registerCleanIcons() {
-    try {
-        // DrawCacheImage 為 BC Drawing.js 的頂層 Map；同一全域環境可直接取用。
-        if (typeof DrawCacheImage === 'undefined' || !DrawCacheImage || typeof DrawCacheImage.set !== 'function') return;
-        DrawCacheImage.set(HSC_ICON_W, loadHscImage('HSC-iconW.png'));
-        DrawCacheImage.set(HSC_ICON_B, loadHscImage('HSC-iconB.png'));
-    } catch (err) { warnOnce('icons:top', err); }
-})();
-
 // ── 判定「當前 UI 主題色」是否過深 ──
 // 優先序：既有 ColorAPI（專業工具）→ LCE 正在使用的主題色 → HSC 自行取樣。
 // HSC 不安裝 ColorAPI、不註冊額外 mod，也不建立額外繪圖 hook。

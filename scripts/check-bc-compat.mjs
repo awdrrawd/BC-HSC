@@ -29,8 +29,6 @@ const DYNAMIC_CALL = /\b(?:hookFunction|patchFunction|removePatches|callOriginal
 const ANY_OF = /\/\/\s*bc-compat:\s*any-of\s+([\w.]+(?:[ \t]+[\w.]+)*)/g;
 // BC 本體不定義、由第三方函式庫或 mod SDK 提供的符號
 const EXTERNAL = new Set(['bcModSdk', 'LZString']);
-// HSC 以 typeof 防護使用、BC 較新版已移除的舊符號（R133 起改為 DrawImageCache）；只提示，不視為錯誤
-const LEGACY = new Set(['DrawCacheImage']);
 
 const posix = file => file.split(path.sep).join('/');
 const FUNCTION_NODE = /^(?:Function|ArrowFunction)Expression$/;
@@ -249,8 +247,7 @@ export function checkGlobals(eslintText, bcSource) {
     const absent = globals.filter(g => !EXTERNAL.has(g) && !hasGlobal(bcSource, g));
     return {
         total: globals.length,
-        missingGlobals: absent.filter(g => !LEGACY.has(g)),
-        legacyGone: absent.filter(g => LEGACY.has(g)),
+        missingGlobals: absent,
     };
 }
 
@@ -276,7 +273,6 @@ export function renderReport({ result, baseline, bc, hooked, commit, globals }) 
         for (const name of result.stale) lines.push(`- ${name}`);
     }
     if (globals.missingGlobals.length) lines.push('', `⚠️ 找不到的全域符號（請確認是否改名／移除）：${globals.missingGlobals.join(', ')}`);
-    if (globals.legacyGone.length) lines.push('', `ℹ️ 舊版相容符號在此 BC 版本已不存在（HSC 以 typeof 防護略過）：${globals.legacyGone.join(', ')}`);
     const duplicates = bc.duplicates.filter(item => hooked.names.has(item.split(':')[0]));
     if (duplicates.length) lines.push('', `被 hook 的函式在 BC 內重複定義（後載入者生效）：${duplicates.join('；')}`);
     if (bc.parseErrors.length) lines.push('', `有 ${bc.parseErrors.length} 個 BC 檔案無法解析：${bc.parseErrors.join('；')}`);
@@ -360,7 +356,6 @@ export function main(argv) {
             addedHooks: result.added,
             staleHooks: result.stale,
             missingGlobals: globals.missingGlobals,
-            legacyGone: globals.legacyGone,
         }, null, 2));
     }
     console.log(report);
