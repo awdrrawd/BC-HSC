@@ -132,58 +132,23 @@ import { warnOnce } from '../util/diag.js';
     }
 
     // ════════════════════════════════════════
-    //  Hook 聊天室輸入攔截
-    //  策略1: CommandCombine（最佳，與其他插件共存）
-    //  策略2: window.ChatRoomSendChat 覆寫（fallback）
-    //  策略3: keydown Enter 攔截（最後手段）
+    //  聊天指令註冊：透過 BC 原生的 CommandCombine，與其他插件共存
     // ════════════════════════════════════════
     function tryRegisterCommand() {
         try {
-            if (typeof CommandCombine === 'function') {
-                CommandCombine([{
-                    Tag: 'hsc',
-                    Description: '[HSC] 沉浸式催眠效果指令（/hsc help 查看說明）',
-                    Action: (text) => {
-                        // CommandCombine 傳入的是去掉 /hsc 後的部分
-                        handleHSCCommand('/hsc ' + (text ?? ''));
-                    },
-                }]);
-                return true;
-            }
+            CommandCombine([{
+                Tag: 'hsc',
+                Description: '[HSC] 沉浸式催眠效果指令（/hsc help 查看說明）',
+                Action: (text) => {
+                    // CommandCombine 傳入的是去掉 /hsc 後的部分
+                    handleHSCCommand('/hsc ' + (text ?? ''));
+                },
+            }]);
+            return true;
         } catch (e) {
             console.warn('🐈‍⬛ [HSC] CommandCombine 註冊失敗:', e);
+            return false;
         }
-        return false;
-    }
-
-    const _origChatRoomSendChat = window.ChatRoomSendChat;
-    function setupSendChatFallback() {
-        if (typeof window.ChatRoomSendChat !== 'function') return;
-        window.ChatRoomSendChat = function () {
-            try {
-                const val = ElementValue('InputChat');
-                if (typeof val === 'string' && val.trim().startsWith('/hsc')) {
-                    handleHSCCommand(val.trim());
-                    ElementValue('InputChat', '');
-                    return;
-                }
-            } catch (err) { warnOnce('commands:ChatRoomSendChat', err); }
-            return _origChatRoomSendChat.apply(this, arguments);
-        };
-    }
-
-    function setupKeydownFallback() {
-        document.addEventListener('keydown', (e) => {
-            if (e.key !== 'Enter') return;
-            const input = document.getElementById('InputChat') || document.querySelector('textarea[id*="Chat"]');
-            if (!input) return;
-            const val = input.value.trim();
-            if (!val.startsWith('/hsc')) return;
-            handleHSCCommand(val);
-            e.preventDefault();
-            e.stopPropagation();
-            input.value = '';
-        }, true);
     }
 
     // 指令只需要註冊一次
@@ -192,21 +157,7 @@ import { warnOnce } from '../util/diag.js';
     function registerCommandOnce() {
         if (_cmdRegistered) return;
         _cmdRegistered = true;
-
-        if (tryRegisterCommand()) return;
-
-        if (typeof window.ChatRoomSendChat === 'function') {
-            setupSendChatFallback();
-            return;
-        }
-
-        setupKeydownFallback();
-    }
-
-    // hookChatInput 只負責掛 keydown 保底（不等 CommandCombine）
-    // 真正的 CommandCombine 註冊在進房間後的 setupDOMObserver 一起做
-    function hookChatInput() {
-        setupKeydownFallback();
+        tryRegisterCommand();
     }
 
 
@@ -214,5 +165,4 @@ export {
     printChat, notifyUser,
     handleHSCCommand,
     registerCommandOnce,
-    hookChatInput,
 };

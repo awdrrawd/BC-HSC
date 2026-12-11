@@ -29,8 +29,8 @@
 2. 等待登入與遊戲就緒 → 注入 CSS → 載入 i18n。
 3. **等帳號真正登入後**才讀設定（否則會讀到登入前的空資料並覆蓋真資料）；先保存伺服器公告的上次催眠狀態，再 `loadSettings()`、開啟 `liko-hsc` IndexedDB、公布共享設定、註冊偏好設定頁。
 4. 啟動日常干擾循環與催眠值衰減；依公告還原催眠進度（不重播儀式）。若催眠系統已停用卻殘留公告，改公告清除，避免他人頭上殘留進度球。
-5. 安裝 Hooks 與監聽：角色繪製、幽靈、氛圍、座標錨點、高潮、個人資料按鈕、遠端編輯、輸入、說話攔截、L10N、識別障礙；等待聊天室。
-6. 離開 `ChatRoom` 畫面的瞬間清一次暫態效果（hook `CommonSetScreen`，舊版改用輪詢備援）；`pagehide`／`beforeunload` 強制送出帳號更新佇列，避免 BC 的 2 秒 debounce 吞掉剛改的資料。
+5. 安裝 Hooks 與監聽：角色繪製、幽靈、氛圍、座標錨點、高潮、個人資料按鈕、遠端編輯、說話攔截、L10N、識別障礙；等待聊天室。
+6. 離開 `ChatRoom` 畫面的瞬間清一次暫態效果（hook `CommonSetScreen`）；`pagehide`／`beforeunload` 強制送出帳號更新佇列，避免 BC 的 2 秒 debounce 吞掉剛改的資料。
 7. `modApi.onUnload` 負責卸載：計時器、observer、面板、overlay、樣式、canvas 濾鏡與表情效果。
 
 ## 觸發與效果
@@ -78,7 +78,7 @@ Hook 分散在負責該功能的模組內（不是全在 `core/hooks.js`），�
 |---|---|---|
 | `LoginResponse`、`ChatRoomRun`、`ChatRoomLeave`、`CommonSetScreen` | `core/core-init.js` | 0／0／0／5 |
 | `ChatRoomCharacterViewDrawOverlay`、`Player.GetBlurLevel`／`HasTints`／`GetTints`、`DrawCharacter` | `core/hooks.js` | 1／4／1 |
-| 高潮函式（`ActivityOrgasmStart` 等候選，存在才掛） | `core/hooks.js`（失敗退回 500 ms 輪詢 `OrgasmStage`） | 0 |
+| `ActivityOrgasmStart` | `core/hooks.js` | 0 |
 | `DrawCharacter`、`DrawText`、`DrawTextFit` | `effects/censor.js` | 1／0／0 |
 | `DrawCharacter`（幽靈） | `effects/depth.js` | 2 |
 | `ChatRoomSendChat` | `hypno/hypno-speech.js` | 5 |
@@ -87,7 +87,8 @@ Hook 分散在負責該功能的模組內（不是全在 `core/hooks.js`），�
 
 - 優先序數字大者先跑、屬外層。氛圍效果不自行繪製，而是透過 `Player.GetBlurLevel`／`GetTints` 讓 BC 的原生繪製管線處理，平時完全 `next(args)`。
 - 掛鉤函式前先確認它存在：對不存在的名稱呼叫 `hookFunction` 會拋錯，而 bcModSdk 沒有 `try/finally`，BCX 的 context 會殘留並在登入後造成 `Root context when we already have context`。
-- 執行期組出名稱的 hook 須在旁邊加 `// bc-compat: any-of 名稱A 名稱B …`，供相容性檢查器解析。
+- 執行期組出名稱的 hook 須在旁邊加 `// bc-compat: any-of 名稱A 名稱B …`，供相容性檢查器解析（目前沒有這類 hook）。
+- **最低支援 BC R134**：BC 無法退版本，HSC 不再保留 R134 之前的備援路徑（輪詢、`window` 函式覆寫、`typeof` 後備公式等）；請直接使用 R134 的 API，函式消失由相容追蹤通知。
 
 ## 遠端編輯的獨立畫面（`ui/profile.js`）
 

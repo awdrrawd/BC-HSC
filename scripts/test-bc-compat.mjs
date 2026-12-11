@@ -71,9 +71,9 @@ try {
     assert.deepEqual([gone.missing, gone.stale], [['Gone'], []]);
     assert.deepEqual(compare({ functions: {} }, current).added.sort(), ['Alpha', 'Beta', 'New', 'Player.Run']);
 
-    // 全域符號：LEGACY 只提示、EXTERNAL 不檢查。
-    const eslint = "const bcGlobals = [\n 'Player', 'bcModSdk', 'DrawCacheImage', 'Missing',\n];";
-    assert.deepEqual(checkGlobals(eslint, 'var Player = {};'), { total: 4, missingGlobals: ['Missing'], legacyGone: ['DrawCacheImage'] });
+    // 全域符號：EXTERNAL 不檢查，其餘在 BC 找不到就列為缺失。
+    const eslint = "const bcGlobals = [\n 'Player', 'bcModSdk', 'Missing',\n];";
+    assert.deepEqual(checkGlobals(eslint, 'var Player = {};'), { total: 3, missingGlobals: ['Missing'] });
 
     // 結束碼：缺 BC 目錄 = 2；實際專案對 fixture 比對（沒有基準檔時只做存在性檢查）。
     const script = fileURLToPath(new URL('./check-bc-compat.mjs', import.meta.url));

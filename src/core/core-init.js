@@ -1,10 +1,10 @@
 import '../expansion/BC_i18n.js';
 import { transientEffects, forcedEffects } from '../effects/lifecycle.js';
 import { clearExprEffects } from '../effects/character-fx.js';
-import { hookChatInput, printChat } from './commands.js';
+import { printChat } from './commands.js';
 import { CONFIG, ES_KEY, MOD_VER, modApi, setModApi, getModApi } from './config.js';
 import { _depthTimer, applyDepthLoop, hookGhostDraw, setDepthTimer } from '../effects/depth.js';
-import { hookAtmosphere, hookCharAnchor, hookDrawCharacter, hookOrgasmStage, stopOrgasmPoll } from './hooks.js';
+import { hookAtmosphere, hookCharAnchor, hookDrawCharacter, hookOrgasmStage } from './hooks.js';
 import { hookHypnoSpeech } from '../hypno/hypno-speech.js';
 import { startHypnoDecay, restoreHypnoState, disableHypno, disposeHypno } from '../hypno/hypno.js';
 import { ensureI18n, ui } from '../expansion/i18n.js';
@@ -71,7 +71,6 @@ import { warnOnce } from '../util/diag.js';
     }
 
     let _loadCheck = null;
-    let _screenGuard = null;
     let _screenGuardUnhook = null;
 
     // 離開 ChatRoom（切到 profile/偏好/更衣室等任何非聊天室畫面）→ 清掉所有暫態疊加特效。
@@ -190,10 +189,8 @@ import { warnOnce } from '../util/diag.js';
                         disposeHypno();
                         updateCrowd(false);
                         if (_loadCheck) { clearInterval(_loadCheck); _loadCheck = null; }
-                        stopOrgasmPoll();
                         clearExprEffects();
                         stopDOMObserver();
-                        if (_screenGuard)      { clearInterval(_screenGuard); _screenGuard = null; }
                         if (_screenGuardUnhook) { try { _screenGuardUnhook(); } catch (err) { warnOnce('core-init:initialize#6', err); } _screenGuardUnhook = null; }
                         try { stopHypnoAnim(); updateHeadTalisman(); } catch (err) { warnOnce('core-init:initialize#5', err); }
                         if (_depthTimer)       { clearInterval(_depthTimer); setDepthTimer(null); }
@@ -217,7 +214,6 @@ import { warnOnce } from '../util/diag.js';
         hookOrgasmStage();
         hookProfileButton();
         hookRemoteEdit();
-        hookChatInput();       // 只掛 keydown 保底，CommandCombine 在進房間後才註冊
         hookHypnoSpeech();     // 強控中攔截說話
         hookL10n();            // 在地化訊息：接收端依自己語言替換夾帶標記的訊息
         hookCensor();          // 面部/名稱識別障礙（強控中看不清他人臉與名字）
@@ -225,7 +221,7 @@ import { warnOnce } from '../util/diag.js';
         // 邊緣觸發：只在「離開 ChatRoom 的那一刻」清一次暫態特效，
         //  絕不在房內輪詢清除（避免誤清正在播放的特效）。
         // CommonSetScreen(NewModule, NewScreen, options?)：第二個參數才是畫面名稱。
-        if (!_screenGuardUnhook && typeof CommonSetScreen === 'function') {
+        if (!_screenGuardUnhook) {
             try {
                 _screenGuardUnhook = modApi.hookFunction('CommonSetScreen', 5, (args, next) => {
                     const newScreen = args[1];
@@ -235,15 +231,6 @@ import { warnOnce } from '../util/diag.js';
                     return next(args);
                 });
             } catch (err) { warnOnce('core-init:initialize#7', err); _screenGuardUnhook = null; }
-        }
-        // Compatibility fallback for versions where CommonSetScreen cannot be hooked.
-        if (!_screenGuardUnhook && !_screenGuard) {
-            let _lastScreen = (typeof CurrentScreen !== 'undefined') ? CurrentScreen : '';
-            _screenGuard = setInterval(() => {
-                const cur = (typeof CurrentScreen !== 'undefined') ? CurrentScreen : '';
-                if (_lastScreen === 'ChatRoom' && cur !== 'ChatRoom') clearTransientEffects();
-                _lastScreen = cur;
-            }, 400);
         }
         console.log(`🐈‍⬛ [HSC] ✅ 初始化完成 v${MOD_VER}`);
 

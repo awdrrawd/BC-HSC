@@ -52,8 +52,7 @@ import { warnOnce } from '../util/diag.js';
         }
         CharacterRefresh(Player, false, false);
         // 與原生玩家換表情一致，使用 Name / Group 專用封包同步暫態臉部表情。
-        // R132 !6666 已修復完整外觀壓縮遺失群組表情；保留此路徑兼容修復前後版本，
-        // 不修改遊戲打包函式，也不需要依版本切換同步方式。
+        // 使用 BC 原生的單一部位表情封包，不修改遊戲打包函式。
         // 全部部位寫完、刷新一次後才同步；Emoticon 不屬於 HSC，不能代送。
         try {
             for (const item of Player.Appearance) {
@@ -167,8 +166,7 @@ function hypnoOrgasm(climax) {
         if (climax) {
             if (typeof ActivitySetArousal === 'function') ActivitySetArousal(Player, 100);
             try { window.ActivityOrgasmRuined = false; } catch { /* silent-ok: 唯讀全域時略過 */ }
-            if (typeof ActivityOrgasmStart === 'function') ActivityOrgasmStart(Player);
-            else if (typeof ActivityOrgasmPrepare === 'function') ActivityOrgasmPrepare(Player);   // 舊版後備
+            ActivityOrgasmStart(Player);
         } else {
             if (typeof ActivitySetArousal === 'function') ActivitySetArousal(Player, 99);   // 邊緣：吊在臨界
         }

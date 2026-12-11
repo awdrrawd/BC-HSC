@@ -24,8 +24,8 @@ const bcGlobals = [
   'CharacterAppearanceXOffset', 'CharacterAppearanceYOffset', 'ServerPlayerIsInChatRoom',
   'CanvasUpperOverflow', 'DrawImageEx', 'CurrentTime', 'CommonGetFont', 'CommonTime', 'CurrentModule',
   'CurrentCharacter', 'ChatRoomMapViewIsActive', 'ChatRoomHideIconState', 'CommonPhotoMode',
-  'CommonSetScreen', 'TextLoad', 'DrawCacheImage',
-  'ServerIsLoggedIn', 'ActivityOrgasmStart', 'ActivityOrgasmPrepare',
+  'CommonSetScreen', 'TextLoad', 'InformationSheetMenuButton',
+  'ServerIsLoggedIn', 'ActivityOrgasmStart',
   'ChatRoomGenerateChatRoomChatMessage', 'ChatRoomOwnerPresenceRule', 'SpeechTransformProcess', 'SpeechTransformSenderEffects',
 ];
 

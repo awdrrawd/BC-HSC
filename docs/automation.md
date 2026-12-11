@@ -42,7 +42,7 @@
 - 基準檔 `scripts/bc-compat-baseline.json` 記錄每個被 hook 函式的內容雜湊（原始碼 CRC32，CRLF 先正規化，與 ModSDK 的 `originalHash` 同一演算法），目前對應 BC **R134**。雜湊不同代表 BC 改動了該函式，請檢視 hook 行為是否仍正確。
 - 確認無誤後更新基準並提交：`node scripts/check-bc-compat.mjs --bc-dir <BC 原始碼> --update`。**每次新增、移除 hook 後也要更新**，否則下次檢查會列出「基準尚未收錄／已不再 hook」。
 - `Player.GetBlurLevel` 這類成員（定義在 `CharacterCreate` 內）頂層找不到時，改找任何位置的同名函式屬性，只用於偵測變動。
-- 執行期組出名稱的 hook（例如高潮函式候選）無法解析，須在旁邊加 `// bc-compat: any-of 名稱A 名稱B …`；依列出順序，第一個存在的就是實際被 hook 的目標，只記錄它的雜湊，全部不存在才算缺失。
+- 執行期組出名稱的 hook（目前沒有）無法解析，須在旁邊加 `// bc-compat: any-of 名稱A 名稱B …`；依列出順序，第一個存在的就是實際被 hook 的目標，只記錄它的雜湊，全部不存在才算缺失。
 - 沒有基準檔時只做存在性檢查。結束碼：0 一致、1 有差異、2 檢查本身出錯。
 - 檢查器本身由 `scripts/test-bc-compat.mjs` 測試（已在 `npm test` 內，不需要 BC 原始碼）。
 
