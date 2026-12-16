@@ -12,6 +12,7 @@ import { playSoundCategory, triggerBreathSound } from './sound.js';
 import { getCatalystTexts, getChatHistoryLines, getOverlay, pickRandom, randInt, resolveMe } from '../util/util.js';
 import { HSC_Z } from '../util/zlayers.js';
 import { warnOnce } from '../util/diag.js';
+import { drawTarget } from '../util/bc-draw.js';
 
     // ════════════════════════════════════════
     //  背景催眠深度循環（與 VOICE 觸發分離）
@@ -189,7 +190,7 @@ import { warnOnce } from '../util/diag.js';
                     _playerDraw = { x: X, y: Y, zoom: Zoom };
                     if (_ghost && _ghost.alpha > 0 && _ghost.char) {
                         try {
-                            const ctx = args[5] || MainCanvas;
+                            const ctx = drawTarget(args, MainCanvas);   // R135：options.destCanvas 或舊式第 6 參數
                             // 偏移：螢幕像素 → BC 畫布座標（錨定在玩家真實座標上）
                             const offXbc = (_ghost.offXpx || 0) / (_cachedScaleX || 0.25);
                             const offYbc = (_ghost.offYpx || 0) / (_cachedScaleY || 0.25);

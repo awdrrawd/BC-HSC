@@ -2,7 +2,7 @@
 //  HSC module: censor.js  （面部識別障礙 / 名稱識別障礙）
 //  催眠狀態效果：玩家進入強控（isForced）時，看不清「他人」的臉與名字。
 //   - 面部：在對方臉上蓋一團會蠕動的塗鴉（circle 圓圈 / line 線條，二選一）。
-//   - 名稱：聊天室名牌 + profile 的名字/暱稱/ID 用黑塊遮住。
+//   - 名稱：聊天室名牌（canvas 黑塊）+ profile 的名字/暱稱/ID（R135 起資訊頁為 DOM，改遮 DOM 節點）。
 //  座標完全用 BC 原生 DrawCharacter 傳入的 X/Y/Zoom + CharacterAppearanceYOffset，
 //  任何身高／姿勢／翻頁都對得準。塗鴉幀預先烘焙成離屏畫布（快取），不吃效能。
 // ════════════════════════════════════════
@@ -11,6 +11,7 @@ import { CONFIG, modApi } from '../core/config.js';
 import { isForced } from '../hypno/hypno.js';
 import { faceAssetToBc } from '../util/geometry.js';
 import { warnOnce } from '../util/diag.js';
+import { applyIdentityMask, drawOptions, drawTarget } from '../util/bc-draw.js';
 
 const CFG = {
     variants: 5, framesPerLoop: 16, loopSeconds: 1.6,
@@ -111,29 +112,20 @@ function _drawNameCensor(C, X, Y, Zoom, ctx) {
     ctx.font = prevFont; ctx.textAlign = prevAlign;
 }
 
-// profile：遮掉名字 / 暱稱 / ID（攔 DrawText / DrawTextFit 後補畫黑塊）
-//  ⚠ DrawTextFit 會為了塞進指定寬度而「縮小字級、甚至從前面裁字」（見 Drawing.js DrawingGetTextSize）。
-//   舊版一律用固定 36px 量測 → 長名字（Name 行超過 450px 很常見）實際被縮小繪製，算出的黑塊卻偏右又偏寬，
-//   蓋不到縮小後的名字；而短的 ID/會員編號行不會縮放，黑塊剛好對上 → 形成「只遮 ID、沒遮 NAME」。
-//   這裡改用 BC 同一套 DrawingGetTextSize 取得「實際繪製的文字與字級」再量測定位，任何長度都對得準。
-function _maskProfileToken(Text, X, Y, Width) {
-    if (typeof Text !== 'string' || (CONFIG.nameCensor || 'off') === 'off' || !_active()) return;
-    if (!(CurrentScreen === 'InformationSheet' || CurrentScreen === 'OnlineProfile')) return;
-    const C = (typeof InformationSheetSelection !== 'undefined') ? InformationSheetSelection : null;
-    if (!C || (typeof C.IsPlayer === 'function' && C.IsPlayer())) return;
+// profile：遮掉名字 / 暱稱 / ID。
+//  R135 起資訊頁改為 DOM（不再用 DrawText/DrawTextFit 畫字），名字／暱稱／編號／主人／戀人
+//  都包在 span.information-sheet-copy 裡 → 直接遮 DOM 節點（舊的 canvas 攔截已移除）。
+function _profileTokens(C) {
     const nick = (typeof CharacterNickname === 'function') ? CharacterNickname(C) : null;
     const tokens = [C.Name, nick, C.MemberNumber != null ? String(C.MemberNumber) : null];
-    // 含關係網：主人、戀人的名字/編號也一併遮蔽。
-    //  ⚠ 必須用 profile「實際畫出來」的欄位：主人＝OwnerName()（線上讀 Ownership.Name，非 MemberName）／OwnerNumber()，
-    //    戀人＝lover.Name / lover.MemberNumber（GetLovership 同時涵蓋線上與 NPC）。舊版用 .MemberName → 取到 undefined，
-    //    名字就漏遮，只剩編號被遮（見「關系」欄位）。
+    // 含關係網：主人、戀人的名字/編號也一併遮蔽（欄位以 R135 資訊頁實際顯示的為準：OwnerName()/OwnerNumber()/GetLovership()）。
     if (CONFIG.nameCensor === 'network') {
         try {
             const on = (typeof C.OwnerName === 'function') ? C.OwnerName() : (C.Ownership && C.Ownership.Name);
             if (on) tokens.push(on);
             const onum = (typeof C.OwnerNumber === 'function') ? C.OwnerNumber() : (C.Ownership && C.Ownership.MemberNumber);
             if (onum != null && onum !== -1) tokens.push(String(onum));
-        } catch (err) { warnOnce('censor:_maskProfileToken', err); }
+        } catch (err) { warnOnce('censor:_profileTokens', err); }
         try {
             const loves = (typeof C.GetLovership === 'function') ? C.GetLovership() : (Array.isArray(C.Lovership) ? C.Lovership : []);
             (loves || []).forEach(l => {
@@ -141,33 +133,26 @@ function _maskProfileToken(Text, X, Y, Width) {
                 if (l.Name) tokens.push(l.Name);
                 if (l.MemberNumber != null) tokens.push(String(l.MemberNumber));
             });
-        } catch (err) { warnOnce('censor:_maskProfileToken#2', err); }
+        } catch (err) { warnOnce('censor:_profileTokens#2', err); }
     }
-    // 去重＋濾空。一行可能同時含「名字＋編號」（例："Dating with Cherry (12345)"）→ 需把全部符合的 token 都遮，
-    //  不能只遮第一個（舊版 break 只遮到一個，導致名字或編號其一漏遮）。
-    const toks = [...new Set(tokens.filter(t => t != null && String(t).length > 0).map(String))];
-    // DrawTextFit（有傳 Width）會縮字級/裁字 → 取實際繪製的文字與字級；DrawText 不縮放 → 原文 36px。
-    let drawText = Text, fontSize = 36;
-    if (Width != null && typeof DrawingGetTextSize === 'function') {
-        try { const res = DrawingGetTextSize(Text, Width); if (Array.isArray(res)) { drawText = res[0]; fontSize = Number(res[1]) || 36; } } catch (err) { warnOnce('censor:_maskProfileToken#3', err); }
-    }
-    const prev = MainCanvas.font, prevFill = MainCanvas.fillStyle;
-    MainCanvas.font = (typeof CommonGetFont === 'function') ? CommonGetFont(fontSize) : fontSize + 'px Arial';
-    const fullW = MainCanvas.measureText(drawText).width;
-    // 依實際對齊方式定位（讀 textAlign，不再靠呼叫端猜 centered）：left→X、center→X-半寬、right→X-全寬
-    const align = MainCanvas.textAlign || 'left';
-    const baseX = align === 'center' ? X - fullW / 2 : align === 'right' ? X - fullW : X;
-    MainCanvas.fillStyle = 'black';
-    for (const t of toks) {
-        let from = 0, i;
-        while ((i = drawText.indexOf(t, from)) >= 0) {
-            const prefixW = MainCanvas.measureText(drawText.slice(0, i)).width;
-            const tokW = MainCanvas.measureText(t).width;
-            MainCanvas.fillRect(baseX + prefixW - 3, Y - 22, tokW + 8, 44);
-            from = i + t.length;
-        }
-    }
-    MainCanvas.font = prev; MainCanvas.fillStyle = prevFill;
+    return [...new Set(tokens.filter(t => t != null && String(t).length > 0).map(String))];
+}
+
+let _maskAt = 0;
+/** 由 InformationSheetRun hook 每幀呼叫（內部節流）；強控結束或設定關閉時會自動還原。 */
+export function maskInformationSheet() {
+    const now = Date.now();
+    if (now - _maskAt < 200) return;
+    _maskAt = now;
+    try {
+        const root = document.getElementById('information-sheet-screen');
+        if (!root) return;
+        const C = (typeof InformationSheetSelection !== 'undefined') ? InformationSheetSelection : null;
+        const on = !!C && !(typeof C.IsPlayer === 'function' && C.IsPlayer())
+            && (CONFIG.nameCensor || 'off') !== 'off' && _active();
+        const nodes = root.querySelectorAll('.information-sheet-copy');
+        applyIdentityMask(nodes, on ? _profileTokens(C) : [], on);
+    } catch (err) { warnOnce('censor:maskInformationSheet', err); }
 }
 
 export function hookCensor() {
@@ -178,26 +163,17 @@ export function hookCensor() {
             const r = next(args);
             try {
                 const C = args[0], X = args[1], Y = args[2], Zoom = args[3];
-                const ctx = args[5] || MainCanvas;
+                // R135：目標畫布在 options.destCanvas（資訊頁肖像畫到獨立 canvas）；舊式第 6 參數仍相容
+                const ctx = drawTarget(args, MainCanvas);
                 // 略過背後陰影（人影 clone，MemberNumber=-99999）——它已整個黑化，不需再蓋臉部塗鴉。
                 if (C && _active() && C.MemberNumber !== -99999 && !(typeof C.IsPlayer === 'function' && C.IsPlayer())) {
                     const inChat = typeof CurrentScreen !== 'undefined' && CurrentScreen === 'ChatRoom';
-                    const inProfile = typeof CurrentScreen !== 'undefined' && (CurrentScreen === 'InformationSheet' || CurrentScreen === 'OnlineProfile');
+                    const inProfile = typeof CurrentScreen !== 'undefined' && CurrentScreen === 'InformationSheet';
                     if (CONFIG.faceCensor && (inChat || inProfile)) _drawFaceCensor(C, X, Y, Zoom, ctx);
-                    if ((CONFIG.nameCensor || 'off') !== 'off' && inChat) _drawNameCensor(C, X, Y, Zoom, ctx);
+                    // BC 沒畫名字時（drawName:false，例如隱藏名稱模式）就不用補黑塊
+                    if ((CONFIG.nameCensor || 'off') !== 'off' && inChat && drawOptions(args).drawName !== false) _drawNameCensor(C, X, Y, Zoom, ctx);
                 }
             } catch (err) { warnOnce('censor:hookCensor', err); }
-            return r;
-        });
-        // profile 名字/暱稱/ID 黑塊
-        modApi.hookFunction('DrawText', 0, (args, next) => {
-            const r = next(args);
-            try { _maskProfileToken(args[0], args[1], args[2]); } catch (err) { warnOnce('censor:hookCensor#2', err); }   // 無 Width：不縮放，整段 36px
-            return r;
-        });
-        modApi.hookFunction('DrawTextFit', 0, (args, next) => {
-            const r = next(args);
-            try { _maskProfileToken(args[0], args[1], args[2], args[3]); } catch (err) { warnOnce('censor:hookCensor#3', err); }   // args[3]=Width：可能縮字級/裁字
             return r;
         });
     } catch (e) {

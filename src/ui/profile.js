@@ -11,6 +11,7 @@ import { hscServerSend } from '../core/net.js';
 import { HSC_Z } from '../util/zlayers.js';
 import { safeDisplayName, cleanStringList, clampNumber } from '../util/text.js';
 import { warnOnce } from '../util/diag.js';
+import { maskInformationSheet } from '../effects/censor.js';
 
     // ════════════════════════════════════════
     //  Profile 按鈕：對方未裝 HSC → 不顯示；裝了但不允許編輯 → 灰色；允許 → 可點開編輯其文本，編輯透過隱藏訊息送到對方，對方驗證 allowOthersEdit 後套用
@@ -44,7 +45,7 @@ import { warnOnce } from '../util/diag.js';
     //     • 有效快取（PERM_TTL 內）→ 完全不送
     //     • 沒有有效快取才送，且送出後 PERM_RETRY 內不重送（等回覆；對方沒裝 HSC/沒回也不會狂送）
     //   失效改由推播驅動：對方 editModes/白名單變更會發 HSC_Changed；owner/lover 等 BC 關係
-    //   變更會讓對方角色 re-sync（ChatRoomSyncSingle/Character）——兩者都會清掉這裡的快取後重查一次。
+    //   變更會讓對方角色 re-sync（ChatRoomSyncCharacter）——會清掉這裡的快取後重查一次。
     const _permCache = {};      // { memberNum: { can:{...}, texts, emotes, triggers, wake, response, allowed, ts } }
     const _permQueryTs = {};    // { memberNum: 上次送出查詢的時間 }
     let   _permViewing = null;   // 目前正在看的對象（僅用於偵測換人）
@@ -123,6 +124,7 @@ import { warnOnce } from '../util/diag.js';
                     return;   // 不呼叫 next → profile 與其它插件都不繪製
                 }
                 const r = next(args);
+                maskInformationSheet();   // R135 資訊頁為 DOM：識別障礙改遮 DOM 節點（內部節流，強控結束自動還原）
                 const menu = document.getElementById('information-sheet-screen-menu');
                 const otherScreen = _otherModSubscreenOpen();
                 if (menuButton && (menuButton.parentNode !== menu || otherScreen)) {
@@ -337,7 +339,8 @@ import { warnOnce } from '../util/diag.js';
                 try { const m = args?.[0]?.Character?.MemberNumber; if (m != null && _permCache[Number(m)]) _invalidatePerm(Number(m)); } catch (err) { warnOnce('profile:_invalidateOnSync', err); }
                 return next(args);
             };
-            modApi.hookFunction('ChatRoomSyncSingle', 1, _invalidateOnSync);
+            // R135：ChatRoomSyncSingle 已棄用為空函式（伺服器的同名事件直接導向 ChatRoomSyncCharacter），
+            //  只需 hook ChatRoomSyncCharacter；資料為 { SourceMemberNumber, Character }，目標編號在 Character.MemberNumber。
             modApi.hookFunction('ChatRoomSyncCharacter', 1, _invalidateOnSync);
         } catch (e) {
             console.warn('🐈‍⬛ [HSC] 遠端編輯 hook 失敗:', e);
