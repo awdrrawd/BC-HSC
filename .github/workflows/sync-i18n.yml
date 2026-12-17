@@ -1,7 +1,10 @@
 name: Manually sync shared i18n
 
-# 手動從 liko-Plugin-Repository 同步共用 i18n 引擎：完整檢查通過後推到新分支，並在 Job Summary 附上建立 PR 的連結（不觸發部署）。
-# 步驟在共用 workflow awdrrawd/Bondage-College-Mirror/.github/workflows/reusable-sync-i18n.yml。
+# 手動從 liko-Plugin-Repository 下載共用 i18n 引擎，與倉庫目前的副本比對：
+#   - 沒有差異：不建立分支、不開 PR，只在 Job Summary 記錄「已是最新」。
+#   - 有差異：先跑完整檢查，通過後推到 sync-i18n/<版本>-<sha> 分支並開 PR；不自動合併、不觸發部署，由維護者手動審查合併。
+# 需要在 Settings → Actions → General 勾選「Allow GitHub Actions to create and approve pull requests」。
+# 用 GITHUB_TOKEN 開的 PR 不會觸發 checks.yml，所以檢查在這個 job 內先跑完。
 on:
   workflow_dispatch:
 
@@ -14,6 +17,114 @@ concurrency:
 
 jobs:
   sync:
+    name: Compare and open PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
-    uses: awdrrawd/Bondage-College-Mirror/.github/workflows/reusable-sync-i18n.yml@main
+      pull-requests: write
+    env:
+      TARGET: src/core/i18n-engine.js
+      RECORD: scripts/i18n-source.json
+    steps:
+      # 一律以預設分支為基準，避免從其他分支手動觸發時把 PR 開在錯的底上。
+      # 不保留憑證：安裝依賴與執行專案腳本時 token 不會留在 .git/config，推送那一步才單獨帶入。
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Record current version
+        id: before
+        run: |
+          echo "version=$(jq -r .version "$RECORD")" >> "$GITHUB_OUTPUT"
+          echo "sha=$(jq -r .sha256 "$RECORD")" >> "$GITHUB_OUTPUT"
+      # sync:i18n 會先驗證下載內容再寫檔；驗證失敗時整個 job 失敗，不會產生任何變更。
+      - name: Download upstream and compare
+        id: sync
+        run: |
+          npm run sync:i18n
+          if git diff --quiet -- "$TARGET" "$RECORD"; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "version=$(jq -r .version "$RECORD")" >> "$GITHUB_OUTPUT"
+            echo "sha=$(jq -r .sha256 "$RECORD")" >> "$GITHUB_OUTPUT"
+          fi
+      - name: No difference, nothing to do
+        if: steps.sync.outputs.changed == 'false'
+        run: |
+          {
+            echo "### i18n 已是最新"
+            echo "上游共用引擎與倉庫副本相同（版本 ${{ steps.before.outputs.version }}），不建立分支或 PR。"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify the updated copy
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          npm run check:i18n
+          npm run check
+      - name: Push branch and open PR
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+          OLD_VERSION: ${{ steps.before.outputs.version }}
+          OLD_SHA: ${{ steps.before.outputs.sha }}
+          NEW_VERSION: ${{ steps.sync.outputs.version }}
+          NEW_SHA: ${{ steps.sync.outputs.sha }}
+        run: |
+          set -euo pipefail
+          safe_version="${NEW_VERSION//[^A-Za-z0-9._-]/_}"
+          branch="sync-i18n/${safe_version}-${NEW_SHA:0:8}"
+
+          # 同一份上游內容重複觸發時，已有開啟中的 PR 就不再重開。
+          existing="$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')"
+          if [ -n "$existing" ]; then
+            echo "### i18n 有差異，但 PR 已存在" >> "$GITHUB_STEP_SUMMARY"
+            echo "$existing" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -- "$TARGET" "$RECORD"
+          git commit -m "chore(i18n): sync shared engine ${OLD_VERSION} -> ${NEW_VERSION}"
+          stat="$(git show --stat --format= HEAD)"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${branch}"
+
+          body="$RUNNER_TEMP/pr-body.md"
+          {
+            echo "## 內容"
+            echo "手動同步 liko-Plugin-Repository 的共用 i18n 引擎，上游與目前副本有差異。"
+            echo
+            echo "| | 版本 | SHA-256 |"
+            echo "|---|---|---|"
+            echo "| 目前 | ${OLD_VERSION} | \`${OLD_SHA}\` |"
+            echo "| 上游 | ${NEW_VERSION} | \`${NEW_SHA}\` |"
+            echo
+            echo "\`\`\`"
+            echo "$stat"
+            echo "\`\`\`"
+            echo
+            echo "## 已在 workflow 內通過"
+            echo "- \`npm run check:i18n\`、\`npm run check\`（lint + test + build）"
+            echo
+            echo "## 合併前請確認"
+            echo "- 看過 \`src/core/i18n-engine.js\` 的差異，特別是 \`loadScript\` / \`isTrustedScriptUrl\` 與任何 DOM 寫入。"
+            echo "- 此 PR 由 GITHUB_TOKEN 建立，不會自動觸發 \`checks.yml\`；需要時可關閉再重新開啟。"
+            echo "- 不會自動合併，也不會觸發部署。"
+          } > "$body"
+
+          url="$(gh pr create --base "$BASE_BRANCH" --head "$branch" \
+            --title "chore(i18n): 同步共用引擎 ${OLD_VERSION} → ${NEW_VERSION}" \
+            --body-file "$body")"
+          {
+            echo "### 已建立 i18n 同步 PR"
+            echo "$url"
+          } >> "$GITHUB_STEP_SUMMARY"

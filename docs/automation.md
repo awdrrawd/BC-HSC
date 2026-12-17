@@ -18,7 +18,7 @@
 | `ci.yml`（HSC checks） | PR、手動，並由 `deploy.yml` 以 `workflow_call` 呼叫 | Node 24、`npm ci --ignore-scripts`、`npm audit --omit=dev --audit-level=high`、`npm run check:i18n`、`npm run check`；由 `deploy.yml` 呼叫時直接上傳建置好的 `dist/`；同一個 PR 有新提交時取消舊檢查，main 的檢查不中斷 |
 | `deploy.yml` | push `main`、手動 | 先呼叫 `ci.yml`（檢查並上傳建置好的 `dist/`）；成功後部署同一份產物到 Pages，不再重新建置；發布後執行 `scripts/check-deployment.mjs` |
 | `bc-compat.yml` | 每週一、手動 | 對照 BC 原始碼檢查被 hook 的函式，見下方 |
-| `sync-i18n.yml` | 手動 | 同步共用 i18n 引擎，完整檢查後推到新分支（步驟在 Bondage-College-Mirror 的共用 workflow） |
+| `sync-i18n.yml` | 手動 | 手動從上游下載共用 i18n 引擎並與目前副本比對：相同就不做任何事；有差異才跑完整檢查，推到 `sync-i18n/<版本>-<sha>` 分支並開 PR（不自動合併、不觸發部署） |
 | `dependabot.yml` | 每週六台北時間 08:06 | npm 與 GitHub Actions；npm 的 minor／patch 合併成一個 PR，major 各自獨立；新版本發布滿 7 天才提出（安全性更新不受影響） |
 
 - **發布後檢查**：`check-deployment.mjs` 重試取得 `assets/main.js`、`assets/app.js`、`Translation/EN.js`、`Translation/TW.js`、`HSC-iconW.png`、`expansion/BC_i18n.js`，確認不是 HTML 錯誤頁；EN／TW 翻譯另與本次提交內容逐位元比對，避免舊版殘留。重試仍失敗則該次工作失敗，**不自動回滾**。
@@ -49,4 +49,3 @@
 ## 已知限制
 
 - 載入器的 `@require`（bcmodsdk）與圖示／CDN 仍指向 `@main`；要鎖到 commit SHA 或 tag，必須由維護者決定釘選哪個版本。
-- `sync-i18n.yml` 呼叫的共用 workflow 以 `@main` 引用（且該 job 具 `contents: write`）；建議由維護者改釘到共用 repo 的 commit SHA，之後交由 Dependabot 更新。
