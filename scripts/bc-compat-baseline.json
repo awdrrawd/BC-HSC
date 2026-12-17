@@ -1,9 +1,12 @@
 {
-  "gameVersion": "R134",
-  "commit": "b3afd52e44f69c4a6bcd826993679ecfb5336556",
+  "gameVersion": "R135Beta2",
   "functions": {
+    "ActivityOrgasmStart": {
+      "hash": "BABCBEA0",
+      "file": "Scripts/Activity.js"
+    },
     "ChatRoomCharacterViewDrawOverlay": {
-      "hash": "3C5AE882",
+      "hash": "3A06A2D5",
       "file": "Screens/Online/ChatRoom/ChatRoomCharacterView.js"
     },
     "ChatRoomLeave": {
@@ -23,11 +26,7 @@
       "file": "Screens/Online/ChatRoom/ChatRoom.js"
     },
     "ChatRoomSyncCharacter": {
-      "hash": "956D9D59",
-      "file": "Screens/Online/ChatRoom/ChatRoom.js"
-    },
-    "ChatRoomSyncSingle": {
-      "hash": "139C0D33",
+      "hash": "3B0578E8",
       "file": "Screens/Online/ChatRoom/ChatRoom.js"
     },
     "CommonSetScreen": {
@@ -35,15 +34,7 @@
       "file": "Scripts/Common.js"
     },
     "DrawCharacter": {
-      "hash": "9272BAF3",
-      "file": "Scripts/Drawing.js"
-    },
-    "DrawText": {
-      "hash": "C1BF0F50",
-      "file": "Scripts/Drawing.js"
-    },
-    "DrawTextFit": {
-      "hash": "F9A1B11E",
+      "hash": "86574E7D",
       "file": "Scripts/Drawing.js"
     },
     "InformationSheetClick": {
@@ -55,7 +46,7 @@
       "file": "Screens/Character/InformationSheet/InformationSheet.js"
     },
     "InformationSheetRun": {
-      "hash": "82ADDEDB",
+      "hash": "084BE790",
       "file": "Screens/Character/InformationSheet/InformationSheet.js"
     },
     "LoginResponse": {
@@ -80,10 +71,6 @@
     "TextLoad": {
       "hash": "0F62E26F",
       "file": "Scripts/Text.js"
-    },
-    "ActivityOrgasmStart": {
-      "hash": "BABCBEA0",
-      "file": "Scripts/Activity.js"
     }
   }
 }

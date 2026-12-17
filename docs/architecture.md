@@ -72,17 +72,17 @@
 
 ## BC Hooks
 
-Hook 分散在負責該功能的模組內（不是全在 `core/hooks.js`），共 20 個 BC 函式列入相容基準（R134）：
+Hook 分散在負責該功能的模組內（不是全在 `core/hooks.js`），共 17 個 BC 函式列入相容基準（R135）：
 
 | 函式 | 位置 | 優先序 |
 |---|---|---|
 | `LoginResponse`、`ChatRoomRun`、`ChatRoomLeave`、`CommonSetScreen` | `core/core-init.js` | 0／0／0／5 |
 | `ChatRoomCharacterViewDrawOverlay`、`Player.GetBlurLevel`／`HasTints`／`GetTints`、`DrawCharacter` | `core/hooks.js` | 1／4／1 |
 | `ActivityOrgasmStart` | `core/hooks.js` | 0 |
-| `DrawCharacter`、`DrawText`、`DrawTextFit` | `effects/censor.js` | 1／0／0 |
+| `DrawCharacter` | `effects/censor.js` | 1 |
 | `DrawCharacter`（幽靈） | `effects/depth.js` | 2 |
 | `ChatRoomSendChat` | `hypno/hypno-speech.js` | 5 |
-| `TextLoad`、`InformationSheetRun`／`Click`／`Exit`、`ChatRoomMessage`、`ChatRoomSyncSingle`／`SyncCharacter` | `ui/profile.js` | 1／5／5／5／1／1／1 |
+| `TextLoad`、`InformationSheetRun`／`Click`／`Exit`、`ChatRoomMessage`、`ChatRoomSyncCharacter` | `ui/profile.js` | 1／5／5／5／1／1 |
 | `ChatRoomMessage`（L10N 改寫） | `expansion/BC_i18n.js` | 5 |
 
 - 優先序數字大者先跑、屬外層。氛圍效果不自行繪製，而是透過 `Player.GetBlurLevel`／`GetTints` 讓 BC 的原生繪製管線處理，平時完全 `next(args)`。
@@ -104,3 +104,5 @@ Hook 分散在負責該功能的模組內（不是全在 `core/hooks.js`），�
 6. **新增 UI 文字同步 11 語系**；`scripts/check-translations.mjs` 檢查鍵與佔位符一致（UI 用 `{name}`，聊天在地化用 `{0}`）。
 7. **新增、移除 hook 後更新相容基準**（見 [automation.md](automation.md)）。
 8. 動畫與座標相關改動先讀 [ritual-coordinates.md](ritual-coordinates.md)。
+- **R135 注意事項**：`DrawCharacter` 的目標畫布以 `options.destCanvas` 傳入（資訊頁肖像畫到獨立 canvas），一律用 `util/bc-draw.js` 的 `drawTarget(args, MainCanvas)` 取得；資訊頁與 `OnlineProfile` 已 DOM 化，識別障礙改遮 `.information-sheet-copy` 節點（`effects/censor.js` 的 `maskInformationSheet`）；`ChatRoomSyncSingle` 已棄用為空函式，不要 hook。
+
