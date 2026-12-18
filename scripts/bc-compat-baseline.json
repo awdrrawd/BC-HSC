@@ -1,5 +1,5 @@
 {
-  "gameVersion": "R135Beta2",
+  "gameVersion": "R135",
   "functions": {
     "ActivityOrgasmStart": {
       "hash": "BABCBEA0",
@@ -12,6 +12,10 @@
     "ChatRoomLeave": {
       "hash": "D43FC635",
       "file": "Screens/Online/ChatRoom/ChatRoom.js"
+    },
+    "ChatRoomMapViewDrawGrid": {
+      "hash": "E6670FFC",
+      "file": "Screens/Online/ChatRoom/ChatRoomMapView.js"
     },
     "ChatRoomMessage": {
       "hash": "657E9417",
@@ -35,6 +39,10 @@
     },
     "DrawCharacter": {
       "hash": "86574E7D",
+      "file": "Scripts/Drawing.js"
+    },
+    "DrawCharacterName": {
+      "hash": "1BA04DAB",
       "file": "Scripts/Drawing.js"
     },
     "InformationSheetClick": {

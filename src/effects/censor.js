@@ -11,7 +11,7 @@ import { CONFIG, modApi } from '../core/config.js';
 import { isForced } from '../hypno/hypno.js';
 import { faceAssetToBc } from '../util/geometry.js';
 import { warnOnce } from '../util/diag.js';
-import { applyIdentityMask, drawOptions, drawTarget } from '../util/bc-draw.js';
+import { applyIdentityMask, drawOptions, drawTarget, drawsAvatar, maskNameTags } from '../util/bc-draw.js';
 
 const CFG = {
     variants: 5, framesPerLoop: 16, loopSeconds: 1.6,
@@ -155,10 +155,19 @@ export function maskInformationSheet() {
     } catch (err) { warnOnce('censor:maskInformationSheet', err); }
 }
 
+// 是否該遮這個角色的名字：強控中、他人、且聊天室畫面（人影 clone 不處理）
+function _maskNameFor(C) {
+    if (!C || C.MemberNumber === -99999 || (typeof C.IsPlayer === 'function' && C.IsPlayer())) return false;
+    if ((CONFIG.nameCensor || 'off') === 'off' || !_active()) return false;
+    return typeof CurrentScreen !== 'undefined' && CurrentScreen === 'ChatRoom';
+}
+
 export function hookCensor() {
     if (!modApi) return;
+    // R135：名字由 DrawCharacterName 畫（地圖懸停也走它）→ 直接以黑塊取代，不再先畫名字。舊版沒有此函式 → 退回 DrawCharacter 後補黑塊。
+    const hasNameFn = typeof DrawCharacterName === 'function';
     try {
-        // 臉 + 聊天室名牌：DrawCharacter 之後補畫（名字也是 DrawCharacter 內畫的）
+        // 臉 + 聊天室名牌：DrawCharacter 之後補畫
         modApi.hookFunction('DrawCharacter', 1, (args, next) => {
             const r = next(args);
             try {
@@ -166,17 +175,47 @@ export function hookCensor() {
                 // R135：目標畫布在 options.destCanvas（資訊頁肖像畫到獨立 canvas）；舊式第 6 參數仍相容
                 const ctx = drawTarget(args, MainCanvas);
                 // 略過背後陰影（人影 clone，MemberNumber=-99999）——它已整個黑化，不需再蓋臉部塗鴉。
+                // drawAvatar:false（R135 地圖模式第二次繪製，只補狀態圖示）不重畫塗鴉，避免浮在地圖物件上方。
                 if (C && _active() && C.MemberNumber !== -99999 && !(typeof C.IsPlayer === 'function' && C.IsPlayer())) {
                     const inChat = typeof CurrentScreen !== 'undefined' && CurrentScreen === 'ChatRoom';
                     const inProfile = typeof CurrentScreen !== 'undefined' && CurrentScreen === 'InformationSheet';
-                    if (CONFIG.faceCensor && (inChat || inProfile)) _drawFaceCensor(C, X, Y, Zoom, ctx);
-                    // BC 沒畫名字時（drawName:false，例如隱藏名稱模式）就不用補黑塊
-                    if ((CONFIG.nameCensor || 'off') !== 'off' && inChat && drawOptions(args).drawName !== false) _drawNameCensor(C, X, Y, Zoom, ctx);
+                    if (CONFIG.faceCensor && (inChat || inProfile) && drawsAvatar(args)) _drawFaceCensor(C, X, Y, Zoom, ctx);
+                    // BC 沒畫名字時（drawName:false）就不用補黑塊；有 DrawCharacterName 時改由下方 hook 處理
+                    if (!hasNameFn && (CONFIG.nameCensor || 'off') !== 'off' && inChat && drawOptions(args).drawName !== false) _drawNameCensor(C, X, Y, Zoom, ctx);
                 }
             } catch (err) { warnOnce('censor:hookCensor', err); }
             return r;
         });
     } catch (e) {
         console.warn('🐈‍⬛ [HSC] 識別障礙 hook 失敗:', e);
+    }
+    if (hasNameFn) {
+        try {
+            modApi.hookFunction('DrawCharacterName', 1, (args, next) => {
+                try {
+                    const C = args[0];
+                    if (_maskNameFor(C)) {
+                        const opts = args[4] && typeof args[4] === 'object' ? args[4] : {};
+                        _drawNameCensor(C, args[1], args[2], args[3], opts.canvas || MainCanvas);
+                        return;   // 不呼叫 next：名字根本不畫出來
+                    }
+                } catch (err) { warnOnce('censor:hookNameFn', err); }
+                return next(args);
+            });
+        } catch (e) { console.warn('🐈‍⬛ [HSC] DrawCharacterName hook 失敗:', e); }
+    }
+    // R135 地圖模式的名牌由 ChatRoomMapViewDrawGrid 內的 DrawTextFit 畫，並記在 ChatRoomMapViewNameTags → 畫完後補黑塊
+    if (typeof ChatRoomMapViewDrawGrid === 'function') {
+        try {
+            modApi.hookFunction('ChatRoomMapViewDrawGrid', 1, (args, next) => {
+                const r = next(args);
+                try {
+                    if (typeof ChatRoomMapViewNameTags !== 'undefined' && ChatRoomMapViewNameTags.length) {
+                        maskNameTags(ChatRoomMapViewNameTags, MainCanvas, _maskNameFor);
+                    }
+                } catch (err) { warnOnce('censor:hookMapTags', err); }
+                return r;
+            });
+        } catch (e) { console.warn('🐈‍⬛ [HSC] 地圖名牌 hook 失敗:', e); }
     }
 }

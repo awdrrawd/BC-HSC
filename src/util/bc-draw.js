@@ -16,6 +16,31 @@ export function drawTarget(args, fallback) {
     return drawOptions(args).destCanvas || (args && args[5]) || fallback;
 }
 
+/** DrawCharacter 本次是否畫角色本體（R135 地圖模式第二次呼叫為 drawAvatar:false，只補狀態圖示）。 */
+export function drawsAvatar(args) {
+    return drawOptions(args).drawAvatar !== false;
+}
+
+/**
+ * 在名牌矩形上補黑塊（R135 地圖模式的名牌由 DrawTextFit 畫，不經 DrawCharacter／DrawCharacterName）。
+ * @param {Iterable<{C: any, rect: number[]}>} tags  ChatRoomMapViewNameTags
+ * @param {{fillStyle: any, fillRect: Function}} ctx
+ * @param {(C: any) => boolean} shouldMask 該角色是否要遮
+ * @returns {number} 遮蔽的名牌數
+ */
+export function maskNameTags(tags, ctx, shouldMask) {
+    let count = 0;
+    for (const tag of tags || []) {
+        if (!tag || !Array.isArray(tag.rect) || tag.rect.length < 4 || !shouldMask(tag.C)) continue;
+        const prev = ctx.fillStyle;
+        ctx.fillStyle = 'black';
+        ctx.fillRect(tag.rect[0], tag.rect[1], tag.rect[2], tag.rect[3]);
+        ctx.fillStyle = prev;
+        count++;
+    }
+    return count;
+}
+
 const MASK_CSS = 'background:#000;color:transparent;text-shadow:none;border-radius:2px;user-select:none;pointer-events:none';
 
 /**
