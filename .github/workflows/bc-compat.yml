@@ -9,7 +9,7 @@ name: BC compatibility
 # 舊的 BC_SOURCE_REPO（owner/repo）／BC_SOURCE_REF 仍相容。
 on:
   schedule:
-    - cron: '17 3 * * 1'
+    - cron: '10 22 * * 5' # 週六 06:10 Asia/Taipei，避開整點排程擁擠
   workflow_dispatch:
     inputs:
       ref:

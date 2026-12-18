@@ -1,6 +1,6 @@
 // R135 相容輔助：DrawCharacter 目標畫布解析 + 資訊頁身分文字 DOM 遮蔽
 import assert from 'node:assert/strict';
-import { applyIdentityMask, drawOptions, drawTarget } from '../src/util/bc-draw.js';
+import { applyIdentityMask, drawOptions, drawTarget, drawsAvatar, maskNameTags } from '../src/util/bc-draw.js';
 
 const MAIN = { id: 'main' }, PORTRAIT = { id: 'portrait' }, LEGACY = { id: 'legacy' };
 
@@ -28,4 +28,19 @@ assert.equal(nodes[1].style.cssText, 'font-weight:bold', 'token removed → rest
 applyIdentityMask(nodes, ['Alice'], false);
 assert.equal(nodes[0].style.cssText, '', 'inactive → fully restored');
 assert.equal(nodes[0].dataset.hscMask, undefined);
+// drawAvatar：預設與舊式呼叫都視為有畫；只有明確 false（地圖第二次繪製）才略過
+assert.equal(drawsAvatar(['C', 0, 0, 1]), true);
+assert.equal(drawsAvatar(['C', 0, 0, 1, true]), true, 'legacy boolean');
+assert.equal(drawsAvatar(['C', 0, 0, 1, { drawName: false }]), true);
+assert.equal(drawsAvatar(['C', 0, 0, 1, { drawAvatar: false }]), false);
+
+// 地圖名牌遮蔽：只遮 shouldMask 為真者，還原 fillStyle，容忍壞資料
+const calls = [];
+const ctx = { fillStyle: 'red', fillRect: (...a) => calls.push([ctx.fillStyle, ...a]) };
+const tags = [{ C: { id: 'me' }, rect: [1, 2, 3, 4] }, { C: { id: 'other' }, rect: [10, 20, 30, 40] }, null, { C: { id: 'other' }, rect: [1] }];
+assert.equal(maskNameTags(tags, ctx, C => C.id === 'other'), 1);
+assert.deepEqual(calls, [['black', 10, 20, 30, 40]]);
+assert.equal(ctx.fillStyle, 'red', 'fillStyle restored');
+assert.equal(maskNameTags(undefined, ctx, () => true), 0);
+
 console.log('test-bc-draw: ok');

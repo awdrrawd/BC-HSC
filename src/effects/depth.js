@@ -12,7 +12,7 @@ import { playSoundCategory, triggerBreathSound } from './sound.js';
 import { getCatalystTexts, getChatHistoryLines, getOverlay, pickRandom, randInt, resolveMe } from '../util/util.js';
 import { HSC_Z } from '../util/zlayers.js';
 import { warnOnce } from '../util/diag.js';
-import { drawTarget } from '../util/bc-draw.js';
+import { drawTarget, drawsAvatar } from '../util/bc-draw.js';
 
     // ════════════════════════════════════════
     //  背景催眠深度循環（與 VOICE 觸發分離）
@@ -186,7 +186,7 @@ import { drawTarget } from '../util/bc-draw.js';
             modApi.hookFunction('DrawCharacter', 2, (args, next) => {
                 const C = args[0], X = args[1], Y = args[2], Zoom = args[3];
                 const isMe = C && Player && C.MemberNumber === Player.MemberNumber;
-                if (isMe && typeof CurrentScreen !== 'undefined' && CurrentScreen === 'ChatRoom') {
+                if (isMe && typeof CurrentScreen !== 'undefined' && CurrentScreen === 'ChatRoom' && drawsAvatar(args)) {   // drawAvatar:false（R135 地圖第二次繪製）不重畫人影
                     _playerDraw = { x: X, y: Y, zoom: Zoom };
                     if (_ghost && _ghost.alpha > 0 && _ghost.char) {
                         try {

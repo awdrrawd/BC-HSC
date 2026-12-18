@@ -5,6 +5,7 @@ import globals from 'globals';
 // `no-undef` rule can catch genuinely missing cross-module imports of our own
 // symbols (Rollup silently treats those as globals otherwise).
 const bcGlobals = [
+  'DrawCharacterName', 'ChatRoomMapViewDrawGrid', 'ChatRoomMapViewNameTags',
   'Player', 'ChatRoomCharacter', 'ChatRoomCharacterViewOffset', 'CurrentScreen',
   'TranslationLanguage', 'CharacterSetFacialExpression', 'CharacterNickname',
   'CharacterRefresh', 'CharacterLoadCanvas', 'ChatRoomCharacterUpdate', 'ChatRoomCharacterExpressionUpdate', 'MainCanvas', 'DrawButton', 'DrawText',
