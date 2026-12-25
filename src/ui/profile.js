@@ -12,6 +12,7 @@ import { HSC_Z } from '../util/zlayers.js';
 import { safeDisplayName, cleanStringList, clampNumber } from '../util/text.js';
 import { warnOnce } from '../util/diag.js';
 import { maskInformationSheet } from '../effects/censor.js';
+import { displayName } from '../util/util.js';
 
     // ════════════════════════════════════════
     //  Profile 按鈕：對方未裝 HSC → 不顯示；裝了但不允許編輯 → 灰色；允許 → 可點開編輯其文本，編輯透過隱藏訊息送到對方，對方驗證 allowOthersEdit 後套用
@@ -35,10 +36,6 @@ import { maskInformationSheet } from '../effects/censor.js';
     function _viewerEditModes(info) {
         return info.editModes || (info.edit ? { catalyst: info.editMode || 'any' } : {});
     }
-    function _viewerCanEditAny(info) {
-        const modes = _viewerEditModes(info);
-        return ['catalyst', 'status', 'trigger', 'wake', 'response', 'allowed'].some(k => _viewerCanEdit(info, modes[k]));
-    }
 
     // ── 權限詢問：開對方 profile 時問一次「我能編輯哪些」，對方即時回覆（只回給詢問者本人，不公開白名單）──
     //   不再每幀/每 1.5 秒輪詢（那會全房廣播、洗版伺服器 → 連線不穩）：
@@ -51,6 +48,7 @@ import { maskInformationSheet } from '../effects/censor.js';
     let   _permViewing = null;   // 目前正在看的對象（僅用於偵測換人）
     const PERM_TTL   = 60000;    // 快取有效期
     const PERM_RETRY = 8000;     // 無有效快取時的重送間隔（對方沒回時的保底重試）
+    const PERM_JUST_RECEIVED = 2000; // 開編輯器時可直接沿用的密本年齡上限
     function _invalidatePerm(num) {
         if (num == null) return;
         delete _permCache[Number(num)];
@@ -190,6 +188,16 @@ import { maskInformationSheet } from '../effects/censor.js';
         }
     }
 
+    // 取隱藏訊息 Dictionary 內指定 Tag 的項目
+    function _hiddenEntry(data, tag) {
+        return (data.Dictionary || []).find(x => x && x.Tag === tag);
+    }
+    // 房內角色（伺服器驗證的名稱）優先；遠端自報名稱只當後備。一律消毒。
+    function _roomName(sender, fallback) {
+        const C = ChatRoomCharacter?.find(c => c.MemberNumber === Number(sender));
+        return safeDisplayName(displayName(C) || fallback || sender);
+    }
+
     // 接收他人對「我」的文本編輯（隱藏訊息）
     function hookRemoteEdit() {
         if (!modApi) return;
@@ -206,7 +214,7 @@ import { maskInformationSheet } from '../effects/censor.js';
                 // 有人問「我能否編輯你的內容」→ 即時依目前白名單回覆（只回給詢問者本人）
                 if (data && data.Type === 'Hidden' && data.Content === 'HSC_PermQuery') {
                     try {
-                        const d = (data.Dictionary || []).find(x => x && x.Tag === 'HSC_PermQuery');
+                        const d = _hiddenEntry(data, 'HSC_PermQuery');
                         if (d && Number(d.Target) === Player?.MemberNumber) {
                             const sender = Number(data.Sender), em = CONFIG.editModes || {};
                             const wl = resolveWhitelistNumbers();
@@ -228,11 +236,9 @@ import { maskInformationSheet } from '../effects/censor.js';
                 // 有人打開了我的文本編輯器 → 顯示訪問通知
                 if (data && data.Type === 'Hidden' && data.Content === 'HSC_Access') {
                     try {
-                        const d = (data.Dictionary || []).find(x => x && x.Tag === 'HSC_Access');
+                        const d = _hiddenEntry(data, 'HSC_Access');
                         if (d && Number(d.Target) === Player?.MemberNumber) {
-                            // 名稱以房內角色（伺服器驗證的 Nickname/Name）為準；對方自報的 d.Name 只當後備，且一律消毒
-                            const sc = ChatRoomCharacter?.find(c => c.MemberNumber === Number(data.Sender));
-                            const who = safeDisplayName(sc?.Nickname || sc?.Name || d.Name || data.Sender);
+                            const who = _roomName(data.Sender, d.Name);
                             printChat(ui('accessedYourText', { who }), 8000);
                         }
                     } catch (err) { warnOnce('profile:hookRemoteEdit#3', err); }
@@ -241,7 +247,7 @@ import { maskInformationSheet } from '../effects/censor.js';
                 // 對方回覆我的權限查詢 → 快取，供按鈕與編輯面板即時使用
                 if (data && data.Type === 'Hidden' && data.Content === 'HSC_PermReply') {
                     try {
-                        const d = (data.Dictionary || []).find(x => x && x.Tag === 'HSC_PermReply');
+                        const d = _hiddenEntry(data, 'HSC_PermReply');
                         if (d && Number(d.Target) === Player?.MemberNumber) {
                             _permCache[Number(data.Sender)] = {
                                 can: { catalyst: !!d.cc, status: !!d.cs, trigger: !!d.ct, wake: !!d.cw, response: !!d.cr, allowed: !!d.ca },
@@ -273,7 +279,7 @@ import { maskInformationSheet } from '../effects/censor.js';
                     try {
                         const sender = Number(data.Sender);
                         if (sender && sender !== Player?.MemberNumber && CONFIG.seeOthersPant) {
-                            const d = (data.Dictionary || []).find(x => x && x.Tag === 'HSC_Hypnotized');
+                            const d = _hiddenEntry(data, 'HSC_Hypnotized');
                             startOtherPant(sender, clampNumber(d && d.Duration, 500, 30000, 7000), clampNumber(d && d.Intensity, 0.1, 3, 1));
                         }
                     } catch (err) { warnOnce('profile:hookRemoteEdit#6', err); }
@@ -281,7 +287,7 @@ import { maskInformationSheet } from '../effects/censor.js';
                 }
                 if (data && data.Type === 'Hidden' && data.Content === 'HSC_SetTexts') {
                     try {
-                        const dict = (data.Dictionary || []).find(d => d && d.Tag === 'HSC_SetTexts');
+                        const dict = _hiddenEntry(data, 'HSC_SetTexts');
                         const em = CONFIG.editModes || {};
                         const wl = resolveWhitelistNumbers();   // 含 $owner/$lover/$friend/$white 展開
                         const okFor = m => m === 'any' ||
@@ -298,9 +304,7 @@ import { maskInformationSheet } from '../effects/censor.js';
                             if (Array.isArray(dict.Response) && okFor(em.response)) { CONFIG.responseList   = clean(dict.Response); changed = true; }
                             if (Array.isArray(dict.Allowed)  && okFor(em.allowed))  { CONFIG.allowedPhrases = clean(dict.Allowed);  changed = true; }
                             if (changed) {
-                                const who = (typeof CharacterNickname === 'function' && data.Sender)
-                                    ? (ChatRoomCharacter?.find(c => c.MemberNumber === data.Sender)?.Nickname || data.Sender)
-                                    : data.Sender;
+                                const who = _roomName(data.Sender);
                                 // 存檔/公告會做 ServerSend / 帳號同步；不要在 BC 派發此 socket 事件的
                                 //  同步流程內做（會讓 BCX 偵測到 HSC hook 內又開了 root context 而警告）。
                                 //  延一輪到乾淨的呼叫堆疊再做（比照 net.js 的送出佇列）。
@@ -319,11 +323,9 @@ import { maskInformationSheet } from '../effects/censor.js';
                 // 收到對方對「我的編輯提交」的回報 → 顯示是否套用
                 if (data && data.Type === 'Hidden' && data.Content === 'HSC_SetTextsAck') {
                     try {
-                        const d = (data.Dictionary || []).find(x => x && x.Tag === 'HSC_SetTextsAck');
+                        const d = _hiddenEntry(data, 'HSC_SetTextsAck');
                         if (d && Number(d.Target) === Player?.MemberNumber) {
-                            const who = (typeof CharacterNickname === 'function' && data.Sender)
-                                ? (ChatRoomCharacter?.find(c => c.MemberNumber === data.Sender)?.Nickname || data.Sender)
-                                : data.Sender;
+                            const who = _roomName(data.Sender);
                             printChat(d.Ok ? ui('remoteEditOk', { name: who }) : ui('remoteEditDenied', { name: who }), 8000);
                         }
                     } catch (err) { warnOnce('profile:hookRemoteEdit#9', err); }
@@ -361,12 +363,14 @@ import { maskInformationSheet } from '../effects/censor.js';
     //  改為：沒有密本就先主動索取，等回覆到達（或逾時提示）再開，杜絕空白編輯器。
     function openRemoteSettings(C) {
         const num = Number(C.MemberNumber);
-        if (_permCache[num]) { _doOpenRemoteSettings(C); return; }   // 已有密本 → 直接開
-        // 沒有密本 → 主動索取（略過 _ensurePerm 的節流），等回覆後再開
+        // 只沿用剛收到的密本：較舊的快取可能落後於對方現在的文本，存檔時會把新內容蓋掉。
+        const cached = _permCache[num];
+        if (cached && Date.now() - cached.ts < PERM_JUST_RECEIVED) { _doOpenRemoteSettings(C); return; }
+        // 否則主動索取（略過 _ensurePerm 的節流），等回覆後再開
         _pendingRemoteOpen = { num, C };
         _permQueryTs[num] = Date.now();
         try { hscServerSend('HSC_PermQuery', [{ Tag: 'HSC_PermQuery', Target: num }], { priority: true }); } catch (err) { warnOnce('profile:openRemoteSettings', err); }
-        const name = (typeof CharacterNickname === 'function' ? CharacterNickname(C) : '') || C.Name || num;
+        const name = displayName(C) || num;
         try { printChat(ui('remoteEditLoading', { name }), 4000); } catch (err) { warnOnce('profile:openRemoteSettings#2', err); }
         if (_pendingRemoteTimer) clearTimeout(_pendingRemoteTimer);
         _pendingRemoteTimer = setTimeout(() => {
@@ -385,14 +389,14 @@ import { maskInformationSheet } from '../effects/censor.js';
             const num = C.MemberNumber, now = Date.now();
             if (num != null && (!_accessNotifyTs[num] || now - _accessNotifyTs[num] > 15000)) {
                 _accessNotifyTs[num] = now;
-                const myName = (typeof CharacterNickname === 'function' ? CharacterNickname(Player) : '') || Player?.Name || Player?.MemberNumber;
+                const myName = displayName(Player) || Player?.MemberNumber;
                 hscServerSend('HSC_Access', [{ Tag: 'HSC_Access', Target: Number(num), Name: String(myName) }],
                     { dedupeKey: 'access:' + num, dedupeMs: 15000 });
             }
         } catch (err) { warnOnce('profile:_doOpenRemoteSettings', err); }
         const info  = (C.OnlineSharedSettings && C.OnlineSharedSettings[ES_KEY]) || {};
         const modes = _viewerEditModes(info);
-        const name  = (typeof CharacterNickname === 'function' ? CharacterNickname(C) : '') || C.Name || C.MemberNumber;
+        const name  = displayName(C) || C.MemberNumber;
         // 即時回覆優先（_permCache），否則退回公告快照
         const pc = _permCache[C.MemberNumber];
         const canCat = k => pc ? !!pc.can[k] : _viewerCanEdit(info, modes[k]);
@@ -489,7 +493,6 @@ export {
     _isOther,
     _viewerCanEdit,
     _viewerEditModes,
-    _viewerCanEditAny,
     _ensurePerm,
     _permFor,
     hookProfileButton,

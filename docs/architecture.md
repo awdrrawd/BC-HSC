@@ -18,7 +18,7 @@
 | `ui/` | 聊天室控制面板、BC 偏好設定頁、個人資料頁遠端編輯、CSS |
 | `expansion/` | 共用翻譯引擎（`BC_i18n.js` 為執行期 fetch 的 IIFE）、UI 字串與聊天在地化 |
 | `util/` | 幾何與畫布常數、文字、圖示與主題色取樣、z-index 宣告、通用工具 |
-| `Translation/` | 11 語系字庫，一國一檔（UI 與聊天在地化各一套）；`index.html` 為翻譯輔助工具（Translation Studio），不隨 Pages 發布 |
+| `Translation/` | 11 語系字庫，一國一檔（UI 與聊天在地化各一套）；`index.html` 為 HSC 翻譯工具，隨 Pages 發布 |
 | `Assets/` | `Icon/`、`Images/`、`Sound/` 素材；build 前由 `scripts/copy-assets.mjs` 複製到 `public/` |
 
 共用可變狀態（`CONFIG`、`EXPRESSION_SETS`、`modApi`、`_depthTimer`、`_domObserver`…）集中由擁有模組以 ESM live-binding 匯出，重新指派一律經 setter（`setConfig`、`setModApi`…），其他模組只讀。
@@ -31,7 +31,7 @@
 4. 啟動日常干擾循環與催眠值衰減；依公告還原催眠進度（不重播儀式）。若催眠系統已停用卻殘留公告，改公告清除，避免他人頭上殘留進度球。
 5. 安裝 Hooks 與監聽：角色繪製、幽靈、氛圍、座標錨點、高潮、個人資料按鈕、遠端編輯、說話攔截、L10N、識別障礙；等待聊天室。
 6. 離開 `ChatRoom` 畫面的瞬間清一次暫態效果（hook `CommonSetScreen`）；`pagehide`／`beforeunload` 強制送出帳號更新佇列，避免 BC 的 2 秒 debounce 吞掉剛改的資料。
-7. `modApi.onUnload` 負責卸載：計時器、observer、面板、overlay、樣式、canvas 濾鏡與表情效果。
+7. 卸載清理掛在 `modApi.onUnload`，但 ModSDK 1.2.0 沒有這個 API，**目前不會執行**（待辦見 [error-handling-audit.md](error-handling-audit.md)）。
 
 ## 觸發與效果
 
@@ -72,14 +72,14 @@
 
 ## BC Hooks
 
-Hook 分散在負責該功能的模組內（不是全在 `core/hooks.js`），共 17 個 BC 函式列入相容基準（R135）：
+Hook 分散在負責該功能的模組內（不是全在 `core/hooks.js`），共 19 個 BC 函式列入相容基準（R135）：
 
 | 函式 | 位置 | 優先序 |
 |---|---|---|
 | `LoginResponse`、`ChatRoomRun`、`ChatRoomLeave`、`CommonSetScreen` | `core/core-init.js` | 0／0／0／5 |
 | `ChatRoomCharacterViewDrawOverlay`、`Player.GetBlurLevel`／`HasTints`／`GetTints`、`DrawCharacter` | `core/hooks.js` | 1／4／1 |
 | `ActivityOrgasmStart` | `core/hooks.js` | 0 |
-| `DrawCharacter` | `effects/censor.js` | 1 |
+| `DrawCharacter`、`DrawCharacterName`、`ChatRoomMapViewDrawGrid` | `effects/censor.js` | 1 |
 | `DrawCharacter`（幽靈） | `effects/depth.js` | 2 |
 | `ChatRoomSendChat` | `hypno/hypno-speech.js` | 5 |
 | `TextLoad`、`InformationSheetRun`／`Click`／`Exit`、`ChatRoomMessage`、`ChatRoomSyncCharacter` | `ui/profile.js` | 1／5／5／5／1／1 |

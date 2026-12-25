@@ -18,6 +18,7 @@ import { _charAnchor, getBodyAnchorBc } from '../util/geometry.js';
 import { getHypnoValue, isForced, getWakeRemainingMs } from './hypno.js';
 import { ui } from '../expansion/i18n.js';
 import { warnOnce } from '../util/diag.js';
+import { drawTintedTalisman, talismanCell } from '../util/talisman.js';
 
 // 把秒數格式化為 m:ss（分可超過 60，例如 125:30）；<0 視為 0
 function _fmtTime(sec) {
@@ -56,7 +57,7 @@ function _getOff(w, h) {
 }
 
 // 符咒精靈圖（與催眠動畫共用同一張 2×6 格）
-const T_COLS = 6, T_ROWS = 2, T_AR = 0.5;   // 符咒單格 寬/高 = 0.5（偏長）
+const T_AR = 0.5;   // 符咒單格 寬/高 = 0.5（偏長）
 let _talisImg = null, _talisReady = false;
 try { _talisImg = loadHscImage('HSC-Status-Code1.png', () => { _talisReady = true; }); } catch (err) { warnOnce('hypno-orb:top#2', err); }
 
@@ -67,15 +68,10 @@ function _tintedTalis(color, style) {
     const hit = _talisCache.get(key);
     if (hit) return hit;
     if (!_talisReady) return null;
-    const i = Math.min(11, Math.max(0, ((style | 0) || 1) - 1));
-    const sw = _talisImg.naturalWidth / T_COLS, sh = _talisImg.naturalHeight / T_ROWS;
-    const sx = (i % T_COLS) * sw, sy = Math.floor(i / T_COLS) * sh;
+    const { sw, sh } = talismanCell(_talisImg, style);
     const cv = document.createElement('canvas');
     cv.width = Math.max(1, Math.round(sw)); cv.height = Math.max(1, Math.round(sh));
-    const x = cv.getContext('2d');
-    x.drawImage(_talisImg, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
-    x.globalCompositeOperation = 'source-in';
-    x.fillStyle = color || '#f500b4'; x.fillRect(0, 0, cv.width, cv.height);
+    drawTintedTalisman(cv.getContext('2d'), _talisImg, style, cv.width, cv.height, color || '#f500b4');
     _talisCache.set(key, cv);
     return cv;
 }

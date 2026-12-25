@@ -17,6 +17,7 @@
 
 ## 待辦
 
+- [ ] `core-init.js` 呼叫的 `modApi.onUnload` 在 ModSDK 1.2.0 不存在，卸載清理從未執行；決定移除，或改由 `window.Liko.HSC.unload()` 觸發。
 - [ ] 設定暫停寫入期間，遠端編輯仍會回覆成功但不會保存。
 - [ ] `waitForExtensionSettings()` 逾時後仍照常載入；需確認能否區分「新帳號」與「伺服器資料未到」。
 - [ ] 抽出 `safeHandler(tag, fn)`，減少 `profile.js` 等處的樣板。

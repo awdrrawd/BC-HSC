@@ -1,4 +1,5 @@
 import { ui } from '../expansion/i18n.js';
+import { toLines } from '../util/text.js';
 
     // 版本號由 package.json 經 vite define 注入（見 vite.config.js）
     const MOD_VER = (typeof __HSC_VERSION__ !== 'undefined' && __HSC_VERSION__) || "1.0.2";
@@ -100,11 +101,11 @@ import { ui } from '../expansion/i18n.js';
 
             // ── 文本 ──
             textSource:     "ES",      // ES | DB
-            customTexts:    ui('defaultTexts').split('\n').map(s => s.trim()).filter(Boolean),
-            emoteList:      ui('defaultEmotes').split('\n').map(s => s.trim()).filter(Boolean),
+            customTexts:    toLines(ui('defaultTexts')),
+            emoteList:      toLines(ui('defaultEmotes')),
             wakeWords:      ['wake'],  // 清醒詞（可多個）：房內「他人」說出→你清醒；自己說無效
             // 催眠回應：強控中說話有機會被攔截，改說其中一句（$me=名字）
-            responseList:   ui('defaultResponses').split('\n').map(s => s.trim()).filter(Boolean),
+            responseList:   toLines(ui('defaultResponses')),
             // 允許說的話：強控中整句剛好是這些之一 → 不攔截，照常說出
             allowedPhrases: [],
 

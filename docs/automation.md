@@ -5,11 +5,11 @@
 | 指令 | 內容 |
 |---|---|
 | `npm run lint` | ESLint，`--max-warnings 0`；`no-undef` 會抓出漏掉的跨模組 import |
-| `npm test` | 依序執行：吞錯規則（`check-swallowed-errors`）、診斷計數、儲存讀取安全、生命週期取消／清理、設定往返與遷移、表情回歸、偏好設定排版與白名單按鈕、安全回歸、BC 相容檢查器、翻譯鍵與佔位符 |
+| `npm test` | 依序執行：吞錯規則（`check-swallowed-errors`）、儲存讀取安全、生命週期取消／清理、設定往返與遷移、表情回歸、安全回歸、BC 相容檢查器、翻譯鍵與佔位符 |
 | `npm run check` | lint → test → build |
 | `npm run check:bc` | 對照 BC 原始碼，見下方「BC 相容追蹤」 |
 
-測試是邏輯與模擬環境測試：排版只做幾何回歸，沒有在 CI 安裝瀏覽器做像素截圖比較（見 [verification.md](verification.md)）。
+測試只保留會造成資料遺失、隱私／安全或功能中斷的項目；排版與視覺改由遊戲內驗收（見 [verification.md](verification.md)）。新增測試前請先確認它驗證的是行為，而不是實作細節。
 
 ## GitHub Actions
 
@@ -17,11 +17,11 @@
 |---|---|---|
 | `ci.yml`（HSC checks） | PR、手動，並由 `deploy.yml` 以 `workflow_call` 呼叫 | Node 24、`npm ci --ignore-scripts`、`npm audit --omit=dev --audit-level=high`、`npm run check:i18n`、`npm run check`；由 `deploy.yml` 呼叫時直接上傳建置好的 `dist/`；同一個 PR 有新提交時取消舊檢查，main 的檢查不中斷 |
 | `deploy.yml` | push `main`、手動 | 先呼叫 `ci.yml`（檢查並上傳建置好的 `dist/`）；成功後部署同一份產物到 Pages，不再重新建置；發布後執行 `scripts/check-deployment.mjs` |
-| `bc-compat.yml` | 每週一、手動 | 對照 BC 原始碼檢查被 hook 的函式，見下方 |
+| `bc-compat.yml` | 每週六 06:10（台北）、手動 | 對照 BC 原始碼檢查被 hook 的函式，見下方 |
 | `sync-i18n.yml` | 手動 | 手動從上游下載共用 i18n 引擎並與目前副本比對：相同就不做任何事；有差異才跑完整檢查，推到 `sync-i18n/<版本>-<sha>` 分支並開 PR（不自動合併、不觸發部署） |
 | `dependabot.yml` | 每週六台北時間 08:06 | npm 與 GitHub Actions；npm 的 minor／patch 合併成一個 PR，major 各自獨立；新版本發布滿 7 天才提出（安全性更新不受影響） |
 
-- **發布後檢查**：`check-deployment.mjs` 重試取得 `assets/main.js`、`assets/app.js`、`Translation/EN.js`、`Translation/TW.js`、`HSC-iconW.png`、`expansion/BC_i18n.js`，確認不是 HTML 錯誤頁；EN／TW 翻譯另與本次提交內容逐位元比對，避免舊版殘留。重試仍失敗則該次工作失敗，**不自動回滾**。
+- **發布後檢查**：`check-deployment.mjs` 重試取得 `assets/main.js`、`assets/app.js`、`Translation/EN.js`、`Translation/TW.js`、`HSC-iconW.png`、`expansion/BC_i18n.js`、`Translation/index.html`、`loader.user.js`，確認不是 HTML 錯誤頁；EN／TW 翻譯、翻譯工具與 loader 另與本次提交內容逐位元比對，避免舊版殘留。重試仍失敗則該次工作失敗，**不自動回滾**。
 - `dist/` 與 `public/` 不進版控：`main.js`、`app.js` 一律由 CI 部署時建置。
 - 所有 checkout 設定 `persist-credentials: false`；安裝一律 `npm ci --ignore-scripts`（建置不需要依賴的安裝腳本）。開發工具（vite、concurrently 等）的漏洞不阻擋發布，由 Dependabot 處理。
 - `deploy.yml` 頂層只給 `contents: read`；`pages: write`、`id-token: write` 只給部署 job，檢查 job 拿不到發布權限。
@@ -37,7 +37,7 @@
 
 ## BC 相容追蹤
 
-每週一對照 Bondage Club 原始碼，確認 HSC 掛鉤的 17 個 BC 函式仍存在、**函式內容與基準相同**，以及 `eslint.config.js` 的 BC 全域符號仍存在。差異只開或更新一則 `bc-compat` issue（內容沒變不重複打擾，差異消失自動關閉）；工作流程本身不會失敗，也不影響部署。本機：`BC_SOURCE_DIR=<BC 根目錄> npm run check:bc`。
+每週對照 Bondage Club 原始碼，確認 HSC 掛鉤的 19 個 BC 函式仍存在、**函式內容與基準相同**，以及 `eslint.config.js` 的 BC 全域符號仍存在。差異只開或更新一則 `bc-compat` issue（內容沒變不重複打擾，差異消失自動關閉）；工作流程本身不會失敗，也不影響部署。本機：`BC_SOURCE_DIR=<BC 根目錄> npm run check:bc`。
 
 - 基準檔 `scripts/bc-compat-baseline.json` 記錄每個被 hook 函式的內容雜湊（原始碼 CRC32，CRLF 先正規化，與 ModSDK 的 `originalHash` 同一演算法），目前對應 BC **R135**（Beta2）。雜湊不同代表 BC 改動了該函式，請檢視 hook 行為是否仍正確。
 - 確認無誤後更新基準並提交：`node scripts/check-bc-compat.mjs --bc-dir <BC 原始碼> --update`。**每次新增、移除 hook 後也要更新**，否則下次檢查會列出「基準尚未收錄／已不再 hook」。
@@ -48,4 +48,5 @@
 
 ## 已知限制
 
-- 載入器的 `@require`（bcmodsdk）與圖示／CDN 仍指向 `@main`；要鎖到 commit SHA 或 tag，必須由維護者決定釘選哪個版本。
+- bcModSdk 使用 BC 內建的 `Scripts/lib/bcmodsdk.min.js`（R128 起），載入器不再 `@require`。
+- 圖示／CDN 仍指向 `@main`；要鎖到 commit SHA 或 tag，必須由維護者決定釘選哪個版本。

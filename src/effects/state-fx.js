@@ -15,6 +15,7 @@ import { bcToScreen, getPlayerHeadScreenPos, refreshCanvasCache } from '../util/
 import { HSC_Z } from '../util/zlayers.js';
 import { ui } from '../expansion/i18n.js';
 import { warnOnce } from '../util/diag.js';
+import { toLines } from '../util/text.js';
 
 const _FONT = '"Noto Sans TC", "Microsoft JhengHei", sans-serif';
 // 黑邊（四向實心描邊）+ 對應顏色光暈 —— 不論字色都保證可讀
@@ -224,7 +225,7 @@ export function interfereEnterLeave(data) {
     const enter = _ENTER.has(c);
     if (!enter && !_LEAVE.has(c)) return false;
     const key = enter ? 'stateInterfereEnter' : 'stateInterfereLeave';
-    const pool = String(ui(key) || '').split('\n').map(s => s.trim()).filter(Boolean);
+    const pool = toLines(String(ui(key) || ''));
     if (pool.length) _addLocalLine(pool[Math.floor(Math.random() * pool.length)]);
     return true;   // 攔截原訊息
 }

@@ -9,6 +9,7 @@ import { assetUrl, imageUrl } from '../util/icons.js';
 import { getOverlay } from '../util/util.js';
 import { HSC_Z } from '../util/zlayers.js';
 import { warnOnce } from '../util/diag.js';
+import { getMainCanvasEl } from '../util/geometry.js';
 
 const CROWD_URL = imageUrl('HSC-crowd1.png');   // CDN 優先（純 DOM 顯示，非畫布，不涉汙染）
 let _crowdEl = null;
@@ -31,7 +32,7 @@ function _crowdVisLoop() {
 // 依 MainCanvas 位置，把人群定位在「左側人物區」＝BC 畫布 (0,0)~(1000,1000)。
 //  BC 畫布 2000×1000，左半 1000 寬＝人物區；右半是聊天區（不放圖）。
 function _placeCrowd(el) {
-    const cv = document.getElementById('MainCanvas') || document.querySelector('canvas');
+    const cv = getMainCanvasEl();
     if (!cv) return;
     const r = cv.getBoundingClientRect();
     Object.assign(el.style, {
@@ -47,6 +48,8 @@ export function updateCrowd(show) {
     try { _updateCrowd(show); } catch (e) { console.warn('🐈‍⬛ [HSC] 人群更新失敗:', e); }
 }
 function _updateCrowd(show) {
+    // overlay 可能被整個清空（儀式動畫 playHypnoAnim）→ 丟掉已離開 DOM 的舊參照
+    if (_crowdEl && !_crowdEl.isConnected) _crowdEl = null;
     if (show && CONFIG.crowd) {
         if (_crowdEl) { _placeCrowd(_crowdEl); return; }
         const el = document.createElement('img');

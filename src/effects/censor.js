@@ -99,16 +99,18 @@ function _drawFaceCensor(C, X, Y, Zoom, ctx) {
 }
 
 // 名牌黑塊（聊天室）：蓋在 BC 畫名字的位置（Drawing.js:493，Y+980*Zoom）
-function _drawNameCensor(C, X, Y, Zoom, ctx) {
+function _drawNameCensor(C, X, Y, Zoom, ctx, fontSizeZoom = 1) {
     if (!C.Name) return;
     const prevFont = ctx.font, prevAlign = ctx.textAlign;
     const name = (typeof CharacterNickname === 'function') ? CharacterNickname(C) : (C.Name || '');
-    ctx.font = (typeof CommonGetFont === 'function') ? CommonGetFont(30) : '30px Arial';
+    const fontPx = Math.floor(30 * fontSizeZoom);
+    ctx.font = (typeof CommonGetFont === 'function') ? CommonGetFont(fontPx) : `${fontPx}px Arial`;
     const nameW = ctx.measureText(name).width;
     const cx = X + 255 * Zoom, cy = Y + 980 * Zoom;
-    const boxW = nameW + 16, boxH = 36;
+    // R135 在房內人多時會把名字上移 4px → 黑塊同時涵蓋 cy 與 cy-4 兩種位置
+    const boxW = nameW + 16, boxH = fontPx + 10;
     ctx.fillStyle = 'black';
-    ctx.fillRect(cx - boxW / 2, cy - boxH / 2, boxW, boxH);
+    ctx.fillRect(cx - boxW / 2, cy - boxH / 2 - 2, boxW, boxH);
     ctx.font = prevFont; ctx.textAlign = prevAlign;
 }
 
@@ -196,7 +198,7 @@ export function hookCensor() {
                     const C = args[0];
                     if (_maskNameFor(C)) {
                         const opts = args[4] && typeof args[4] === 'object' ? args[4] : {};
-                        _drawNameCensor(C, args[1], args[2], args[3], opts.canvas || MainCanvas);
+                        _drawNameCensor(C, args[1], args[2], args[3], opts.canvas || MainCanvas, opts.fontSizeZoom ?? 1);
                         return;   // 不呼叫 next：名字根本不畫出來
                     }
                 } catch (err) { warnOnce('censor:hookNameFn', err); }

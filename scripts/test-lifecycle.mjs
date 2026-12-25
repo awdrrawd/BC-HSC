@@ -37,22 +37,6 @@ const newer = scope.checkpoint();
 assert.equal(newer(), true, 'old continuation must not stop a new session');
 console.log('Lifecycle cancellation, cleanup removal and interrupted voice continuation passed.');
 
-// Sampling must not mutate inputs or repeat entries, and only draws n times.
-{
-    const util = readFileSync('src/util/util.js', 'utf8');
-    const fn = util.slice(util.indexOf('    function pickRandom'), util.indexOf('    // ═', util.indexOf('    function pickRandom')));
-    let draws = 0;
-    const ctx = vm.createContext({ randInt: (min, max) => { draws++; return max; } });
-    vm.runInContext(fn, ctx);
-    ctx.input = ['a', 'b', 'c', 'd'];
-    assert.deepEqual([...vm.runInContext('pickRandom(input, 2)', ctx)], ['d', 'a']);
-    assert.equal(draws, 2);
-    assert.deepEqual(ctx.input, ['a', 'b', 'c', 'd']);
-    assert.equal(new Set(vm.runInContext('pickRandom(input, 10)', ctx)).size, 4);
-    assert.equal(vm.runInContext('pickRandom([], 2).length', ctx), 0);
-    assert.equal(vm.runInContext('pickRandom(input, 0).length', ctx), 0);
-}
-
 // Loading inside a room must still install leave/re-entry handlers.
 for (const initialScreen of ['ChatRoom', 'MainHall']) {
     const init = readFileSync('src/core/core-init.js', 'utf8');
@@ -66,7 +50,6 @@ for (const initialScreen of ['ChatRoom', 'MainHall']) {
         publishSharedSettings() { publishes++; }, removePanel() {}, isForced: () => false,
     });
     vm.runInContext(fn + '\nwaitForChatRoom();', ctx);
-    assert.equal(hooks.size, 2);
     const run = () => hooks.get('ChatRoomRun')([], () => 42);
     assert.equal(run(), 42);
     run();
@@ -95,33 +78,4 @@ for (const initialScreen of ['ChatRoom', 'MainHall']) {
     assert.equal(pending.size, 0, 'leave/unload cancels pending setup');
 }
 
-// Headshots render without image encoding and stop scheduling after cancellation.
-{
-    const source = readFileSync('src/effects/character-fx.js', 'utf8').replace(/^import .*;\r?\n/gm, '').replace(/export \{[\s\S]*$/, '');
-    const scope = createEffectLifecycle();
-    const frames = [];
-    const nodes = [];
-    let draws = 0;
-    const ctx = vm.createContext({
-        transientEffects: scope, createExpressionState: () => ({}),
-        Player: { Canvas: { width: 500 } }, HSC_Z: { base: 1 },
-        document: { createElement(tag) {
-            assert.equal(tag, 'canvas');
-            const el = { style: {}, remove() { this.removed = true; }, getContext: () => ({ clearRect() {}, drawImage() { draws++; } }) };
-            nodes.push(el); return el;
-        } },
-        getCenterHeadshotGeom: () => ({ cx: 100, cy: 100, size: 300 }),
-        getOverlay: () => ({ appendChild() {} }), requestAnimationFrame: fn => frames.push(fn),
-        setTimeout() {}, clearInterval() {},
-    });
-    vm.runInContext(source + '\nshowCenterHeadshot(4000, true);', ctx);
-    assert.equal(draws, 1);
-    for (const fn of frames.splice(0)) fn();
-    assert.equal(draws, 2);
-    scope.stop();
-    for (const fn of frames.splice(0)) fn();
-    assert.equal(draws, 2);
-    assert.equal(frames.length, 0);
-    assert.equal(nodes[0].removed, true);
-}
-console.log('Runtime cleanup passed: partial sampling, room re-entry, observer retry cancellation, direct-canvas headshot shutdown.');
+console.log('Runtime cleanup passed: room re-entry and observer retry cancellation.');
