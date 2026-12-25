@@ -1,15 +1,16 @@
 // ==UserScript==
 // @name         本地測試 - HSC
 // @namespace    https://github.com/awdrrawd/BC-HSC
-// @version      0.1
+// @version      0.2
 // @description  HSC 本地開發載入器
 // @author       莉柯莉絲(Likolisu)
 // @supportURL   https://github.com/awdrrawd/BC-HSC
+// @updateURL    https://awdrrawd.github.io/BC-HSC/loader.local.user.js
+// @downloadURL  https://awdrrawd.github.io/BC-HSC/loader.local.user.js
 // @include      /^https:\/\/(www\.)?(bondage(projects\.elementfx|-(europe|asia))\.com|bondageeurope\.com)\/R*/
 // @icon         https://raw.githubusercontent.com/awdrrawd/liko-tool-Image-storage/refs/heads/main/Images/LOGO_2.png
 // @grant        none
 // @run-at       document-end
-// @require      https://cdn.jsdelivr.net/gh/awdrrawd/liko-Plugin-Repository@main/Plugins/expand/bcmodsdk.js
 // ==/UserScript==
 
 window.Liko = window.Liko ?? {};

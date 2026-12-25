@@ -3,7 +3,6 @@ import { _expandExpr, captureFaceImage, cycleExpression, saveExpression } from '
 import { CONFIG, DEFAULT_EXPRESSIONS, HSC_SCREEN, MOD_VER, makeDefaultConfig, setExpressionSets } from '../core/config.js';
 import { applyDepthLoop } from '../effects/depth.js';
 import { assetUrl, imageUrl } from '../util/icons.js';
-import { updateHeadTalisman } from '../hypno/hypno-anim.js';
 import { disableHypno } from '../hypno/hypno.js';
 import { HSC_LANGS, HSC_LANG_NAMES, HSC_LANG_FLAGS, ensureLang, ui } from '../expansion/i18n.js';
 import { WL_TOKENS } from './panel.js';
@@ -13,20 +12,17 @@ import { HSCDB, applySettings, exportSettings, importSettings, publishSharedSett
 import { HSC_Z } from '../util/zlayers.js';
 import { warnOnce } from '../util/diag.js';
 import { T } from '../util/util.js';
+import { waitUntil } from '../util/wait.js';
+import { getMainCanvasEl } from '../util/geometry.js';
+import { toLines } from '../util/text.js';
 
     // ════════════════════════════════════════
     //  設定頁（PreferenceRegisterExtensionSetting）
     //  佈局：左側分頁鈕 / 中間內容區 / 右側 1350 說明框
     // ════════════════════════════════════════
     function waitForPreference() {
-        return new Promise(resolve => {
-            const check = () => {
-                if (typeof PreferenceRegisterExtensionSetting === 'function' &&
-                    typeof TranslationLanguage !== 'undefined') resolve();
-                else setTimeout(check, 500);
-            };
-            check();
-        });
+        return waitUntil(() => typeof PreferenceRegisterExtensionSetting === 'function'
+            && typeof TranslationLanguage !== 'undefined', { interval: 500 });
     }
 
     // 分頁定義（key 對應繪製函式 _run_<key>）
@@ -119,7 +115,7 @@ import { T } from '../util/util.js';
         // ── canvas 事件（拖曳滑桿 / 滾輪卷軸）──
         _bindCanvasEvents() {
             if (this._bound) return;
-            const cv = document.getElementById('MainCanvas') || document.querySelector('canvas');
+            const cv = getMainCanvasEl();
             if (!cv) return;
             this._cv = cv;
             this._onDown  = e => this._handleDown(e);
@@ -310,7 +306,7 @@ import { T } from '../util/util.js';
             const el = this._ensureDemoEl();
             if (!kind) { el.style.display = 'none'; this._demoCur = ''; return; }
             // 定位於說明框下半部（canvas 座標 1370,560 510×320）
-            const cv = this._cv || document.getElementById('MainCanvas') || document.querySelector('canvas');
+            const cv = this._cv || getMainCanvasEl();
             if (!cv) { el.style.display = 'none'; return; }
             const r = cv.getBoundingClientRect();
             const sx = r.width / 2000, sy = r.height / 1000;
@@ -569,7 +565,7 @@ import { T } from '../util/util.js';
             }
             this._mid.push({ x: cx, y, w, h, onClick: () => {
                 // 把原生色票 input 定位到「按鈕的螢幕位置」→ 系統色票會開在按鈕旁，而非左上角
-                const cv = this._cv || document.getElementById('MainCanvas') || document.querySelector('canvas');
+                const cv = this._cv || getMainCanvasEl();
                 const r = cv ? cv.getBoundingClientRect() : { left: 0, top: 0, width: 2000, height: 1000 };
                 const sx = r.width / 2000, sy = r.height / 1000;
                 const inp = document.createElement('input');
@@ -639,7 +635,7 @@ import { T } from '../util/util.js';
             this._track(cy + h);
             if (y < FRAME_Y || y + h > FRAME_BOT) { el.style.display = 'none'; return; }
             const r = this._cv ? this._cv.getBoundingClientRect()
-                               : (document.getElementById('MainCanvas') || document.querySelector('canvas')).getBoundingClientRect();
+                               : getMainCanvasEl().getBoundingClientRect();
             const sx = r.width / 2000, sy = r.height / 1000;
             el.style.display = '';
             el.style.left   = (r.left + cx * sx) + 'px';
@@ -887,7 +883,7 @@ import { T } from '../util/util.js';
             // 頭上貼符咒（獨立開關，不需開動畫）＋ 同一行放：◀ 樣式N ▶ ＋ 染色（符咒與動畫共用）
             this.title(cy, ui('fx_headTalisman'), ui('fx_headTalismanD'));
             this.toggle(CX, cy - ROW_HEIGHT / 2, BW, ROW_HEIGHT, CONFIG.headTalisman ? ui('on') : ui('off'), CONFIG.headTalisman, ui('fx_headTalismanD'),
-                () => { CONFIG.headTalisman = !CONFIG.headTalisman; saveSettings(); try { updateHeadTalisman(); } catch (err) { warnOnce('preference:_run_state', err); } });
+                () => { CONFIG.headTalisman = !CONFIG.headTalisman; saveSettings(); });
             {
                 const st = Math.min(12, Math.max(1, CONFIG.hypnoAnimStyle || 1));
                 const dk = 'hypnoStyle' + st + '|' + (CONFIG.hypnoAnimColor || '');   // 顏色也納入 → 改色即時重繪預覽
@@ -968,20 +964,20 @@ import { T } from '../util/util.js';
                 this.input(id, CONTENT_X, flow.block(h), 800, h, value, opts);
             };
             seg('sec_hypnoText', 'hypnoTextD', 'hsc-texts', (CONFIG.customTexts || []).join('\n'), 130,
-                { multiline: true, placeholder: ui('hypnoTextPh'), onChange: val => { CONFIG.customTexts = val.split('\n').map(s => s.trim()).filter(Boolean); saveSettings(); } });
+                { multiline: true, placeholder: ui('hypnoTextPh'), onChange: val => { CONFIG.customTexts = toLines(val); saveSettings(); } });
             seg('sec_statusMsg', 'statusMsgD', 'hsc-emotes', (CONFIG.emoteList || []).join('\n'), 110,
-                { multiline: true, placeholder: ui('statusMsgPh'), onChange: val => { CONFIG.emoteList = val.split('\n').map(s => s.trim()).filter(Boolean); saveSettings(); } });
+                { multiline: true, placeholder: ui('statusMsgPh'), onChange: val => { CONFIG.emoteList = toLines(val); saveSettings(); } });
             seg('sec_triggerWords', 'triggerWordsD', 'hsc-triggers', (CONFIG.triggerWords || []).join('\n'), 90,
-                { multiline: true, placeholder: ui('triggerWordsPh'), onChange: val => { CONFIG.triggerWords = val.split('\n').map(s => s.trim()).filter(Boolean); saveSettings(); } });
+                { multiline: true, placeholder: ui('triggerWordsPh'), onChange: val => { CONFIG.triggerWords = toLines(val); saveSettings(); } });
             // 清醒詞（可多個；房內他人說出→你清醒，自己說無效）
             seg('sec_wakeWord', 'wakeWordD', 'hsc-wake', (CONFIG.wakeWords || []).join('\n'), 80,
-                { multiline: true, placeholder: ui('wakeWordPh'), onChange: val => { CONFIG.wakeWords = val.split('\n').map(s => s.trim()).filter(Boolean); saveSettings(); } });
+                { multiline: true, placeholder: ui('wakeWordPh'), onChange: val => { CONFIG.wakeWords = toLines(val); saveSettings(); } });
             // 催眠回應（強控中說話有機會被替換成其中一句）
             seg('sec_hypnoResponse', 'hypnoResponseD', 'hsc-response', (CONFIG.responseList || []).join('\n'), 100,
-                { multiline: true, placeholder: ui('hypnoResponsePh'), onChange: val => { CONFIG.responseList = val.split('\n').map(s => s.trim()).filter(Boolean); saveSettings(); } });
+                { multiline: true, placeholder: ui('hypnoResponsePh'), onChange: val => { CONFIG.responseList = toLines(val); saveSettings(); } });
             // 允許說的話（強控中整句符合就照說、不陷入思考）
             seg('allowedPhrasesLabel', 'allowedPhrasesD', 'hsc-allowed', (CONFIG.allowedPhrases || []).join('\n'), 100,
-                { multiline: true, placeholder: ui('allowedPhrasesPh'), onChange: val => { CONFIG.allowedPhrases = val.split('\n').map(s => s.trim()).filter(Boolean); saveSettings(); } });
+                { multiline: true, placeholder: ui('allowedPhrasesPh'), onChange: val => { CONFIG.allowedPhrases = toLines(val); saveSettings(); } });
         },
         // 文本設定右側：只放說明（還原預設已移到內容區標題列）
         _right_texts() {
@@ -990,10 +986,10 @@ import { T } from '../util/util.js';
         },
         _resetTexts() {
             hscConfirm(ui('confirmTextsReset'), () => {
-                CONFIG.customTexts   = ui('defaultTexts').split('\n').map(s => s.trim()).filter(Boolean);
-                CONFIG.emoteList     = ui('defaultEmotes').split('\n').map(s => s.trim()).filter(Boolean);
+                CONFIG.customTexts   = toLines(ui('defaultTexts'));
+                CONFIG.emoteList     = toLines(ui('defaultEmotes'));
                 CONFIG.triggerWords  = [];
-                CONFIG.responseList  = ui('defaultResponses').split('\n').map(s => s.trim()).filter(Boolean);
+                CONFIG.responseList  = toLines(ui('defaultResponses'));
                 try { document.activeElement && document.activeElement.blur(); } catch { /* silent-ok: blur 失敗無影響 */ }
                 saveSettings(); publishSharedSettings();
             });
@@ -1011,7 +1007,7 @@ import { T } from '../util/util.js';
                     { multiline: true, readOnly: !c.editable,
                       placeholder: c.editable ? ui('hypnoTextPh') : '',
                       onChange: c.editable
-                          ? (val => { c.data = val.split('\n').map(s => s.trim()).filter(Boolean); r.dirty = true; })
+                          ? (val => { c.data = toLines(val); r.dirty = true; })
                           : null });
             });
             // 儲存並送出（僅在有可編輯分類時顯示）

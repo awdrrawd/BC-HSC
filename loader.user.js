@@ -2,17 +2,16 @@
 // @name         HSC - Hypnotic Slave Club
 // @name:zh      沉浸式聲音催眠效果
 // @namespace    https://likulisu.dev/
-// @version      1.1
+// @version      1.2
 // @description  收到 [Voice] 訊息時觸發深度催眠視覺效果，支援 /hsc 指令
 // @author       莉柯莉絲(Likolisu)
 // @supportURL   https://github.com/awdrrawd/BC-HSC
-// @updateURL    https://raw.githubusercontent.com/awdrrawd/BC-HSC/main/loader.user.js
-// @downloadURL  https://raw.githubusercontent.com/awdrrawd/BC-HSC/main/loader.user.js
+// @updateURL    https://awdrrawd.github.io/BC-HSC/loader.user.js
+// @downloadURL  https://awdrrawd.github.io/BC-HSC/loader.user.js
 // @include      /^https:\/\/(www\.)?(bondage(projects\.elementfx|-(europe|asia))\.com|bondageeurope\.com)\/R*/
 // @icon         https://raw.githubusercontent.com/awdrrawd/liko-tool-Image-storage/refs/heads/main/Images/LOGO_2.png
 // @grant        none
 // @run-at       document-end
-// @require      https://cdn.jsdelivr.net/gh/awdrrawd/liko-Plugin-Repository@main/Plugins/expand/bcmodsdk.js
 // ==/UserScript==
 
 // Thin loader: pulls the built HSC bundle from GitHub Pages and lets it run.

@@ -12,43 +12,29 @@ import { hookCensor } from '../effects/censor.js';
 import { hookL10n } from '../expansion/l10n.js';
 import { updateCrowd } from '../effects/crowd.js';
 import { isForced } from '../hypno/hypno.js';
-import { stopHypnoAnim, updateHeadTalisman } from '../hypno/hypno-anim.js';
+import { stopHypnoAnim } from '../hypno/hypno-anim.js';
 import { removePanel, stopDOMObserver, setupDOMObserver } from '../ui/panel.js';
 import { hookProfileButton, hookRemoteEdit, registerPreferenceScreen } from '../ui/profile.js';
 import { HSCDB, loadSettings, publishSharedSettings, waitForExtensionSettings } from './storage.js';
 import { injectStyles } from '../ui/styles.js';
-import { clearBCXCache, startLoginTriggerGuard } from '../util/util.js';
+import { clearBCXCache, startLoginTriggerGuard, resetStageVisuals } from '../util/util.js';
 import { warnOnce } from '../util/diag.js';
+import { waitUntil } from '../util/wait.js';
+import { getMainCanvasEl } from '../util/geometry.js';
 
     // ════════════════════════════════════════
     //  等待工具
     // ════════════════════════════════════════
+    // BC R128+ 由 index.html 內建載入 Scripts/lib/bcmodsdk.min.js，載入器不再 @require；
+    //  這裡仍等待全域出現（例如從主控台提早注入時）。
     function waitForBcModSdk(timeout = 30000) {
-        const start = Date.now();
-        return new Promise(resolve => {
-            const check = () => {
-                if (typeof bcModSdk !== 'undefined' && bcModSdk?.registerMod) resolve(true);
-                else if (Date.now() - start > timeout) resolve(false);
-                else setTimeout(check, 100);
-            };
-            check();
-        });
+        return waitUntil(() => typeof bcModSdk !== 'undefined' && !!bcModSdk?.registerMod, { timeout });
     }
 
     function waitForGame(timeout = 30000) {
-        const start = Date.now();
-        return new Promise(resolve => {
-            const check = () => {
-                if (
-                    typeof CharacterRefresh === 'function' &&
-                    typeof ChatRoomCharacterUpdate === 'function' &&
-                    typeof ChatRoomCharacter !== 'undefined'
-                ) resolve(true);
-                else if (Date.now() - start > timeout) resolve(false);
-                else setTimeout(check, 100);
-            };
-            check();
-        });
+        return waitUntil(() => typeof CharacterRefresh === 'function'
+            && typeof ChatRoomCharacterUpdate === 'function'
+            && typeof ChatRoomCharacter !== 'undefined', { timeout });
     }
 
     // 等待「帳號真正登入完成」——waitForGame 在登入畫面就會通過（Player 是登入前的佔位角色），
@@ -80,11 +66,7 @@ import { warnOnce } from '../util/diag.js';
         forcedEffects.stop();
         try { updateCrowd(false); } catch (err) { warnOnce('core-init:clearTransientEffects', err); }
         try { stopHypnoAnim(); } catch (err) { warnOnce('core-init:clearTransientEffects#2', err); }
-        try { updateHeadTalisman(); } catch (err) { warnOnce('core-init:clearTransientEffects#3', err); }   // 非 ChatRoom → want=false → 收起
-        const overlay = document.getElementById('hsc-overlay');
-        if (overlay) overlay.innerHTML = '';
-        const canvas = document.getElementById('MainCanvas') || document.querySelector('canvas');
-        if (canvas) { canvas.style.transform = ''; canvas.style.filter = ''; }
+        resetStageVisuals();
     }
 
     function waitForChatRoom() {
@@ -95,7 +77,7 @@ import { warnOnce } from '../util/diag.js';
             clearBCXCache();
             setupDOMObserver();
             try { publishSharedSettings(); } catch (err) { warnOnce('core-init:enter', err); }
-            try { if (isForced()) { updateCrowd(true); updateHeadTalisman(); } } catch (err) { warnOnce('core-init:enter#2', err); }
+            try { if (isForced()) updateCrowd(true); } catch (err) { warnOnce('core-init:enter#2', err); }
         };
         // 即使載入時已在聊天室，仍須註冊後續離房與重進的生命週期。
         modApi.hookFunction('ChatRoomRun', 0, (args, next) => {
@@ -192,14 +174,14 @@ import { warnOnce } from '../util/diag.js';
                         clearExprEffects();
                         stopDOMObserver();
                         if (_screenGuardUnhook) { try { _screenGuardUnhook(); } catch (err) { warnOnce('core-init:initialize#6', err); } _screenGuardUnhook = null; }
-                        try { stopHypnoAnim(); updateHeadTalisman(); } catch (err) { warnOnce('core-init:initialize#5', err); }
+                        try { stopHypnoAnim(); } catch (err) { warnOnce('core-init:initialize#5', err); }
                         if (_depthTimer)       { clearInterval(_depthTimer); setDepthTimer(null); }
                         removePanel();
                         const overlay = document.getElementById('hsc-overlay');
                         if (overlay) overlay.remove();
                         const styles = document.getElementById('hsc-styles');
                         if (styles) styles.remove();
-                        const canvas = document.getElementById('MainCanvas') || document.querySelector('canvas');
+                        const canvas = getMainCanvasEl();
                         if (canvas) { canvas.style.filter = ''; canvas.style.transform = ''; }
                 });
             } catch { /* silent-ok: 舊版 bcModSdk 不支援 onUnload */
@@ -228,7 +210,10 @@ import { warnOnce } from '../util/diag.js';
                     if (typeof CurrentScreen !== 'undefined' && CurrentScreen === 'ChatRoom' && newScreen !== 'ChatRoom') {
                         clearTransientEffects();
                     }
-                    return next(args);
+                    const result = next(args);
+                    // 從個人資料／更衣室等返回聊天室：上面清掉的強控常駐視覺要補回來
+                    if (newScreen === 'ChatRoom' && isForced()) updateCrowd(true);
+                    return result;
                 });
             } catch (err) { warnOnce('core-init:initialize#7', err); _screenGuardUnhook = null; }
         }

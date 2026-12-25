@@ -16,7 +16,7 @@
 //   1) 中央畫「人物全身」；身後（z=1）腰際符咒淡入放大。
 //   2) 停頓 → 快閃。 3) 符咒移到人物之前（z=3，穿透）＋放大。 4) 快閃。
 //   5) 縮小移到頭上震動。 6) 震動 tVibe；後段人物/背景/符咒淡出 → 結束。
-//   7) 若開「頭上貼符咒」→ 在真實人物頭上定位常駐符咒。
+//   頭上常駐符咒不在這裡：由 hypno-orb.js 畫在主畫布。
 //  符咒本體用 canvas 繪製（染色 source-in、光暈 shadowBlur+destination-out、閃光染白淡入淡出）。
 //  座標/尺寸/時間全放 ANIM，用 showAnimPanel() 即時調 →「輸出」貼給我定案。
 // ════════════════════════════════════════
@@ -25,10 +25,11 @@ import { CONFIG } from '../core/config.js';
 import { loadHscImage } from '../util/icons.js';
 import { getOverlay } from '../util/util.js';
 import { HSC_Z } from '../util/zlayers.js';
-import { playerDrawPos, refreshCanvasCache, getPlayerHeadScreenPos, _cachedScaleX } from '../util/geometry.js';
+import { refreshCanvasCache, getMainCanvasEl } from '../util/geometry.js';
 import { warnOnce } from '../util/diag.js';
+import { drawTintedTalisman, talismanCell } from '../util/talisman.js';
 
-const COLS = 6, ROWS = 2, CELL_AR = 0.5, BASE_W = 320;
+const CELL_AR = 0.5, BASE_W = 320;
 const CHAR_AR_FALLBACK = 0.5; // 快照失敗時的人物寬高比後備值（500:1000）
 
 export const ANIM = {
@@ -36,7 +37,6 @@ export const ANIM = {
     blurXpct: 0, blurWpct: 100, blurPx: 10,          // 模糊區 X/寬（畫布 %）/強度
     behindHpct: 70, frontHpct: 85, headHpct: 10,     // 符咒高（人物高 %）：身後/身前/頭上
     waistPct: 50, frontYPct: 50, headYPct: 10,       // 符咒 Y（人物高 %）
-    headTalisPct: 14,                                // 頭上常駐符咒寬（人物寬 %）— 縮小，貼臉不會過大
     glowSize: 40, glowOpacity: 0.95, flashColor: '#ffffff',
     tIn: 1100, tHold: 700, tFlash: 500, tThru: 950, tFlash2: 500, tShrink: 900, tVibe: 3000, shakeAmt: 5,
     	talisOffsetXPct: -3,
@@ -46,19 +46,7 @@ export const ANIM = {
 let _img = null, _imgReady = false;
 try { _img = loadHscImage('HSC-Status-Code1.png', () => { _imgReady = true; }); } catch (err) { warnOnce('hypno-anim:top', err); }
 
-function _cell() {
-    const i = Math.min(11, Math.max(0, (CONFIG.hypnoAnimStyle || 1) - 1));
-    const sw = _img.naturalWidth / COLS, sh = _img.naturalHeight / ROWS;
-    return { sx: (i % COLS) * sw, sy: Math.floor(i / COLS) * sh, sw, sh };
-}
-// 染色（source-in）
-function _tint(ctx, cw, ch, color) {
-    const { sx, sy, sw, sh } = _cell();
-    ctx.clearRect(0, 0, cw, ch); ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(_img, sx, sy, sw, sh, 0, 0, cw, ch);
-    ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = color; ctx.fillRect(0, 0, cw, ch);
-    ctx.globalCompositeOperation = 'source-over';
-}
+const _cell = () => talismanCell(_img, CONFIG.hypnoAnimStyle);
 // 光暈（畫帶 shadow 的圖 → destination-out 打掉圖本身 → 只留外圈光暈）
 function _glow(ctx, cw, ch, color, blur, opacity) {
     const { sx, sy, sw, sh } = _cell();
@@ -132,7 +120,7 @@ function _makeTalisman(color) {
     const sC = document.createElement('canvas'); sC.width = w; sC.height = h; Object.assign(sC.style, { position: 'absolute', left: '0', top: '0', width: '100%', height: '100%' });
     el.append(gC, sC);
     const gX = gC.getContext('2d'), sX = sC.getContext('2d');
-    _tint(sX, w, h, color); _glow(gX, w, h, color, ANIM.glowSize, ANIM.glowOpacity);
+    drawTintedTalisman(sX, _img, CONFIG.hypnoAnimStyle, w, h, color); _glow(gX, w, h, color, ANIM.glowSize, ANIM.glowOpacity);
     return el;
 }
 function _place(el, cx, cy, wpx, opacity) {
@@ -148,13 +136,9 @@ function _place(el, cx, cy, wpx, opacity) {
 export function playHypnoAnim(done) {
     if (typeof document === 'undefined' || !_imgReady) { if (done) done(); return; }
     stopHypnoAnim();
-    // 清場前先放掉頭上常駐符咒的參照（它的 DOM 節點會被下面 innerHTML='' 清掉；
-    //  放掉 _headEl 才能在儀式播完後由 updateHeadTalisman() 重新建立，不會卡住）。
-    if (_headRAF) { cancelAnimationFrame(_headRAF); _headRAF = null; }
-    _headEl = null;
     try { getOverlay().innerHTML = ''; } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ }
     refreshCanvasCache();
-    const canvas = document.getElementById('MainCanvas') || document.querySelector('canvas');
+    const canvas = getMainCanvasEl();
     if (!canvas) { if (done) done(); return; }
     const rect = canvas.getBoundingClientRect();
     const color = CONFIG.hypnoAnimColor || '#f500b4';
@@ -266,40 +250,4 @@ export function playHypnoAnim(done) {
     };
     function place(px, py, wpx, opacity) { _place(talis, px, py, wpx, opacity); }
     _rafMain = requestAnimationFrame(step);
-}
-
-// ── #12 頭上貼符咒（隨 Zoom×HR 縮放，比照臉部識別障礙）──
-// 注意：這裡的 headTalisman 大小計算只用了 _cachedScaleX（來自 geometry.js），
-// 若 geometry.js 內部的 scaleX/scaleY 是分開計算（跟你在別份腳本遇到的問題一樣），
-// 頭上符咒的「寬度」數值本身不會變形（這裡只算寬度數值，不是直接拉伸圖片），
-// 但如果 geometry.js 的 bcToScreen 本身 X/Y 比例不一致，會影響符咒「位置」是否準確貼在頭上。
-// geometry.js 未提供原始碼，這部分若之後也出現位置偏移/跑版，建議一併檢查該檔案的
-// scaleX/scaleY 是否使用同一個等比縮放值（做法同本檔案這次的修正精神）。
-let _headEl = null, _headRAF = null;
-export function updateHeadTalisman() {
-    // 頭上符咒改由 hypno-orb.js 的 canvas 版本繪製（與他人尺寸/位置一致），
-    //  此 DOM 版本停用；保留函式僅負責清掉任何殘留的舊 DOM 符咒。
-    const want = false;
-    if (want) {
-        if (_headEl) return;
-        const color = CONFIG.hypnoAnimColor || '#f500b4';
-        const el = _makeTalisman(color); el.style.opacity = '1'; el.style.zIndex = HSC_Z.spiral;
-        el.style.left = '0'; el.style.top = '0'; el.style.marginLeft = '0'; el.style.marginTop = '0';
-        getOverlay().appendChild(el); _headEl = el;
-        const loop = () => {
-            if (!_headEl) return;
-            refreshCanvasCache();
-            const head = getPlayerHeadScreenPos(true);
-            const zoom = (playerDrawPos && playerDrawPos.zoom) || 1;
-            const hr = (typeof Player !== 'undefined' && typeof Player.HeightRatio === 'number') ? Player.HeightRatio : 1;
-            const w = Math.max(24, 500 * zoom * hr * (_cachedScaleX || 0.3) * ANIM.headTalisPct / 100);
-            const jx = (Math.random() - 0.5) * 5, jy = (Math.random() - 0.5) * 5;
-            _place(el, head.x + jx, head.y + jy, w, 1);
-            _headRAF = requestAnimationFrame(loop);
-        };
-        _headRAF = requestAnimationFrame(loop);
-    } else if (_headEl) {
-        if (_headRAF) { cancelAnimationFrame(_headRAF); _headRAF = null; }
-        const e = _headEl; _headEl = null; try { e.remove(); } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ }
-    }
 }

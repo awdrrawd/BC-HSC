@@ -6,6 +6,7 @@ import { isForced } from '../hypno/hypno.js';
 import { effectScale } from '../util/util.js';
 import { HSC_Z } from '../util/zlayers.js';
 import { warnOnce } from '../util/diag.js';
+import { getMainCanvasEl } from '../util/geometry.js';
 
 export function triggerScreenDistort() {
     if (!CONFIG.screenDistort) return;
@@ -13,7 +14,7 @@ export function triggerScreenDistort() {
     //  疊在其上會讓基礎濾鏡看起來被移除一瞬 → 強控中直接略過扭曲，保持濾鏡不被打斷。
     if (isForced()) return;
     const scale  = effectScale();
-    const canvas = document.getElementById('MainCanvas') || document.querySelector('canvas');
+    const canvas = getMainCanvasEl();
     if (!canvas) return;
 
     // 截圖

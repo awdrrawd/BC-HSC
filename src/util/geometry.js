@@ -9,19 +9,13 @@ import { warnOnce } from './diag.js';
     const BASE_WAVE_DURATION    = 3500;
     const BASE_DANMAKU_DURATION = 5000;
     const SPIRAL_DURATION       = 5500;
-    const DISTORT_DURATION      = 1200;
     const VIGNETTE_DURATION     = 4500;
-    const STEAM_COUNT           = 14;
 
     // ════════════════════════════════════════
     //  BC 畫布常數
     // ════════════════════════════════════════
     const BC_CANVAS_W = 2000;
     const BC_CANVAS_H = 1000;
-    const DANMAKU_X_MIN = 30;
-    const DANMAKU_X_MAX = 750;
-    const DANMAKU_Y_MIN = 60;
-    const DANMAKU_Y_MAX = 780;
 
     // ════════════════════════════════════════
     //  玩家座標
@@ -37,8 +31,13 @@ import { warnOnce } from './diag.js';
     let _cachedScaleX = 1;
     let _cachedScaleY = 1;
 
+    // BC 主畫布元素（所有需要量測／套濾鏡的效果共用）
+    function getMainCanvasEl() {
+        return document.getElementById('MainCanvas') || document.querySelector('canvas');
+    }
+
     function refreshCanvasCache() {
-        const canvas = document.getElementById('MainCanvas') || document.querySelector('canvas');
+        const canvas = getMainCanvasEl();
         if (!canvas) { _cachedRect = null; return; }
         _cachedRect   = canvas.getBoundingClientRect();
         _cachedScaleX = _cachedRect.width  / BC_CANVAS_W;
@@ -215,20 +214,15 @@ export {
     BASE_WAVE_DURATION,
     BASE_DANMAKU_DURATION,
     SPIRAL_DURATION,
-    DISTORT_DURATION,
     VIGNETTE_DURATION,
-    STEAM_COUNT,
     BC_CANVAS_W,
     BC_CANVAS_H,
-    DANMAKU_X_MIN,
-    DANMAKU_X_MAX,
-    DANMAKU_Y_MIN,
-    DANMAKU_Y_MAX,
     playerDrawPos,
     _charDrawPos,
     _cachedRect,
     _cachedScaleX,
     _cachedScaleY,
+    getMainCanvasEl,
     refreshCanvasCache,
     bcToScreen,
     HEAD_OFFSET,

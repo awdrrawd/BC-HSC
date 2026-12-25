@@ -3,6 +3,7 @@ import { CONFIG } from '../core/config.js';
 import { runEffect } from '../effects/run.js';
 import { HSC_Z } from './zlayers.js';
 import { warnOnce } from './diag.js';
+import { getMainCanvasEl } from './geometry.js';
 
     // ════════════════════════════════════════
     //  取得目前興奮度（0~100）
@@ -99,10 +100,14 @@ import { warnOnce } from './diag.js';
     function getCatalystTexts() {
         return [...getBCXReminderList(), ...(CONFIG.customTexts || [])].filter(Boolean);
     }
+    // 角色顯示名稱：暱稱優先，退回帳號名稱
+    function displayName(C) {
+        return (typeof CharacterNickname === 'function' && C ? CharacterNickname(C) : '')
+            || C?.Nickname || C?.Name || '';
+    }
     // 把文本中的 $me 換成玩家暱稱（不同人共用同一份文本）
     function resolveMe(text) {
-        const me = (typeof CharacterNickname === 'function' ? CharacterNickname(Player) : '')
-                   || Player?.Nickname || Player?.Name || '';
+        const me = displayName(Player);
         // $me → 暱稱；$n（或字面 \n）→ 手動換行（彈幕／人影才看得到）
         return String(text).split('$me').join(me).split('$n').join('\n').split('\\n').join('\n');
     }
@@ -221,7 +226,17 @@ import { warnOnce } from './diag.js';
     }
 
 
+    // 清空 overlay 上的暫態特效，並還原畫布濾鏡／位移
+    function resetStageVisuals() {
+        const overlay = document.getElementById('hsc-overlay');
+        if (overlay) overlay.innerHTML = '';
+        const canvas = getMainCanvasEl();
+        if (canvas) { canvas.style.transform = ''; canvas.style.filter = ''; }
+    }
+
 export {
+    resetStageVisuals,
+    displayName,
     getArousalLevel,
     effectScale,
     getBCXReminderList,

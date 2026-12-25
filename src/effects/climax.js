@@ -6,11 +6,12 @@ import { playSoundCategory } from './sound.js';
 import { getOverlay } from '../util/util.js';
 import { HSC_Z } from '../util/zlayers.js';
 import { warnOnce } from '../util/diag.js';
+import { getMainCanvasEl } from '../util/geometry.js';
 
 export function triggerClimaxEffect(scale = 1) {
     if (!CONFIG.enabled || !CONFIG.climax) return;   // 總開關關 → 高潮特效也停用
     if (CONFIG.sound) playSoundCategory('climax', Math.min(0.5 + scale * 0.2, 1));  // 高潮聲
-    const canvas = document.getElementById('MainCanvas') || document.querySelector('canvas');
+    const canvas = getMainCanvasEl();
     if (!canvas) return;
 
     // 注意：不要用 canvas.toDataURL() 當前置檢查——房間背景是跨網域圖片會讓 MainCanvas
@@ -82,10 +83,15 @@ export function triggerClimaxEffect(scale = 1) {
         }
 
         // 建立 canvas，clip 成多邊形，貼上截圖
+        //  畫布只取多邊形外框（限螢幕內）：每片都開全螢幕畫布會耗掉數百 MB，手機容易當掉。
+        const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+        const left = Math.max(0, Math.floor(Math.min(...xs)) - 2);
+        const top  = Math.max(0, Math.floor(Math.min(...ys)) - 2);
         const fc  = document.createElement('canvas');
-        fc.width  = SW;
-        fc.height = SH;
+        fc.width  = Math.max(1, Math.min(SW, Math.ceil(Math.max(...xs)) + 2) - left);
+        fc.height = Math.max(1, Math.min(SH, Math.ceil(Math.max(...ys)) + 2) - top);
         const fctx = fc.getContext('2d');
+        fctx.translate(-left, -top);   // 之後仍用螢幕座標作畫
         fctx.beginPath();
         fctx.moveTo(pts[0].x, pts[0].y);
         pts.slice(1).forEach(p => fctx.lineTo(p.x, p.y));
@@ -113,13 +119,13 @@ export function triggerClimaxEffect(scale = 1) {
 
         Object.assign(fc.style, {
             position:        'fixed',
-            left:            '0',
-            top:             '0',
-            width:           `${SW}px`,
-            height:          `${SH}px`,
+            left:            `${left}px`,
+            top:             `${top}px`,
+            width:           `${fc.width}px`,
+            height:          `${fc.height}px`,
             pointerEvents:   'none',
             zIndex:          HSC_Z.climaxShards,
-            transformOrigin: `${seed.x}px ${seed.y}px`,
+            transformOrigin: `${seed.x - left}px ${seed.y - top}px`,
             // transition 帶入 delay，飛散前靜止
             transition:      `transform ${dur}ms cubic-bezier(0.15,0,0.9,1) ${scatter}ms,
                               opacity   ${dur * 0.45}ms ease ${scatter + dur * 0.55}ms`,

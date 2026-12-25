@@ -36,6 +36,11 @@ export function wrapDanmakuText(text, fullWidth = 12) {
     return String(text).split('\n').flatMap(wrapSeg).join('\n');
 }
 
+/** 多行輸入 → 去空白、去空行的字串清單。 */
+export function toLines(text) {
+    return String(text).split('\n').map(s => s.trim()).filter(Boolean);
+}
+
 // ── 來自他人（隱藏訊息 / 遠端編輯）的資料一律先經過這些函式 ──
 
 /** 顯示用名稱：移除控制字元、雙向文字控制、括號（避免偽造 [Voice] 等標記），並限制長度。 */

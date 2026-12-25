@@ -42,7 +42,6 @@ import { warnOnce } from '../util/diag.js';
         climax: [SND_BASE + 'cum-KitakamiTsubasa_pincree_.mp3'],              // 高潮
         depth:  [SND_BASE + 'long-Pointers_vita-chi_.mp3'],                   // 深度
     };
-    function soundDefault(cat, i = 0) { return (SOUND_DEFAULTS[cat] || [])[i] || ''; }
 
     const _soundBufferCache = new Map(); // url → AudioBuffer
     let _audioCtx = null;
@@ -195,7 +194,6 @@ export {
     SOUND_PRESETS,
     SOUND_DEFAULTS,
     _sndNameCache,
-    soundDefault,
     _getAudioCtx,
     preloadSounds,
     resolveSoundBuffer,

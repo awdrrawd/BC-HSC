@@ -3,7 +3,7 @@ import { createExpressionState } from './expression-state.js';
 import { CONFIG } from '../core/config.js';
 import { _emitBreathPuff, breathIntervalMs } from './breath.js';
 import { BODY_PANT_DY, DEPTH_PANT_EXTRA, HEAD_OFFSET, _cachedRect, _cachedScaleX, _charDrawPos, getBodyAnchorScreen, getCenterHeadshotGeom, otherCharMouthScreenPos, refreshCanvasCache } from '../util/geometry.js';
-import { getOverlay } from '../util/util.js';
+import { getOverlay, displayName } from '../util/util.js';
 import { HSC_Z } from '../util/zlayers.js';
 import { hscServerSend } from '../core/net.js';
 import { warnOnce } from '../util/diag.js';
@@ -98,6 +98,11 @@ import { warnOnce } from '../util/diag.js';
         idx = (idx + dir + opts.length) % opts.length;
         setObj[group] = opts[idx];
     }
+    // 從角色畫布裁出以臉為中心的正方形，填滿 size×size（設定頁預覽與中央頭像共用）
+    function drawFaceCrop(ctx, src, size) {
+        const side = 210;
+        ctx.drawImage(src, src.width / 2 - side / 2, 740, side, side, 0, 0, size, size);
+    }
     // 截目前 Player 臉部成 Image（給設定頁臉部預覽）
     function captureFaceImage(cb, srcCanvas) {
         try {
@@ -105,10 +110,7 @@ import { warnOnce } from '../util/diag.js';
             if (!src || !src.width) return;
             const SZ = 320;
             const cv = document.createElement('canvas'); cv.width = cv.height = SZ;
-            const c  = cv.getContext('2d');
-            const side = 210;
-            const cropX = src.width / 2 - side / 2;
-            c.drawImage(src, cropX, 740, side, side, 0, 0, SZ, SZ);
+            drawFaceCrop(cv.getContext('2d'), src, SZ);
             const img = new Image();
             img.onload = () => cb(img);
             img.src = cv.toDataURL('image/webp', 0.9);
@@ -235,8 +237,7 @@ function addArousal(kind) {
         if (/^\s*\$a/i.test(msg))      { mode = 'action'; msg = msg.replace(/^\s*\$a\s*/i, ''); }
         else if (/^\s*\$c/i.test(msg)) { mode = 'chat';   msg = msg.replace(/^\s*\$c\s*/i, ''); }
         // $me 換成玩家暱稱；聊天不支援換行 → $n 轉空格
-        const me = (typeof CharacterNickname === 'function' ? CharacterNickname(Player) : '')
-                   || Player?.Nickname || Player?.Name || '';
+        const me = displayName(Player);
         msg = msg.split('$me').join(me).split('$n').join(' ').split('\\n').join(' ').trim();
         if (!msg) return;
         try {
@@ -383,11 +384,8 @@ function addArousal(kind) {
             const capture = () => {
                 const src = Player && Player.Canvas;
                 if (!src || !src.width) return false;
-                // 較緊裁切 → 圓內的臉更大（比照設定頁臉部預覽 captureFaceImage 的做法）
-                const side = 210;
-                const cropX = src.width / 2 - side / 2;
                 ctx.clearRect(0, 0, SZ, SZ);
-                ctx.drawImage(src, cropX, 740, side, side, 0, 0, SZ, SZ);
+                drawFaceCrop(ctx, src, SZ);
                 return true;
             };
             capture();

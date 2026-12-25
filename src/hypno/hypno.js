@@ -14,9 +14,10 @@ import { CONFIG, EXPRESSION_SETS } from '../core/config.js';
 import { pushExprEffect, popExprEffect, clearExprEffects, hypnoOrgasm } from '../effects/character-fx.js';
 import { sendLocalizedAction } from '../expansion/l10n.js';
 import { updateCrowd } from '../effects/crowd.js';
-import { updateHeadTalisman, playHypnoAnim, stopHypnoAnim } from './hypno-anim.js';
+import { playHypnoAnim, stopHypnoAnim } from './hypno-anim.js';
 import { publishHypnoState } from '../core/storage.js';
 import { warnOnce } from '../util/diag.js';
+import { resetStageVisuals } from '../util/util.js';
 
 // 把目前催眠進度／清醒倒數公告出去（供房內其他 HSC 玩家在你頭上顯示進度球／符咒／倒數）
 function _publishHypno(immediate = false) {
@@ -57,24 +58,27 @@ function _startForcedExpression() {
     } catch (err) { warnOnce('hypno:_startForcedExpression', err); }
 }
 
+// 強控中每 10 分鐘一次狀態 Action
+function _startIdleTimer() {
+    if (_idleTimer) clearInterval(_idleTimer);
+    _idleTimer = setInterval(() => { if (_forced) sendLocalizedAction('hs_forcedIdle'); }, 600000);
+}
+
 function _enterForced() {
     if (_forced) return;
     _forced = true;
     _wakeAt = _computeWakeAt();               // 進入強控 → 設定清醒倒數（自動清醒為基底）
     sendLocalizedAction('hs_enterForced');   // 被催眠時（在地化：發英文、接收端各看各語言）
     // 符咒動畫：只在陷入催眠（破百）時播一次儀式（會先清場）；播完才顯示人群/頭上符咒。
-    //  未開催眠動畫 → 直接顯示人群。
+    //  未開催眠動畫 → 直接顯示人群。（頭上符咒由 hypno-orb 每幀依狀態繪製）
     if (CONFIG.hypnoAnimEnabled) {
-        try { playHypnoAnim(() => { updateCrowd(true); updateHeadTalisman(); }); } catch (err) { warnOnce('hypno:_enterForced#2', err); updateCrowd(true); updateHeadTalisman(); }
+        try { playHypnoAnim(() => updateCrowd(true)); } catch (err) { warnOnce('hypno:_enterForced#2', err); updateCrowd(true); }
     } else {
         updateCrowd(true);
-        updateHeadTalisman();   // 頭上符咒獨立於動畫 → 未開動畫也要顯示
     }
     // 強控視覺：套一組催眠表情並保持到解除
     _startForcedExpression();
-    // 強控中每 10 分鐘一次狀態 Action
-    if (_idleTimer) clearInterval(_idleTimer);
-    _idleTimer = setInterval(() => { if (_forced) sendLocalizedAction('hs_forcedIdle'); }, 600000);
+    _startIdleTimer();
     try { hypnoOrgasm(CONFIG.hypnoClimax); } catch (err) { warnOnce('hypno:_enterForced', err); }   // 催眠高潮：開→正常高潮、關→邊緣（陷入強控時觸發一次）
     _publishHypno(true);   // 強控開始 → 立即公告
 }
@@ -87,7 +91,6 @@ function _exitForced() {
     if (_idleTimer) { clearInterval(_idleTimer); _idleTimer = null; }
     if (_forcedExprToken) { try { popExprEffect(_forcedExprToken); } catch (err) { warnOnce('hypno:_exitForced', err); } _forcedExprToken = null; }
     updateCrowd(false);         // 收起人群
-    updateHeadTalisman();       // 收起頭上符咒
     if (was) sendLocalizedAction('hs_exitForced');   // 醒來時
     _publishHypno(true);        // 強控結束 → 立即公告
 }
@@ -128,9 +131,7 @@ export function restoreHypnoState(v, forced, remSec, inf) {
         _wakeAt = inf ? 0 : (remSec > 0 ? (Date.now() + remSec * 1000) : _computeWakeAt());
         _startForcedExpression();
         updateCrowd(true);         // 若已在房內立即顯示；否則進房事件會再補
-        updateHeadTalisman();
-        if (_idleTimer) clearInterval(_idleTimer);
-        _idleTimer = setInterval(() => { if (_forced) sendLocalizedAction('hs_forcedIdle'); }, 600000);
+        _startIdleTimer();
     }
     _publishHypno(true);   // 重新公告，確保數值一致
 }
@@ -148,10 +149,8 @@ export function disableHypno() {
     // 清除顯示中的狀態：人群、儀式動畫、頭上符咒
     try { updateCrowd(false); } catch (err) { warnOnce('hypno:disableHypno', err); }
     try { stopHypnoAnim(); } catch (err) { warnOnce('hypno:disableHypno#2', err); }
-    try { updateHeadTalisman(); } catch (err) { warnOnce('hypno:disableHypno#3', err); }
     // 清空 overlay 上所有暫態特效（喘氣、彈幕、螺旋、煙霧等）＋還原畫布濾鏡/位移
-    try { const ov = document.getElementById('hsc-overlay'); if (ov) ov.innerHTML = ''; } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ }
-    try { const cv = document.getElementById('MainCanvas') || document.querySelector('canvas'); if (cv) { cv.style.filter = ''; cv.style.transform = ''; } } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ }
+    try { resetStageVisuals(); } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ }
     // OnlineSharedSettings：催眠進度 0、狀態 false（立即送出，讓他人不再看到你被催眠）
     try { publishHypnoState(0, false, CONFIG.hypnoAnimColor, CONFIG.hypnoAnimStyle, true, 0, false, 1); } catch (err) { warnOnce('hypno:disableHypno#4', err); }
 }

@@ -8,6 +8,7 @@ import { ui } from '../expansion/i18n.js';
 import { resolveWhitelistNumbers } from '../ui/panel.js';
 import { hscServerSend } from './net.js';
 import { warnOnce } from '../util/diag.js';
+import { waitUntil } from '../util/wait.js';
 
     // ════════════════════════════════════════
     //  儲存層
@@ -103,15 +104,7 @@ import { warnOnce } from '../util/diag.js';
 
     // 等待 ExtensionSettings 由伺服器載入（最多 ~15 秒）
     function waitForExtensionSettings(timeout = 15000) {
-        const start = Date.now();
-        return new Promise(resolve => {
-            const check = () => {
-                if (Player && Player.ExtensionSettings !== undefined) resolve(true);
-                else if (Date.now() - start > timeout) resolve(false);
-                else setTimeout(check, 200);
-            };
-            check();
-        });
+        return waitUntil(() => !!Player && Player.ExtensionSettings !== undefined, { timeout, interval: 200 });
     }
 
     function loadSettings() {

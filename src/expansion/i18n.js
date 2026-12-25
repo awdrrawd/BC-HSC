@@ -80,7 +80,7 @@ import { assetUrl } from '../util/icons.js';
     const HSC_FALLBACK = {
         prefButton: 'HSC 催眠設定',
         loaded: 'HSC v{v} 已載入 ✅\n/hsc help 說明 | /hsc setting 設定頁',
-        help: '🌀 HSC v{v} 指令列表：\n  /hsc setting       — 開啟偏好設定頁\n  /hsc show          — 顯示控制面板\n  /hsc test [文字]   — 立即觸發效果\n  /hsc climax        — 測試高潮特效',
+        help: '🌀 HSC v{v} 指令列表：\n  /hsc setting       — 開啟偏好設定頁\n  /hsc show          — 顯示控制面板\n  /hsc test [文字]   — 立即觸發效果\n  /hsc climax        — 測試高潮特效\n  /hsc wake          — 強控中立即清醒',
         cmdUnknown: '⚠️ [HSC] 未知指令「{sub}」，輸入 /hsc help 查看說明',
         cantOpenSettings: '⚠️ 無法開啟設定頁（偏好系統未就緒）',
         exportDone: '📤 HSC 設定已匯出 (HSC-settings.json)',
