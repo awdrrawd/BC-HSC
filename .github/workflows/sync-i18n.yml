@@ -4,7 +4,7 @@ name: Manually sync shared i18n
 #   - 沒有差異：不建立分支、不開 PR，只在 Job Summary 記錄「已是最新」。
 #   - 有差異：先跑完整檢查，通過後推到 sync-i18n/<版本>-<sha> 分支並開 PR；不自動合併、不觸發部署，由維護者手動審查合併。
 # 需要在 Settings → Actions → General 勾選「Allow GitHub Actions to create and approve pull requests」。
-# 用 GITHUB_TOKEN 開的 PR 不會觸發 checks.yml，所以檢查在這個 job 內先跑完。
+# 用 GITHUB_TOKEN 開的 PR 不會觸發 ci.yml，所以檢查在這個 job 內先跑完。
 on:
   workflow_dispatch:
 
@@ -24,7 +24,6 @@ jobs:
       contents: write
       pull-requests: write
     env:
-      TARGET: src/core/i18n-engine.js
       RECORD: scripts/i18n-source.json
     steps:
       # 一律以預設分支為基準，避免從其他分支手動觸發時把 PR 開在錯的底上。
@@ -41,6 +40,10 @@ jobs:
       - name: Record current version
         id: before
         run: |
+          # 引擎路徑各倉庫不同，以同步紀錄的 target 為準，不在 workflow 寫死。
+          target="$(jq -er .target "$RECORD")"
+          test -f "$target"
+          echo "TARGET=$target" >> "$GITHUB_ENV"
           echo "version=$(jq -r .version "$RECORD")" >> "$GITHUB_OUTPUT"
           echo "sha=$(jq -r .sha256 "$RECORD")" >> "$GITHUB_OUTPUT"
       # sync:i18n 會先驗證下載內容再寫檔；驗證失敗時整個 job 失敗，不會產生任何變更。
@@ -116,8 +119,8 @@ jobs:
             echo "- \`npm run check:i18n\`、\`npm run check\`（lint + test + build）"
             echo
             echo "## 合併前請確認"
-            echo "- 看過 \`src/core/i18n-engine.js\` 的差異，特別是 \`loadScript\` / \`isTrustedScriptUrl\` 與任何 DOM 寫入。"
-            echo "- 此 PR 由 GITHUB_TOKEN 建立，不會自動觸發 \`checks.yml\`；需要時可關閉再重新開啟。"
+            echo "- 看過 \`${TARGET}\` 的差異，特別是 \`loadScript\` / \`isTrustedScriptUrl\` 與任何 DOM 寫入。"
+            echo "- 此 PR 由 GITHUB_TOKEN 建立，不會自動觸發 \`ci.yml\`；需要時可關閉再重新開啟。"
             echo "- 不會自動合併，也不會觸發部署。"
           } > "$body"
 
