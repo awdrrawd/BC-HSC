@@ -689,14 +689,53 @@
     "whitelistPh": {
         "ES": "p. ej., 12345, 67890"
     },
-    "language": {
-        "ES": "Idioma"
+    "dataMenu": {
+        "ES": "Importar / exportar ajustes"
     },
-    "languageD": {
-        "ES": "Idioma de la interfaz. Auto = seguir el idioma del juego; también puedes elegirlo."
+    "importPerm": {
+        "ES": "Quién puede importar ajustes"
+    },
+    "importPermD": {
+        "ES": "Las personas de la lista pueden exportar e importar todos tus ajustes de HSC (no el interruptor ni las listas de permisos). Por defecto, solo tu propietario."
+    },
+    "importNoPerm": {
+        "ES": "No tienes permiso para importar o exportar sus ajustes"
+    },
+    "confirmRemoteImport": {
+        "ES": "¿Importar estos ajustes a {name}? Sus ajustes se sobrescribirán."
+    },
+    "remoteImportOk": {
+        "ES": "✅ Ajustes importados a {name}"
+    },
+    "xferTimeout": {
+        "ES": "⚠️ {name} no responde"
+    },
+    "xferDenied": {
+        "ES": "⚠️ {name} lo rechazó o no pudo completarlo"
+    },
+    "xferTooBig": {
+        "ES": "⚠️ Los ajustes de HSC son demasiado grandes para enviarlos"
+    },
+    "settingsExportedBy": {
+        "ES": "👁 {who} exportó tus ajustes de HSC"
+    },
+    "settingsImportedBy": {
+        "ES": "📥 {who} importó ajustes en tu HSC"
     },
     "exportD": {
-        "ES": "Descarga todos los ajustes como archivo JSON."
+        "ES": "Descargar los ajustes en JSON (sin idioma, volumen ni sonidos subidos)."
+    },
+    "volume": {
+        "ES": "Volumen de HSC: {n}%"
+    },
+    "mute": {
+        "ES": "Silenciar"
+    },
+    "unmute": {
+        "ES": "Activar sonido"
+    },
+    "language": {
+        "ES": "Idioma"
     },
     "importD": {
         "ES": "Restaura todos los ajustes desde un archivo JSON."

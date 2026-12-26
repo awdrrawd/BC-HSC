@@ -23,7 +23,7 @@ Triggered by `[Voice]` messages or custom trigger words from anyone in chat or w
 
 - **Visuals**: pink flash, hypnotic spiral, concentric waves, screen distortion, vignette, floating text, breath particles, fading-in messages, and a **climax effect** (screen shatter, flash and shake; on real orgasm only or on every trigger).
 - **Character**: expression switching (up to 10 sets, 4 built in, editable) and status emotes.
-- **Sound**: four sound categories (off by default), using presets or your own files.
+- **Sound**: four sound categories (off by default), using presets or your own files. The button at the top right of the settings page sets HSC's own volume (50% by default, independent of BC) or mutes it.
 - Intensity 0.1–3.0, optional centred headshot mode, and arousal / hypnosis gain per trigger.
 
 ### 🕯 Daily Interference
@@ -41,7 +41,7 @@ Open the HSC button on another player's profile to add or remove their hypnosis 
 
 ### ⚙ Settings & Panel
 - **BC Preferences → HSC** for all settings; `/hsc show` opens a quick panel in chat.
-- Settings sync with your BC account and can be exported or imported as JSON. Uploaded sounds stay in browser IndexedDB.
+- Settings sync with your BC account and can be exported or imported as JSON (excluding language, volume and uploaded sounds). People you allow (your owner by default) can also export and import your settings from your profile. Uploaded sounds stay in browser IndexedDB.
 - The whitelist accepts member numbers and `$owner`, `$lover` (including [AFC](https://github.com/awdrrawd/BC-AFC) lovers), `$friend`, `$white`.
 
 ### 🌐 Languages

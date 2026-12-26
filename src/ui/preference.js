@@ -1,14 +1,15 @@
 import { createPreferenceLayout, PREF_LAYOUT } from './preference-layout.js';
 import { _expandExpr, captureFaceImage, cycleExpression, saveExpression } from '../effects/character-fx.js';
-import { CONFIG, DEFAULT_EXPRESSIONS, HSC_SCREEN, MOD_VER, makeDefaultConfig, setExpressionSets } from '../core/config.js';
+import { CONFIG, DEFAULT_EXPRESSIONS, HSC_SCREEN, MOD_VER, setExpressionSets } from '../core/config.js';
 import { applyDepthLoop } from '../effects/depth.js';
 import { assetUrl, imageUrl } from '../util/icons.js';
 import { disableHypno } from '../hypno/hypno.js';
-import { HSC_LANGS, HSC_LANG_NAMES, HSC_LANG_FLAGS, ensureLang, ui } from '../expansion/i18n.js';
+import { ui } from '../expansion/i18n.js';
+import { clickHeaderControls, closeHeaderPopup, drawHeaderControls } from './header-controls.js';
 import { WL_TOKENS } from './panel.js';
-import { hscConfirm } from './profile.js';
 import { SOUND_DEFAULTS, SOUND_PRESETS, _sndNameCache, deleteLocalSound, playSoundEntry, uploadSoundFile } from '../effects/sound.js';
-import { HSCDB, applySettings, exportSettings, importSettings, publishSharedSettings, saveSettings } from '../core/storage.js';
+import { hscConfirm } from './profile.js';
+import { HSCDB, publishSharedSettings, saveSettings } from '../core/storage.js';
 import { HSC_Z } from '../util/zlayers.js';
 import { warnOnce } from '../util/diag.js';
 import { T } from '../util/util.js';
@@ -104,6 +105,7 @@ import { toLines } from '../util/text.js';
         unload() { this._cleanup(); },
         exit() { this.hoverDesc = ''; this._cleanup(); },
         _cleanup() {
+            closeHeaderPopup();
             this._clearExprPreview();
             this._unbindCanvasEvents();
             for (const id in this._inputs) { try { this._inputs[id].remove(); } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ } }
@@ -219,6 +221,7 @@ import { toLines } from '../util/text.js';
                             : 'Hypnotic Slave Club  v' + MOD_VER,
                      950, 110, 'Black', '');
             DrawButton(1815, 75, 90, 90, '', 'White', 'Icons/Exit.png', ui('exit'));
+            drawHeaderControls(remote ? this.remote : null);
 
             // 左上「HSC 啟用」主開關（僅個人設定）
             if (!remote) {
@@ -456,6 +459,7 @@ import { toLines } from '../util/text.js';
                 else if (typeof PreferenceExit === 'function') PreferenceExit();
                 return;
             }
+            if (clickHeaderControls(remote ? this.remote : null)) return;
             if (!remote && MouseIn(100, 205, 300, 50)) {
                 CONFIG.enabled = !CONFIG.enabled; saveSettings();
                 if (!CONFIG.enabled) { try { disableHypno(); } catch (err) { warnOnce('preference:click', err); } }   // 總開關關 → 歸零狀態並清除所有顯示中效果
@@ -645,40 +649,6 @@ import { toLines } from '../util/text.js';
             el.style.fontSize = Math.round(20 * sy) + 'px';
         },
 
-        // 原生下拉選單（點開即有卷軸）；options = [[value,label],...]
-        select(id, cx, cy, w, h, value, options, onChange) {
-            this._inputsUsed.add(id);
-            let el = this._inputs[id];
-            if (!el) {
-                el = document.createElement('select');
-                Object.assign(el.style, {
-                    position: 'fixed', zIndex: HSC_Z.prefInput, boxSizing: 'border-box',
-                    background: '#8E44A1', color: '#ffffff',
-                    border: '1px solid #b060c0', borderRadius: '4px',
-                    // "Twemoji Country Flags" 讓語言下拉的國旗顯示（白嫖 BC polyfill 注入的字體）；
-                    // 非語言下拉沒有國旗碼點，不受影響。
-                    padding: '2px 6px', fontFamily: '"Twemoji Country Flags",sans-serif', outline: 'none', cursor: 'pointer',
-                });
-                el.addEventListener('keydown', ev => ev.stopPropagation());
-                el.addEventListener('change', () => { if (onChange) onChange(el.value); });
-                document.body.appendChild(el);
-                this._inputs[id] = el;
-            }
-            const sig = options.map(o => o[0] + ':' + o[1]).join('|');
-            if (el._sig !== sig) {
-                el._sig = sig; el.innerHTML = '';
-                for (const [val, label] of options) {
-                    const o = document.createElement('option');
-                    o.value = val; o.textContent = label;
-                    o.style.background = '#301B3D'; o.style.color = '#ffffff';
-                    el.appendChild(o);
-                }
-            }
-            if (document.activeElement !== el) el.value = value;
-            window.Liko?.__Sys_Flags__?.bindSelect(el);
-            this._placeInput(el, cx, cy, w, h);
-        },
-
         // ════════ 基本設定 ════════
         _run_basic() {
             const flow = this._layout();
@@ -708,26 +678,30 @@ import { toLines } from '../util/text.js';
             // ── 允許編輯對象 ──
             cy = flow.row(ROW_HEIGHT, PREF_LAYOUT.sectionGap);
             this.title(cy, ui('editPermTitle'), ui('editPermTitleD'));
-            const setWhitelist = value => {
-                CONFIG.whitelist = [...new Set(value.split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(Boolean)
-                    .map(s => /^\d+$/.test(s) ? Number(s) : s)
-                    .filter(s => typeof s === 'number' || WL_TOKENS.includes(s)))];
-                saveSettings(); publishSharedSettings();
-            };
-            cy = flow.row();
-            const shortcuts = [['$owner', 'whitelistOwner'], ['$lover', 'whitelistLover'], ['$white', 'whitelist'], ['$friend', 'whitelistFriend']];
-            shortcuts.forEach(([token, label], i) => {
-                this.btn(CTRL_X + i * 124, cy - ROW_HEIGHT / 2, 116, ROW_HEIGHT, ui(label), 'White', token, () => {
-                    if ((CONFIG.whitelist || []).includes(token)) return;
-                    setWhitelist([...(CONFIG.whitelist || []), token].join(', '));
-                    const input = this._inputs['hsc-whitelist'];
-                    if (input) input.value = CONFIG.whitelist.join(', ');
+            // 名單列：常用代號捷徑 + 輸入框（代號或會員編號）
+            const memberList = (key, inputId, titleKey, descKey) => {
+                const set = value => {
+                    CONFIG[key] = [...new Set(value.split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(Boolean)
+                        .map(s => /^\d+$/.test(s) ? Number(s) : s)
+                        .filter(s => typeof s === 'number' || WL_TOKENS.includes(s)))];
+                    saveSettings(); publishSharedSettings();
+                };
+                cy = flow.row();
+                const shortcuts = [['$owner', 'whitelistOwner'], ['$lover', 'whitelistLover'], ['$white', 'whitelist'], ['$friend', 'whitelistFriend']];
+                shortcuts.forEach(([token, label], i) => {
+                    this.btn(CTRL_X + i * 124, cy - ROW_HEIGHT / 2, 116, ROW_HEIGHT, ui(label), 'White', token, () => {
+                        if ((CONFIG[key] || []).includes(token)) return;
+                        set([...(CONFIG[key] || []), token].join(', '));
+                        const input = this._inputs[inputId];
+                        if (input) input.value = CONFIG[key].join(', ');
+                    });
                 });
-            });
-            cy = flow.row();
-            this.title(cy, ui('whitelist'), ui('whitelistD'));
-            this.input('hsc-whitelist', CTRL_X, cy - ROW_HEIGHT / 2, 480, ROW_HEIGHT, (CONFIG.whitelist || []).join(', '),
-                { placeholder: ui('whitelistPh'), onChange: setWhitelist });
+                cy = flow.row();
+                this.title(cy, ui(titleKey), ui(descKey));
+                this.input(inputId, CTRL_X, cy - ROW_HEIGHT / 2, 480, ROW_HEIGHT, (CONFIG[key] || []).join(', '),
+                    { placeholder: ui('whitelistPh'), onChange: set });
+            };
+            memberList('whitelist', 'hsc-whitelist', 'whitelist', 'whitelistD');
 
             const em = CONFIG.editModes || (CONFIG.editModes = {});
             const setEdit = (cat, m) => { em[cat] = m; saveSettings(); publishSharedSettings(); };
@@ -739,24 +713,10 @@ import { toLines } from '../util/text.js';
                 COLS.forEach(([m, lb], ci) => this.toggle(CTRL_X + ci * 124, cy - ROW_HEIGHT / 2, 118, ROW_HEIGHT, lb, (em[cat] || 'off') === m, null, () => setEdit(cat, m)));
             });
 
-            // ── 語言 ──
+            // ── 允許匯入設定的對象 ──
             cy = flow.row(ROW_HEIGHT, PREF_LAYOUT.sectionGap);
-            this.title(cy, ui('language'), ui('languageD'));
-            this.select('hsc-lang', CTRL_X, cy - ROW_HEIGHT / 2, 240, ROW_HEIGHT, CONFIG.lang || 'auto',
-                HSC_LANGS.map(l => [l, (HSC_LANG_FLAGS[l] ? HSC_LANG_FLAGS[l] + ' ' : '') + (HSC_LANG_NAMES[l] || l)]),
-                v => { CONFIG.lang = v; saveSettings(); ensureLang(v); });
-            cy = flow.row(ROW_HEIGHT, PREF_LAYOUT.sectionGap);
-
-            // ── 導出 / 導入 / 恢復預設 ──
-            const BW = 200, BGAP = 16;
-            const cX = (FRAME_X + FRAME_W / 2);
-            const expX = Math.round(cX - (BW * 3 + BGAP * 2) / 2);
-            this.btn(expX, cy - ROW_HEIGHT / 2, BW, ROW_HEIGHT, ui('export'), 'White', ui('exportD'), () => exportSettings());
-            this.btn(expX + (BW + BGAP), cy - ROW_HEIGHT / 2, BW, ROW_HEIGHT, ui('import'), 'White', ui('importD'), () => importSettings());
-            this.btn(expX + (BW + BGAP) * 2, cy - ROW_HEIGHT / 2, BW, ROW_HEIGHT, ui('resetAll'), 'White', ui('resetAllD'),
-                () => hscConfirm(ui('confirmResetAll'), () => {
-                    applySettings(makeDefaultConfig());
-                }));
+            this.title(cy, ui('importPerm'), ui('importPermD'));
+            memberList('importWhitelist', 'hsc-import-list', 'whitelist', 'importPermD');
         },
 
         // ════════ 效果設定 ════════
@@ -1001,6 +961,7 @@ import { toLines } from '../util/text.js';
             this._defaultDesc = ui('remoteEditHint');
             const flow = this._layout();
             this.title(flow.row(), ui('tab_texts'), ui('remoteEditHint'));
+            if (!r.cats.length) this.title(flow.row(), ui('profileEditOff'), '');
             r.cats.forEach(c => {
                 this.title(flow.row(PREF_LAYOUT.rowHeight, PREF_LAYOUT.sectionGap), c.label + (c.editable ? '' : ' 🔒'), c.editable ? '' : ui('profileEditNoPerm'));
                 this.input('hsc-rtext-' + c.key, CONTENT_X, flow.block(120), 800, 120, (c.data || []).join('\n'),

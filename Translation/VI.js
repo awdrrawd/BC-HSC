@@ -689,14 +689,53 @@
     "whitelistPh": {
         "VI": "VD: 12345, 67890"
     },
-    "language": {
-        "VI": "Ngôn ngữ"
+    "dataMenu": {
+        "VI": "Nhập / xuất cài đặt"
     },
-    "languageD": {
-        "VI": "Ngôn ngữ giao diện. Tự động = theo ngôn ngữ trò chơi; hoặc tự chọn."
+    "importPerm": {
+        "VI": "Ai được nhập cài đặt"
+    },
+    "importPermD": {
+        "VI": "Người trong danh sách có thể xuất và nhập toàn bộ cài đặt HSC của bạn (không gồm công tắc và danh sách quyền). Mặc định chỉ chủ nhân."
+    },
+    "importNoPerm": {
+        "VI": "Bạn không được phép nhập hoặc xuất cài đặt của họ"
+    },
+    "confirmRemoteImport": {
+        "VI": "Nhập cài đặt này cho {name}? Cài đặt của họ sẽ bị ghi đè."
+    },
+    "remoteImportOk": {
+        "VI": "✅ Đã nhập cài đặt cho {name}"
+    },
+    "xferTimeout": {
+        "VI": "⚠️ {name} không phản hồi"
+    },
+    "xferDenied": {
+        "VI": "⚠️ {name} đã từ chối hoặc không thể hoàn tất"
+    },
+    "xferTooBig": {
+        "VI": "⚠️ Cài đặt HSC quá lớn để gửi"
+    },
+    "settingsExportedBy": {
+        "VI": "👁 {who} đã xuất cài đặt HSC của bạn"
+    },
+    "settingsImportedBy": {
+        "VI": "📥 {who} đã nhập cài đặt vào HSC của bạn"
     },
     "exportD": {
-        "VI": "Tải toàn bộ cài đặt xuống dạng JSON."
+        "VI": "Tải cài đặt dạng JSON (không gồm ngôn ngữ, âm lượng và âm thanh tải lên)."
+    },
+    "volume": {
+        "VI": "Âm lượng HSC: {n}%"
+    },
+    "mute": {
+        "VI": "Tắt tiếng"
+    },
+    "unmute": {
+        "VI": "Bật tiếng"
+    },
+    "language": {
+        "VI": "Ngôn ngữ"
     },
     "importD": {
         "VI": "Khôi phục toàn bộ cài đặt từ tệp JSON."

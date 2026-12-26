@@ -1,4 +1,4 @@
-import { mergeDefaults, normalizeSettings, serializeSettings } from './settings-data.js';
+import { buildExport, mergeDefaults, mergeImport, normalizeSettings, serializeSettings } from './settings-data.js';
 import { disableHypno } from '../hypno/hypno.js';
 import { notifyUser, printChat } from './commands.js';
 import { T } from '../util/util.js';
@@ -76,8 +76,7 @@ import { waitUntil } from '../util/wait.js';
         setExpressionSets(CONFIG.expressionSets);
     }
     // 整份設定的互動套用入口：匯入與重設共用副作用順序。
-    function applySettings(saved) {
-        const sounds = CONFIG.sounds;
+    function applySettings(saved, sounds = CONFIG.sounds) {
         _applySaved(saved);
         CONFIG.sounds = sounds;
         _saveBlocked = false;
@@ -321,15 +320,15 @@ import { waitUntil } from '../util/wait.js';
     };
 
     // ════════════════════════════════════════
-    //  匯出 / 匯入（全部設定；DB 文本/音效於後續階段一併納入）
+    //  匯出 / 匯入（不含語言與音量；本機上傳的音效不匯出）
     // ════════════════════════════════════════
-    function exportSettings() {
+    function downloadSettings(hsc, filename = 'HSC-settings.json') {
         try {
-            const data = { plugin: 'Liko-HSC', v: MOD_VER, hsc: serializeConfig() };
+            const data = { plugin: 'Liko-HSC', v: MOD_VER, hsc };
             const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             const url  = URL.createObjectURL(blob);
             const a    = document.createElement('a');
-            a.href = url; a.download = 'HSC-settings.json';
+            a.href = url; a.download = filename;
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
             printChat(ui('exportDone'), 6000);
@@ -338,8 +337,10 @@ import { waitUntil } from '../util/wait.js';
             notifyUser(T('⚠️ HSC 設定匯出失敗：', '⚠️ HSC settings export failed: ') + e.message);
         }
     }
+    const exportSettings = () => downloadSettings(buildExport(CONFIG));
 
-    function importSettings() {
+    // 讓使用者選檔，解析後把設定物件交給 onData
+    function pickSettingsFile(onData) {
         const inp = document.createElement('input');
         inp.type = 'file'; inp.accept = 'application/json,.json';
         inp.onchange = () => {
@@ -349,19 +350,33 @@ import { waitUntil } from '../util/wait.js';
             r.onload = () => {
                 try {
                     const data  = JSON.parse(String(r.result));
-                    const saved = data.hsc || data;
                     if (data.plugin && data.plugin !== 'Liko-HSC') throw new Error('Not an HSC settings file');
-                    applySettings(saved);
-                    printChat(ui('importDone'), 6000);
+                    const saved = data.hsc || data;
+                    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new Error('Settings must be an object');
+                    onData(saved);
                 } catch (e) {
                     console.warn('🐈‍⬛ [HSC] 匯入失敗:', e);
-                    printChat('⚠️ HSC 設定匯入失敗：' + e.message, 8000);
+                    notifyUser(T('⚠️ HSC 設定匯入失敗：', '⚠️ HSC settings import failed: ') + e.message);
                 }
             };
             r.onerror = () => { warnOnce('storage:importRead', r.error); notifyUser(T('⚠️ HSC 無法讀取匯入檔案', '⚠️ HSC could not read the import file')); };
             r.readAsText(f);
         };
         inp.click();
+    }
+    function importSettings() {
+        pickSettingsFile(saved => {
+            const { settings, sounds } = mergeImport(makeDefaultConfig(), CONFIG, saved);
+            applySettings(settings, sounds);
+            printChat(ui('importDone'), 6000);
+        });
+    }
+    // 他人匯入：只覆蓋檔案有提供的欄位；設定尚未載入或暫停儲存中一律拒絕
+    function applyRemoteSettings(incoming) {
+        if (!_settingsLoaded || _saveBlocked) return false;
+        const { settings, sounds } = mergeImport(CONFIG, CONFIG, incoming, { remote: true });
+        applySettings(settings, sounds);
+        return true;
     }
 
 export {
@@ -380,4 +395,7 @@ export {
     HSCDB,
     exportSettings,
     importSettings,
+    downloadSettings,
+    pickSettingsFile,
+    applyRemoteSettings,
 };

@@ -689,14 +689,53 @@
     "whitelistPh": {
         "FR": "ex. 12345, 67890"
     },
-    "language": {
-        "FR": "Langue"
+    "dataMenu": {
+        "FR": "Importer / exporter les réglages"
     },
-    "languageD": {
-        "FR": "Langue de l'interface. Auto = langue du jeu ; ou choisir manuellement."
+    "importPerm": {
+        "FR": "Qui peut importer des réglages"
+    },
+    "importPermD": {
+        "FR": "Ces personnes peuvent exporter et importer tous vos réglages HSC (sauf l’activation et les listes de permissions). Par défaut : propriétaire seul."
+    },
+    "importNoPerm": {
+        "FR": "Vous n’êtes pas autorisé à importer ou exporter ses réglages"
+    },
+    "confirmRemoteImport": {
+        "FR": "Importer ces réglages chez {name} ? Ses réglages seront remplacés."
+    },
+    "remoteImportOk": {
+        "FR": "✅ Réglages importés chez {name}"
+    },
+    "xferTimeout": {
+        "FR": "⚠️ Aucune réponse de {name}"
+    },
+    "xferDenied": {
+        "FR": "⚠️ {name} a refusé ou n’a pas pu terminer"
+    },
+    "xferTooBig": {
+        "FR": "⚠️ Réglages HSC trop volumineux pour être envoyés"
+    },
+    "settingsExportedBy": {
+        "FR": "👁 {who} a exporté vos réglages HSC"
+    },
+    "settingsImportedBy": {
+        "FR": "📥 {who} a importé des réglages dans votre HSC"
     },
     "exportD": {
-        "FR": "Télécharger tous les réglages en JSON."
+        "FR": "Télécharger les réglages en JSON (sans la langue, le volume ni les sons envoyés)."
+    },
+    "volume": {
+        "FR": "Volume HSC : {n}%"
+    },
+    "mute": {
+        "FR": "Muet"
+    },
+    "unmute": {
+        "FR": "Réactiver le son"
+    },
+    "language": {
+        "FR": "Langue"
     },
     "importD": {
         "FR": "Restaurer tous les réglages depuis un JSON."

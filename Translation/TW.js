@@ -689,14 +689,53 @@
     "whitelistPh": {
         "TW": "例：12345, 67890"
     },
-    "language": {
-        "TW": "語言"
+    "dataMenu": {
+        "TW": "匯入／匯出設定"
     },
-    "languageD": {
-        "TW": "介面語言。Auto＝依遊戲登入語系；也可手動選擇。"
+    "importPerm": {
+        "TW": "允許匯入設定的對象"
+    },
+    "importPermD": {
+        "TW": "名單內的人可匯出、匯入你的全部 HSC 設定（不能改開關與權限名單）。預設僅主人。"
+    },
+    "importNoPerm": {
+        "TW": "對方未允許你匯入／匯出設定"
+    },
+    "confirmRemoteImport": {
+        "TW": "確定要把這份設定匯入給 {name} 嗎？對方的設定會被覆蓋。"
+    },
+    "remoteImportOk": {
+        "TW": "✅ 已匯入設定給 {name}"
+    },
+    "xferTimeout": {
+        "TW": "⚠️ {name} 沒有回應"
+    },
+    "xferDenied": {
+        "TW": "⚠️ {name} 拒絕或無法完成"
+    },
+    "xferTooBig": {
+        "TW": "⚠️ HSC 設定檔過大，無法傳送"
+    },
+    "settingsExportedBy": {
+        "TW": "👁 {who} 匯出了你的 HSC 設定"
+    },
+    "settingsImportedBy": {
+        "TW": "📥 {who} 匯入了你的 HSC 設定"
     },
     "exportD": {
-        "TW": "把所有設定下載為 JSON 檔。"
+        "TW": "把設定下載為 JSON 檔（不含語言、音量與自行上傳的音效）。"
+    },
+    "volume": {
+        "TW": "HSC 音量：{n}%"
+    },
+    "mute": {
+        "TW": "靜音"
+    },
+    "unmute": {
+        "TW": "取消靜音"
+    },
+    "language": {
+        "TW": "語言"
     },
     "importD": {
         "TW": "從 JSON 檔還原所有設定。"

@@ -8,6 +8,7 @@ import { EXT, waitForPreference } from './preference.js';
 import { interfereEnterLeave } from '../effects/state-fx.js';
 import { publishSharedSettings, saveSettings } from '../core/storage.js';
 import { hscServerSend } from '../core/net.js';
+import { handleSettingsMessage } from '../core/remote-settings.js';
 import { HSC_Z } from '../util/zlayers.js';
 import { safeDisplayName, cleanStringList, clampNumber } from '../util/text.js';
 import { warnOnce } from '../util/diag.js';
@@ -69,7 +70,7 @@ import { displayName } from '../util/util.js';
         const pc = _permCache[C.MemberNumber];
         if (pc && (Date.now() - pc.ts < 60000)) return pc.can;
         const modes = _viewerEditModes(info);
-        return { catalyst: _viewerCanEdit(info, modes.catalyst), status: _viewerCanEdit(info, modes.status), trigger: _viewerCanEdit(info, modes.trigger), wake: _viewerCanEdit(info, modes.wake), response: _viewerCanEdit(info, modes.response), allowed: _viewerCanEdit(info, modes.allowed) };
+        return { catalyst: _viewerCanEdit(info, modes.catalyst), status: _viewerCanEdit(info, modes.status), trigger: _viewerCanEdit(info, modes.trigger), wake: _viewerCanEdit(info, modes.wake), response: _viewerCanEdit(info, modes.response), allowed: _viewerCanEdit(info, modes.allowed), import: false };
     }
 
     // 其他插件是否正在全螢幕子頁（BCX / LSCG / MPA）→ 我們就不畫按鈕、也不接管，讓路給它們
@@ -137,7 +138,7 @@ import { displayName } from '../util/util.js';
                     // 「剛被加白名單卻仍顯示無權限」改由推播解決：對方發 HSC_Changed / 角色 re-sync → 清快取重查。
                     if (C.MemberNumber !== _permViewing) _permViewing = C.MemberNumber;
                     _ensurePerm(C.MemberNumber);
-                    const can = _permFor(C, info), canEdit = can.catalyst || can.status || can.trigger || can.wake || can.response || can.allowed;
+                    const can = _permFor(C, info), canEdit = can.catalyst || can.status || can.trigger || can.wake || can.response || can.allowed || can.import;
                     // 對方停用 HSC（總開關關）→ 灰掉並提示，避免不清楚而反覆點擊。舊版沒公告 enabled → undefined 視為啟用。
                     const hscOff = info.enabled === false;
                     const tip = hscOff ? ui('profileEditDisabled')
@@ -206,6 +207,7 @@ import { displayName } from '../util/util.js';
                 const data = args[0];
                 // 信息干擾（強控中）：把人員進/出訊息改寫成模糊幻覺敘述，攔截原訊息
                 try { if (interfereEnterLeave(data)) return; } catch (err) { warnOnce('profile:hookRemoteEdit', err); }
+                if (handleSettingsMessage(data)) return;   // 跨玩家匯出／匯入
                 // 對方通知「其權限相關設定（editModes/白名單）變了」→ 清掉對他的快取，下次看其 profile 重查一次
                 if (data && data.Type === 'Hidden' && data.Content === 'HSC_Changed') {
                     _invalidatePerm(Number(data.Sender));
@@ -220,8 +222,9 @@ import { displayName } from '../util/util.js';
                             const wl = resolveWhitelistNumbers();
                             const can = m => m === 'any' || (m === 'whitelist' && wl.has(sender));
                             const cc = can(em.catalyst), cs = can(em.status), ct = can(em.trigger), cw = can(em.wake), cr = can(em.response), ca = can(em.allowed);
+                            const ci = resolveWhitelistNumbers({ list: CONFIG.importWhitelist }).has(sender);
                             hscServerSend('HSC_PermReply', [{
-                                Tag: 'HSC_PermReply', Target: sender, cc, cs, ct, cw, cr, ca,
+                                Tag: 'HSC_PermReply', Target: sender, cc, cs, ct, cw, cr, ca, ci,
                                 texts:    cc ? (CONFIG.customTexts || [])  : [],
                                 emotes:   cs ? (CONFIG.emoteList || [])    : [],
                                 triggers: ct ? (CONFIG.triggerWords || []) : [],
@@ -250,7 +253,7 @@ import { displayName } from '../util/util.js';
                         const d = _hiddenEntry(data, 'HSC_PermReply');
                         if (d && Number(d.Target) === Player?.MemberNumber) {
                             _permCache[Number(data.Sender)] = {
-                                can: { catalyst: !!d.cc, status: !!d.cs, trigger: !!d.ct, wake: !!d.cw, response: !!d.cr, allowed: !!d.ca },
+                                can: { catalyst: !!d.cc, status: !!d.cs, trigger: !!d.ct, wake: !!d.cw, response: !!d.cr, allowed: !!d.ca, import: !!d.ci },
                                 texts: cleanStringList(d.texts),
                                 emotes: cleanStringList(d.emotes),
                                 triggers: cleanStringList(d.triggers),
@@ -425,6 +428,7 @@ import { displayName } from '../util/util.js';
         } catch (err) { warnOnce('profile:_doOpenRemoteSettings#3', err); }
         EXT.openRemote({
             C, name, cats,
+            canImport: !!pc?.can.import,
             onSave: (savedCats) => {
                 const dict = { Tag: 'HSC_SetTexts', Target: C.MemberNumber };
                 savedCats.forEach(c => {

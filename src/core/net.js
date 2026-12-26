@@ -34,11 +34,12 @@ function _flush() {
  * @param {object} [opts]
  * @param {string} [opts.dedupeKey] 去重鍵；同鍵在 dedupeMs 內只送一次
  * @param {number} [opts.dedupeMs=800] 去重視窗
+ * @param {number} [opts.target] 只送給此 MemberNumber
  * @param {boolean} [opts.priority=false] 插隊到佇列最前（回覆類可用，讓對方早點收到）
  * @returns {boolean} 是否已排入（被去重丟棄則回 false）
  */
 export function hscServerSend(content, dictionary, opts = {}) {
-    const { dedupeKey = null, dedupeMs = 800, priority = false } = opts;
+    const { dedupeKey = null, dedupeMs = 800, priority = false, target = null } = opts;
     if (dedupeKey) {
         const now = Date.now();
         const prev = _dedupe.get(dedupeKey);
@@ -49,6 +50,7 @@ export function hscServerSend(content, dictionary, opts = {}) {
     }
     const payload = { Type: 'Hidden', Content: content };
     if (dictionary != null) payload.Dictionary = dictionary;
+    if (target != null) payload.Target = target;   // 只送給指定成員，不廣播全房
     const job = { payload };
     if (priority) _sendQ.unshift(job); else _sendQ.push(job);
     if (!_sendTimer) _sendTimer = setTimeout(_flush, 0);
