@@ -689,14 +689,53 @@
     "whitelistPh": {
         "EN": "e.g. 12345, 67890"
     },
-    "language": {
-        "EN": "Language"
+    "dataMenu": {
+        "EN": "Import / export settings"
     },
-    "languageD": {
-        "EN": "UI language. Auto = follow game language; or pick manually."
+    "importPerm": {
+        "EN": "Who may import settings"
+    },
+    "importPermD": {
+        "EN": "People listed here can export and import all of your HSC settings (not the on/off switch or permission lists). Owner only by default."
+    },
+    "importNoPerm": {
+        "EN": "You are not allowed to import or export their settings"
+    },
+    "confirmRemoteImport": {
+        "EN": "Import these settings to {name}? Their settings will be overwritten."
+    },
+    "remoteImportOk": {
+        "EN": "✅ Settings imported to {name}"
+    },
+    "xferTimeout": {
+        "EN": "⚠️ No response from {name}"
+    },
+    "xferDenied": {
+        "EN": "⚠️ {name} refused or could not complete it"
+    },
+    "xferTooBig": {
+        "EN": "⚠️ HSC settings are too large to send"
+    },
+    "settingsExportedBy": {
+        "EN": "👁 {who} exported your HSC settings"
+    },
+    "settingsImportedBy": {
+        "EN": "📥 {who} imported settings into your HSC"
     },
     "exportD": {
-        "EN": "Download all settings as a JSON file."
+        "EN": "Download settings as JSON (excludes language, volume and uploaded sounds)."
+    },
+    "volume": {
+        "EN": "HSC volume: {n}%"
+    },
+    "mute": {
+        "EN": "Mute"
+    },
+    "unmute": {
+        "EN": "Unmute"
+    },
+    "language": {
+        "EN": "Language"
     },
     "importD": {
         "EN": "Restore all settings from a JSON file."

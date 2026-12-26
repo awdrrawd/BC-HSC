@@ -44,6 +44,8 @@ import { toLines } from '../util/text.js';
             climax:         true,  // 高潮特效
             climaxMode:    "orgasm", // orgasm=高潮才觸發 | always=每次催眠都觸發
             sound:          false, // 喘息聲音（預設關閉）
+            volume:         50,    // HSC 音效總音量（0~100）
+            muted:          false, // HSC 靜音
 
             // ── 強度 ──
             intensity:      1.0,   // 0.1~3.0
@@ -56,6 +58,8 @@ import { toLines } from '../util/text.js';
             // ── 觸發 ──（觸發對象已取消：任何人說出觸發詞/[Voice] 都會觸發）
             //   whitelist 可含 MemberNumber 或代號 $owner（主人）/$lover（愛人），驗證時即時展開
             whitelist:      ['$owner', '$lover', '$white'],
+            //   允許匯出／匯入我全部設定的對象（格式同 whitelist；預設僅主人）
+            importWhitelist: ['$owner'],
             triggerWords:   [],    // 自訂觸發詞（除了 [Voice]）
             seeOthersPant:  false, // 收到他人催眠廣播時，是否在其角色上顯示喘氣（預設關閉）
             seeOthersHypno: true,  // 在他人角色頭上顯示其催眠進度球（讀 OnlineSharedSettings；預設開啟）

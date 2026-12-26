@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { normalizeSettings, serializeSettings } from '../src/core/settings-data.js';
+import { buildExport, mergeImport, normalizeSettings, serializeSettings } from '../src/core/settings-data.js';
 globalThis.window = {};
 const { makeDefaultConfig } = await import('../src/core/config.js');
 const defaults = makeDefaultConfig();
@@ -24,4 +24,21 @@ for (const bad of ['"><img src=x onerror=alert(1)>', 'red', '#12345', '#gggggg',
 assert.equal(normalizeSettings(defaults, { hypnoAnimColor: '#A1b2C3' }).hypnoAnimColor, '#A1b2C3');
 for (const input of [null, [], 2, 'bad']) assert.throws(() => normalizeSettings(defaults, input));
 assert.equal(serializeSettings({ ...defaults, textSource: 'DB' }).customTexts.length, 0);
+
+// 匯出／匯入
+const mine = { ...makeDefaultConfig(), lang: 'JA', volume: 20, muted: true };
+mine.sounds.hypno = ['idb:local', 'https://example.com/a.mp3'];
+const exported = buildExport(mine);
+for (const key of ['lang', 'volume', 'muted']) assert.ok(!(key in exported), key);
+assert.deepEqual(exported.sounds.hypno, ['', 'https://example.com/a.mp3']);
+const remote = buildExport(mine, { remote: true });
+for (const key of ['enabled', 'whitelist', 'editModes', 'importWhitelist']) assert.ok(!(key in remote), key);
+const hostile = { enabled: false, importWhitelist: [999], whitelist: [999], editModes: { catalyst: 'any' }, lang: 'EN', volume: 100, intensity: 2,
+    sounds: { hypno: ['', 'javascript:alert(1)'] } };
+const merged = mergeImport(mine, mine, hostile, { remote: true });
+for (const key of ['enabled', 'importWhitelist', 'whitelist', 'editModes', 'lang', 'volume', 'muted']) assert.deepEqual(merged.settings[key], mine[key], key);
+assert.equal(merged.settings.intensity, 2);
+assert.deepEqual(merged.sounds.hypno, ['idb:local', '']);
+assert.deepEqual(mergeImport(makeDefaultConfig(), mine, { intensity: 2 }).sounds.hypno, mine.sounds.hypno);
+assert.deepEqual(makeDefaultConfig().importWhitelist, ['$owner']);
 console.log('Settings round trip, migration, type/range validation and persistence coverage passed.');

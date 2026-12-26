@@ -689,14 +689,53 @@
     "whitelistPh": {
         "DE": "z. B. 12345, 67890"
     },
-    "language": {
-        "DE": "Sprache"
+    "dataMenu": {
+        "DE": "Einstellungen importieren / exportieren"
     },
-    "languageD": {
-        "DE": "UI-Sprache. Auto = Spielsprache; oder manuell wählen."
+    "importPerm": {
+        "DE": "Wer Einstellungen importieren darf"
+    },
+    "importPermD": {
+        "DE": "Diese Personen können alle deine HSC-Einstellungen exportieren und importieren (nicht den Hauptschalter oder die Rechtelisten). Standard: nur Besitzer."
+    },
+    "importNoPerm": {
+        "DE": "Du darfst die Einstellungen nicht importieren oder exportieren"
+    },
+    "confirmRemoteImport": {
+        "DE": "Diese Einstellungen bei {name} importieren? Die dortigen Einstellungen werden überschrieben."
+    },
+    "remoteImportOk": {
+        "DE": "✅ Einstellungen bei {name} importiert"
+    },
+    "xferTimeout": {
+        "DE": "⚠️ Keine Antwort von {name}"
+    },
+    "xferDenied": {
+        "DE": "⚠️ {name} hat abgelehnt oder konnte es nicht abschließen"
+    },
+    "xferTooBig": {
+        "DE": "⚠️ HSC-Einstellungen sind zu groß zum Senden"
+    },
+    "settingsExportedBy": {
+        "DE": "👁 {who} hat deine HSC-Einstellungen exportiert"
+    },
+    "settingsImportedBy": {
+        "DE": "📥 {who} hat Einstellungen in dein HSC importiert"
     },
     "exportD": {
-        "DE": "Alle Einstellungen als JSON-Datei herunterladen."
+        "DE": "Einstellungen als JSON speichern (ohne Sprache, Lautstärke und hochgeladene Töne)."
+    },
+    "volume": {
+        "DE": "HSC-Lautstärke: {n}%"
+    },
+    "mute": {
+        "DE": "Stumm"
+    },
+    "unmute": {
+        "DE": "Ton an"
+    },
+    "language": {
+        "DE": "Sprache"
     },
     "importD": {
         "DE": "Alle Einstellungen aus JSON-Datei wiederherstellen."

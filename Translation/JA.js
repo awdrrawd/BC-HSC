@@ -689,14 +689,53 @@
     "whitelistPh": {
         "JA": "例：12345, 67890"
     },
-    "language": {
-        "JA": "言語"
+    "dataMenu": {
+        "JA": "設定のインポート／エクスポート"
     },
-    "languageD": {
-        "JA": "UI言語。Auto＝ゲームのログイン言語に従う；手動選択も可能。"
+    "importPerm": {
+        "JA": "設定のインポートを許可する相手"
+    },
+    "importPermD": {
+        "JA": "リストの相手はあなたの HSC 設定をすべてエクスポート・インポートできます（オン／オフと権限リストは変更不可）。初期値は主人のみ。"
+    },
+    "importNoPerm": {
+        "JA": "相手の設定をインポート／エクスポートする権限がありません"
+    },
+    "confirmRemoteImport": {
+        "JA": "この設定を {name} にインポートしますか？相手の設定は上書きされます。"
+    },
+    "remoteImportOk": {
+        "JA": "✅ {name} に設定をインポートしました"
+    },
+    "xferTimeout": {
+        "JA": "⚠️ {name} から応答がありません"
+    },
+    "xferDenied": {
+        "JA": "⚠️ {name} に拒否されたか、完了できませんでした"
+    },
+    "xferTooBig": {
+        "JA": "⚠️ HSC 設定が大きすぎて送信できません"
+    },
+    "settingsExportedBy": {
+        "JA": "👁 {who} があなたの HSC 設定をエクスポートしました"
+    },
+    "settingsImportedBy": {
+        "JA": "📥 {who} があなたの HSC 設定をインポートしました"
     },
     "exportD": {
-        "JA": "すべての設定をJSONファイルとしてダウンロードします。"
+        "JA": "設定を JSON で保存します（言語・音量・アップロードした音声は含みません）。"
+    },
+    "volume": {
+        "JA": "HSC 音量：{n}%"
+    },
+    "mute": {
+        "JA": "ミュート"
+    },
+    "unmute": {
+        "JA": "ミュート解除"
+    },
+    "language": {
+        "JA": "言語"
     },
     "importD": {
         "JA": "JSONファイルからすべての設定を復元します。"

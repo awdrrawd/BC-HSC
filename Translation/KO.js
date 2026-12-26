@@ -689,14 +689,53 @@
     "whitelistPh": {
         "KO": "예: 12345, 67890"
     },
-    "language": {
-        "KO": "언어"
+    "dataMenu": {
+        "KO": "설정 가져오기／내보내기"
     },
-    "languageD": {
-        "KO": "UI 언어. Auto＝게임 로그인 언어를 따름; 수동 선택도 가능."
+    "importPerm": {
+        "KO": "설정 가져오기를 허용할 대상"
+    },
+    "importPermD": {
+        "KO": "목록의 사람은 내 HSC 설정 전체를 내보내고 가져올 수 있습니다(켜기/끄기와 권한 목록은 변경 불가). 기본값은 주인만."
+    },
+    "importNoPerm": {
+        "KO": "상대의 설정을 가져오거나 내보낼 권한이 없습니다"
+    },
+    "confirmRemoteImport": {
+        "KO": "이 설정을 {name}에게 가져올까요? 상대의 설정이 덮어써집니다."
+    },
+    "remoteImportOk": {
+        "KO": "✅ {name}에게 설정을 가져왔습니다"
+    },
+    "xferTimeout": {
+        "KO": "⚠️ {name}의 응답이 없습니다"
+    },
+    "xferDenied": {
+        "KO": "⚠️ {name}이(가) 거부했거나 완료할 수 없습니다"
+    },
+    "xferTooBig": {
+        "KO": "⚠️ HSC 설정이 너무 커서 보낼 수 없습니다"
+    },
+    "settingsExportedBy": {
+        "KO": "👁 {who}이(가) 내 HSC 설정을 내보냈습니다"
+    },
+    "settingsImportedBy": {
+        "KO": "📥 {who}이(가) 내 HSC 설정을 가져왔습니다"
     },
     "exportD": {
-        "KO": "모든 설정을 JSON 파일로 다운로드합니다."
+        "KO": "설정을 JSON으로 저장합니다(언어, 음량, 업로드한 소리 제외)."
+    },
+    "volume": {
+        "KO": "HSC 음량: {n}%"
+    },
+    "mute": {
+        "KO": "음소거"
+    },
+    "unmute": {
+        "KO": "음소거 해제"
+    },
+    "language": {
+        "KO": "언어"
     },
     "importD": {
         "KO": "JSON 파일에서 모든 설정을 복원합니다."

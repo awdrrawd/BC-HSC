@@ -43,7 +43,7 @@ import { assetUrl } from '../util/icons.js';
     // 可選語言（auto = 依遊戲語系）
     const HSC_LANGS = ['auto', 'TW', 'CN', 'EN', 'JA', 'KO', 'DE', 'FR', 'ES', 'VI', 'RU', 'UA'];
     // 國旗 emoji（國家碼 regional indicator）；顯示需白嫖 BC country-flag polyfill 的
-    // "Twemoji Country Flags" 字體（見 preference.js 的 select()）。auto 用地球=跟隨 BC 語系。
+    // "Twemoji Country Flags" 字體（見 ui/header-controls.js）。auto 用地球=跟隨 BC 語系。
     const HSC_LANG_FLAGS = { auto: '🌐', TW: '🇹🇼', CN: '🇨🇳', EN: '🇬🇧', JA: '🇯🇵', KO: '🇰🇷', DE: '🇩🇪', FR: '🇫🇷', ES: '🇪🇸', VI: '🇻🇳', RU: '🇷🇺', UA: '🇺🇦' };
     const HSC_LANG_NAMES = { auto: 'Auto', TW: '繁體中文', CN: '简体中文', EN: 'English', JA: '日本語', KO: '한국어', DE: 'Deutsch', FR: 'Français', ES: 'Español', VI: 'Tiếng Việt', RU: 'Русский', UA: 'Українська' };
 
@@ -164,8 +164,21 @@ import { assetUrl } from '../util/icons.js';
         whitelistD: '會員編號或代號（$owner＝主人、$lover＝愛人含 AFC、$friend＝好友、$white＝BC白名單），逗號或空白分隔。各類「白名單」編輯權限共用此名單。', whitelistPh: '例：$owner, $lover, $friend, $white, 12345',
         textsResetD: '把催眠文本／狀態訊息／觸發詞重設為「目前語言」的預設值（切換語言後可用來更新翻譯）。',
         confirmTextsReset: '會用目前語言的預設覆蓋你的催眠文本、狀態訊息與觸發詞，確定嗎？',
-        language: '語言', languageD: '介面語言。Auto＝依遊戲登入語系；也可手動選擇。',
-        exportD: '把所有設定下載為 JSON 檔。', importD: '從 JSON 檔還原所有設定。',
+        dataMenu: '匯入／匯出設定',
+        importPerm: '允許匯入設定的對象',
+        importPermD: '名單內的人可匯出、匯入你的全部 HSC 設定（不能改開關與權限名單）。預設僅主人。',
+        importNoPerm: '對方未允許你匯入／匯出設定',
+        confirmRemoteImport: '確定要把這份設定匯入給 {name} 嗎？對方的設定會被覆蓋。',
+        remoteImportOk: '✅ 已匯入設定給 {name}',
+        xferTimeout: '⚠️ {name} 沒有回應',
+        xferDenied: '⚠️ {name} 拒絕或無法完成',
+        xferTooBig: '⚠️ HSC 設定檔過大，無法傳送',
+        settingsExportedBy: '👁 {who} 匯出了你的 HSC 設定',
+        settingsImportedBy: '📥 {who} 匯入了你的 HSC 設定',
+        exportD: '把設定下載為 JSON 檔（不含語言、音量與自行上傳的音效）。',
+        volume: 'HSC 音量：{n}%', mute: '靜音', unmute: '取消靜音',
+        language: '語言',
+        importD: '從 JSON 檔還原所有設定。',
         triggerTarget: '觸發對象', anyone: '任何人', whitelistOnly: '僅白名單', whitelist: '白名單',
         allowOthersOn: '允許他人增減我的文本：開', allowOthersOff: '允許他人增減我的文本：關',
         climaxMode: '高潮模式', climaxOnOrgasm: '僅高潮時', climaxAlways: '每次觸發',

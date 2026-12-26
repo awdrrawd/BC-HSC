@@ -1,0 +1,1697 @@
+diff --git a/README.en.md b/README.en.md
+index 0c25c50..9d6c998 100644
+--- a/README.en.md
++++ b/README.en.md
+@@ -23,7 +23,7 @@ Triggered by `[Voice]` messages or custom trigger words from anyone in chat or w
+ 
+ - **Visuals**: pink flash, hypnotic spiral, concentric waves, screen distortion, vignette, floating text, breath particles, fading-in messages, and a **climax effect** (screen shatter, flash and shake; on real orgasm only or on every trigger).
+ - **Character**: expression switching (up to 10 sets, 4 built in, editable) and status emotes.
+-- **Sound**: four sound categories (off by default), using presets or your own files.
++- **Sound**: four sound categories (off by default), using presets or your own files. The button at the top right of the settings page sets HSC's own volume (50% by default, independent of BC) or mutes it.
+ - Intensity 0.1–3.0, optional centred headshot mode, and arousal / hypnosis gain per trigger.
+ 
+ ### 🕯 Daily Interference
+@@ -41,7 +41,7 @@ Open the HSC button on another player's profile to add or remove their hypnosis
+ 
+ ### ⚙ Settings & Panel
+ - **BC Preferences → HSC** for all settings; `/hsc show` opens a quick panel in chat.
+-- Settings sync with your BC account and can be exported or imported as JSON. Uploaded sounds stay in browser IndexedDB.
++- Settings sync with your BC account and can be exported or imported as JSON (excluding language, volume and uploaded sounds). People you allow (your owner by default) can also export and import your settings from your profile. Uploaded sounds stay in browser IndexedDB.
+ - The whitelist accepts member numbers and `$owner`, `$lover` (including [AFC](https://github.com/awdrrawd/BC-AFC) lovers), `$friend`, `$white`.
+ 
+ ### 🌐 Languages
+diff --git a/README.md b/README.md
+index 474b8c8..6249aee 100644
+--- a/README.md
++++ b/README.md
+@@ -23,7 +23,7 @@ Bondage Club UserScript：收到 `[Voice]` 訊息或自訂觸發詞時，播放
+ 
+ - **視覺**：粉紅暈染、催眠螺旋、同心圓電波、畫面扭曲、邊緣暗角、彈幕文字、氣喘粒子、訊息浮現、**高潮特效**（快照碎裂＋紅白閃＋震動；可設定「高潮時才觸發」或「每次都觸發」）。
+ - **角色**：表情切換（最多 10 組，4 組內建，可自訂編輯）、狀態 emote。
+-- **聲音**：喘息／催眠／高潮／深度四類音效庫（預設關閉），可選預設音源或上傳本機音檔。
++- **聲音**：喘息／催眠／高潮／深度四類音效庫（預設關閉），可選預設音源或上傳本機音檔。設定頁右上角可調整 HSC 專用音量（預設 50%，不受 BC 音量影響）或靜音。
+ - 強度 0.1–3.0；可啟用中央頭像模式；每次觸發可累加興奮值與催眠值。
+ 
+ ### 🕯 日常干擾
+@@ -40,7 +40,7 @@ Bondage Club UserScript：收到 `[Voice]` 訊息或自訂觸發詞時，播放
+ 在其他玩家的個人資料頁開啟 HSC 按鈕（對方未安裝 HSC 不顯示；未授權為灰色）：依對方設定新增或移除催眠文本、狀態訊息、觸發詞、清醒詞、催眠回應與允許句。每類內容可分別設為**僅自己／白名單／所有人**。
+ 
+ ### ⚙ 設定與面板
+-- **BC 偏好設定 → HSC**：基本、效果、文本、表情、聲音、關於六個分頁，並含語音／日常／催眠狀態的獨立表單。
++- **BC 偏好設定 → HSC**：基本、效果、文本、表情、聲音、關於六個分頁，並含語音／日常／催眠狀態的獨立表單；右上角按鈕可切換語言、HSC 音量，以及匯出／匯入／重設設定。「允許匯入設定的對象」（預設僅主人）可在你的個人資料頁匯出、匯入你的設定。
+ - **`/hsc show`** 開啟聊天室內的快速控制面板。
+ - 設定存於 BC 帳號並同步，可匯出／匯入 JSON；本機上傳的音檔與大量文本存在瀏覽器 IndexedDB。
+ - 白名單可含會員編號與代號 `$owner`（主人）、`$lover`（愛人，含 [AFC](https://github.com/awdrrawd/BC-AFC) 拓展戀人）、`$friend`、`$white`。
+diff --git a/Translation/CN.js b/Translation/CN.js
+index 6ecd679..0d12b52 100644
+--- a/Translation/CN.js
++++ b/Translation/CN.js
+@@ -689,14 +689,53 @@
+     "whitelistPh": {
+         "CN": "例：12345, 67890"
+     },
+-    "language": {
+-        "CN": "语言"
++    "dataMenu": {
++        "CN": "导入／导出设置"
++    },
++    "importPerm": {
++        "CN": "允许导入设置的对象"
++    },
++    "importPermD": {
++        "CN": "名单内的人可导出、导入你的全部 HSC 设置（不能改开关与权限名单）。默认仅主人。"
++    },
++    "importNoPerm": {
++        "CN": "对方未允许你导入／导出设置"
++    },
++    "confirmRemoteImport": {
++        "CN": "确定要把这份设置导入给 {name} 吗？对方的设置会被覆盖。"
++    },
++    "remoteImportOk": {
++        "CN": "✅ 已导入设置给 {name}"
++    },
++    "xferTimeout": {
++        "CN": "⚠️ {name} 没有回应"
++    },
++    "xferDenied": {
++        "CN": "⚠️ {name} 拒绝或无法完成"
+     },
+-    "languageD": {
+-        "CN": "界面语言。Auto＝依游戏登录语系；也可手动选择。"
++    "xferTooBig": {
++        "CN": "⚠️ HSC 设置文件过大，无法传送"
++    },
++    "settingsExportedBy": {
++        "CN": "👁 {who} 导出了你的 HSC 设置"
++    },
++    "settingsImportedBy": {
++        "CN": "📥 {who} 导入了你的 HSC 设置"
+     },
+     "exportD": {
+-        "CN": "把所有设置下载为 JSON 档。"
++        "CN": "把设置下载为 JSON 文件（不含语言、音量与自行上传的音效）。"
++    },
++    "volume": {
++        "CN": "HSC 音量：{n}%"
++    },
++    "mute": {
++        "CN": "静音"
++    },
++    "unmute": {
++        "CN": "取消静音"
++    },
++    "language": {
++        "CN": "语言"
+     },
+     "importD": {
+         "CN": "从 JSON 档还原所有设置。"
+diff --git a/Translation/DE.js b/Translation/DE.js
+index 35caea6..d098cf2 100644
+--- a/Translation/DE.js
++++ b/Translation/DE.js
+@@ -689,14 +689,53 @@
+     "whitelistPh": {
+         "DE": "z. B. 12345, 67890"
+     },
+-    "language": {
+-        "DE": "Sprache"
++    "dataMenu": {
++        "DE": "Einstellungen importieren / exportieren"
++    },
++    "importPerm": {
++        "DE": "Wer Einstellungen importieren darf"
++    },
++    "importPermD": {
++        "DE": "Diese Personen können alle deine HSC-Einstellungen exportieren und importieren (nicht den Hauptschalter oder die Rechtelisten). Standard: nur Besitzer."
++    },
++    "importNoPerm": {
++        "DE": "Du darfst die Einstellungen nicht importieren oder exportieren"
++    },
++    "confirmRemoteImport": {
++        "DE": "Diese Einstellungen bei {name} importieren? Die dortigen Einstellungen werden überschrieben."
++    },
++    "remoteImportOk": {
++        "DE": "✅ Einstellungen bei {name} importiert"
++    },
++    "xferTimeout": {
++        "DE": "⚠️ Keine Antwort von {name}"
++    },
++    "xferDenied": {
++        "DE": "⚠️ {name} hat abgelehnt oder konnte es nicht abschließen"
+     },
+-    "languageD": {
+-        "DE": "UI-Sprache. Auto = Spielsprache; oder manuell wählen."
++    "xferTooBig": {
++        "DE": "⚠️ HSC-Einstellungen sind zu groß zum Senden"
++    },
++    "settingsExportedBy": {
++        "DE": "👁 {who} hat deine HSC-Einstellungen exportiert"
++    },
++    "settingsImportedBy": {
++        "DE": "📥 {who} hat Einstellungen in dein HSC importiert"
+     },
+     "exportD": {
+-        "DE": "Alle Einstellungen als JSON-Datei herunterladen."
++        "DE": "Einstellungen als JSON speichern (ohne Sprache, Lautstärke und hochgeladene Töne)."
++    },
++    "volume": {
++        "DE": "HSC-Lautstärke: {n}%"
++    },
++    "mute": {
++        "DE": "Stumm"
++    },
++    "unmute": {
++        "DE": "Ton an"
++    },
++    "language": {
++        "DE": "Sprache"
+     },
+     "importD": {
+         "DE": "Alle Einstellungen aus JSON-Datei wiederherstellen."
+diff --git a/Translation/EN.js b/Translation/EN.js
+index caaf859..b787e61 100644
+--- a/Translation/EN.js
++++ b/Translation/EN.js
+@@ -689,14 +689,53 @@
+     "whitelistPh": {
+         "EN": "e.g. 12345, 67890"
+     },
+-    "language": {
+-        "EN": "Language"
++    "dataMenu": {
++        "EN": "Import / export settings"
++    },
++    "importPerm": {
++        "EN": "Who may import settings"
++    },
++    "importPermD": {
++        "EN": "People listed here can export and import all of your HSC settings (not the on/off switch or permission lists). Owner only by default."
++    },
++    "importNoPerm": {
++        "EN": "You are not allowed to import or export their settings"
++    },
++    "confirmRemoteImport": {
++        "EN": "Import these settings to {name}? Their settings will be overwritten."
++    },
++    "remoteImportOk": {
++        "EN": "✅ Settings imported to {name}"
++    },
++    "xferTimeout": {
++        "EN": "⚠️ No response from {name}"
++    },
++    "xferDenied": {
++        "EN": "⚠️ {name} refused or could not complete it"
+     },
+-    "languageD": {
+-        "EN": "UI language. Auto = follow game language; or pick manually."
++    "xferTooBig": {
++        "EN": "⚠️ HSC settings are too large to send"
++    },
++    "settingsExportedBy": {
++        "EN": "👁 {who} exported your HSC settings"
++    },
++    "settingsImportedBy": {
++        "EN": "📥 {who} imported settings into your HSC"
+     },
+     "exportD": {
+-        "EN": "Download all settings as a JSON file."
++        "EN": "Download settings as JSON (excludes language, volume and uploaded sounds)."
++    },
++    "volume": {
++        "EN": "HSC volume: {n}%"
++    },
++    "mute": {
++        "EN": "Mute"
++    },
++    "unmute": {
++        "EN": "Unmute"
++    },
++    "language": {
++        "EN": "Language"
+     },
+     "importD": {
+         "EN": "Restore all settings from a JSON file."
+diff --git a/Translation/ES.js b/Translation/ES.js
+index 04f8763..24ec68e 100644
+--- a/Translation/ES.js
++++ b/Translation/ES.js
+@@ -689,14 +689,53 @@
+     "whitelistPh": {
+         "ES": "p. ej., 12345, 67890"
+     },
+-    "language": {
+-        "ES": "Idioma"
++    "dataMenu": {
++        "ES": "Importar / exportar ajustes"
++    },
++    "importPerm": {
++        "ES": "Quién puede importar ajustes"
++    },
++    "importPermD": {
++        "ES": "Las personas de la lista pueden exportar e importar todos tus ajustes de HSC (no el interruptor ni las listas de permisos). Por defecto, solo tu propietario."
++    },
++    "importNoPerm": {
++        "ES": "No tienes permiso para importar o exportar sus ajustes"
++    },
++    "confirmRemoteImport": {
++        "ES": "¿Importar estos ajustes a {name}? Sus ajustes se sobrescribirán."
++    },
++    "remoteImportOk": {
++        "ES": "✅ Ajustes importados a {name}"
++    },
++    "xferTimeout": {
++        "ES": "⚠️ {name} no responde"
++    },
++    "xferDenied": {
++        "ES": "⚠️ {name} lo rechazó o no pudo completarlo"
+     },
+-    "languageD": {
+-        "ES": "Idioma de la interfaz. Auto = seguir el idioma del juego; también puedes elegirlo."
++    "xferTooBig": {
++        "ES": "⚠️ Los ajustes de HSC son demasiado grandes para enviarlos"
++    },
++    "settingsExportedBy": {
++        "ES": "👁 {who} exportó tus ajustes de HSC"
++    },
++    "settingsImportedBy": {
++        "ES": "📥 {who} importó ajustes en tu HSC"
+     },
+     "exportD": {
+-        "ES": "Descarga todos los ajustes como archivo JSON."
++        "ES": "Descargar los ajustes en JSON (sin idioma, volumen ni sonidos subidos)."
++    },
++    "volume": {
++        "ES": "Volumen de HSC: {n}%"
++    },
++    "mute": {
++        "ES": "Silenciar"
++    },
++    "unmute": {
++        "ES": "Activar sonido"
++    },
++    "language": {
++        "ES": "Idioma"
+     },
+     "importD": {
+         "ES": "Restaura todos los ajustes desde un archivo JSON."
+diff --git a/Translation/FR.js b/Translation/FR.js
+index 7f503e4..27a2784 100644
+--- a/Translation/FR.js
++++ b/Translation/FR.js
+@@ -689,14 +689,53 @@
+     "whitelistPh": {
+         "FR": "ex. 12345, 67890"
+     },
+-    "language": {
+-        "FR": "Langue"
++    "dataMenu": {
++        "FR": "Importer / exporter les réglages"
++    },
++    "importPerm": {
++        "FR": "Qui peut importer des réglages"
++    },
++    "importPermD": {
++        "FR": "Ces personnes peuvent exporter et importer tous vos réglages HSC (sauf l’activation et les listes de permissions). Par défaut : propriétaire seul."
++    },
++    "importNoPerm": {
++        "FR": "Vous n’êtes pas autorisé à importer ou exporter ses réglages"
++    },
++    "confirmRemoteImport": {
++        "FR": "Importer ces réglages chez {name} ? Ses réglages seront remplacés."
++    },
++    "remoteImportOk": {
++        "FR": "✅ Réglages importés chez {name}"
++    },
++    "xferTimeout": {
++        "FR": "⚠️ Aucune réponse de {name}"
++    },
++    "xferDenied": {
++        "FR": "⚠️ {name} a refusé ou n’a pas pu terminer"
+     },
+-    "languageD": {
+-        "FR": "Langue de l'interface. Auto = langue du jeu ; ou choisir manuellement."
++    "xferTooBig": {
++        "FR": "⚠️ Réglages HSC trop volumineux pour être envoyés"
++    },
++    "settingsExportedBy": {
++        "FR": "👁 {who} a exporté vos réglages HSC"
++    },
++    "settingsImportedBy": {
++        "FR": "📥 {who} a importé des réglages dans votre HSC"
+     },
+     "exportD": {
+-        "FR": "Télécharger tous les réglages en JSON."
++        "FR": "Télécharger les réglages en JSON (sans la langue, le volume ni les sons envoyés)."
++    },
++    "volume": {
++        "FR": "Volume HSC : {n}%"
++    },
++    "mute": {
++        "FR": "Muet"
++    },
++    "unmute": {
++        "FR": "Réactiver le son"
++    },
++    "language": {
++        "FR": "Langue"
+     },
+     "importD": {
+         "FR": "Restaurer tous les réglages depuis un JSON."
+diff --git a/Translation/JA.js b/Translation/JA.js
+index 280d621..0b5d33b 100644
+--- a/Translation/JA.js
++++ b/Translation/JA.js
+@@ -689,14 +689,53 @@
+     "whitelistPh": {
+         "JA": "例：12345, 67890"
+     },
+-    "language": {
+-        "JA": "言語"
++    "dataMenu": {
++        "JA": "設定のインポート／エクスポート"
++    },
++    "importPerm": {
++        "JA": "設定のインポートを許可する相手"
++    },
++    "importPermD": {
++        "JA": "リストの相手はあなたの HSC 設定をすべてエクスポート・インポートできます（オン／オフと権限リストは変更不可）。初期値は主人のみ。"
++    },
++    "importNoPerm": {
++        "JA": "相手の設定をインポート／エクスポートする権限がありません"
++    },
++    "confirmRemoteImport": {
++        "JA": "この設定を {name} にインポートしますか？相手の設定は上書きされます。"
++    },
++    "remoteImportOk": {
++        "JA": "✅ {name} に設定をインポートしました"
++    },
++    "xferTimeout": {
++        "JA": "⚠️ {name} から応答がありません"
++    },
++    "xferDenied": {
++        "JA": "⚠️ {name} に拒否されたか、完了できませんでした"
+     },
+-    "languageD": {
+-        "JA": "UI言語。Auto＝ゲームのログイン言語に従う；手動選択も可能。"
++    "xferTooBig": {
++        "JA": "⚠️ HSC 設定が大きすぎて送信できません"
++    },
++    "settingsExportedBy": {
++        "JA": "👁 {who} があなたの HSC 設定をエクスポートしました"
++    },
++    "settingsImportedBy": {
++        "JA": "📥 {who} があなたの HSC 設定をインポートしました"
+     },
+     "exportD": {
+-        "JA": "すべての設定をJSONファイルとしてダウンロードします。"
++        "JA": "設定を JSON で保存します（言語・音量・アップロードした音声は含みません）。"
++    },
++    "volume": {
++        "JA": "HSC 音量：{n}%"
++    },
++    "mute": {
++        "JA": "ミュート"
++    },
++    "unmute": {
++        "JA": "ミュート解除"
++    },
++    "language": {
++        "JA": "言語"
+     },
+     "importD": {
+         "JA": "JSONファイルからすべての設定を復元します。"
+diff --git a/Translation/KO.js b/Translation/KO.js
+index fe1cbad..86f3cfb 100644
+--- a/Translation/KO.js
++++ b/Translation/KO.js
+@@ -689,14 +689,53 @@
+     "whitelistPh": {
+         "KO": "예: 12345, 67890"
+     },
+-    "language": {
+-        "KO": "언어"
++    "dataMenu": {
++        "KO": "설정 가져오기／내보내기"
++    },
++    "importPerm": {
++        "KO": "설정 가져오기를 허용할 대상"
++    },
++    "importPermD": {
++        "KO": "목록의 사람은 내 HSC 설정 전체를 내보내고 가져올 수 있습니다(켜기/끄기와 권한 목록은 변경 불가). 기본값은 주인만."
++    },
++    "importNoPerm": {
++        "KO": "상대의 설정을 가져오거나 내보낼 권한이 없습니다"
++    },
++    "confirmRemoteImport": {
++        "KO": "이 설정을 {name}에게 가져올까요? 상대의 설정이 덮어써집니다."
++    },
++    "remoteImportOk": {
++        "KO": "✅ {name}에게 설정을 가져왔습니다"
++    },
++    "xferTimeout": {
++        "KO": "⚠️ {name}의 응답이 없습니다"
++    },
++    "xferDenied": {
++        "KO": "⚠️ {name}이(가) 거부했거나 완료할 수 없습니다"
+     },
+-    "languageD": {
+-        "KO": "UI 언어. Auto＝게임 로그인 언어를 따름; 수동 선택도 가능."
++    "xferTooBig": {
++        "KO": "⚠️ HSC 설정이 너무 커서 보낼 수 없습니다"
++    },
++    "settingsExportedBy": {
++        "KO": "👁 {who}이(가) 내 HSC 설정을 내보냈습니다"
++    },
++    "settingsImportedBy": {
++        "KO": "📥 {who}이(가) 내 HSC 설정을 가져왔습니다"
+     },
+     "exportD": {
+-        "KO": "모든 설정을 JSON 파일로 다운로드합니다."
++        "KO": "설정을 JSON으로 저장합니다(언어, 음량, 업로드한 소리 제외)."
++    },
++    "volume": {
++        "KO": "HSC 음량: {n}%"
++    },
++    "mute": {
++        "KO": "음소거"
++    },
++    "unmute": {
++        "KO": "음소거 해제"
++    },
++    "language": {
++        "KO": "언어"
+     },
+     "importD": {
+         "KO": "JSON 파일에서 모든 설정을 복원합니다."
+diff --git a/Translation/RU.js b/Translation/RU.js
+index c0afafc..194b515 100644
+--- a/Translation/RU.js
++++ b/Translation/RU.js
+@@ -689,14 +689,53 @@
+     "whitelistPh": {
+         "RU": "напр. 12345, 67890"
+     },
+-    "language": {
+-        "RU": "Язык"
++    "dataMenu": {
++        "RU": "Импорт / экспорт настроек"
++    },
++    "importPerm": {
++        "RU": "Кому разрешён импорт настроек"
++    },
++    "importPermD": {
++        "RU": "Эти люди могут экспортировать и импортировать все ваши настройки HSC (кроме главного выключателя и списков прав). По умолчанию только владелец."
++    },
++    "importNoPerm": {
++        "RU": "Вам не разрешено импортировать или экспортировать их настройки"
++    },
++    "confirmRemoteImport": {
++        "RU": "Импортировать эти настройки для {name}? Их настройки будут перезаписаны."
++    },
++    "remoteImportOk": {
++        "RU": "✅ Настройки импортированы для {name}"
++    },
++    "xferTimeout": {
++        "RU": "⚠️ {name} не отвечает"
++    },
++    "xferDenied": {
++        "RU": "⚠️ {name}: отказано или не удалось выполнить"
+     },
+-    "languageD": {
+-        "RU": "Язык интерфейса. Auto = язык игры; или выбрать вручную."
++    "xferTooBig": {
++        "RU": "⚠️ Настройки HSC слишком велики для отправки"
++    },
++    "settingsExportedBy": {
++        "RU": "👁 {who} экспортировал(а) ваши настройки HSC"
++    },
++    "settingsImportedBy": {
++        "RU": "📥 {who} импортировал(а) настройки в ваш HSC"
+     },
+     "exportD": {
+-        "RU": "Скачать все настройки как JSON."
++        "RU": "Скачать настройки в JSON (без языка, громкости и загруженных звуков)."
++    },
++    "volume": {
++        "RU": "Громкость HSC: {n}%"
++    },
++    "mute": {
++        "RU": "Выключить звук"
++    },
++    "unmute": {
++        "RU": "Включить звук"
++    },
++    "language": {
++        "RU": "Язык"
+     },
+     "importD": {
+         "RU": "Восстановить все настройки из JSON."
+diff --git a/Translation/TW.js b/Translation/TW.js
+index 55aa334..89a6f25 100644
+--- a/Translation/TW.js
++++ b/Translation/TW.js
+@@ -689,14 +689,53 @@
+     "whitelistPh": {
+         "TW": "例：12345, 67890"
+     },
+-    "language": {
+-        "TW": "語言"
++    "dataMenu": {
++        "TW": "匯入／匯出設定"
++    },
++    "importPerm": {
++        "TW": "允許匯入設定的對象"
++    },
++    "importPermD": {
++        "TW": "名單內的人可匯出、匯入你的全部 HSC 設定（不能改開關與權限名單）。預設僅主人。"
++    },
++    "importNoPerm": {
++        "TW": "對方未允許你匯入／匯出設定"
++    },
++    "confirmRemoteImport": {
++        "TW": "確定要把這份設定匯入給 {name} 嗎？對方的設定會被覆蓋。"
++    },
++    "remoteImportOk": {
++        "TW": "✅ 已匯入設定給 {name}"
++    },
++    "xferTimeout": {
++        "TW": "⚠️ {name} 沒有回應"
++    },
++    "xferDenied": {
++        "TW": "⚠️ {name} 拒絕或無法完成"
+     },
+-    "languageD": {
+-        "TW": "介面語言。Auto＝依遊戲登入語系；也可手動選擇。"
++    "xferTooBig": {
++        "TW": "⚠️ HSC 設定檔過大，無法傳送"
++    },
++    "settingsExportedBy": {
++        "TW": "👁 {who} 匯出了你的 HSC 設定"
++    },
++    "settingsImportedBy": {
++        "TW": "📥 {who} 匯入了你的 HSC 設定"
+     },
+     "exportD": {
+-        "TW": "把所有設定下載為 JSON 檔。"
++        "TW": "把設定下載為 JSON 檔（不含語言、音量與自行上傳的音效）。"
++    },
++    "volume": {
++        "TW": "HSC 音量：{n}%"
++    },
++    "mute": {
++        "TW": "靜音"
++    },
++    "unmute": {
++        "TW": "取消靜音"
++    },
++    "language": {
++        "TW": "語言"
+     },
+     "importD": {
+         "TW": "從 JSON 檔還原所有設定。"
+diff --git a/Translation/UA.js b/Translation/UA.js
+index 7a1a128..6c6f8a8 100644
+--- a/Translation/UA.js
++++ b/Translation/UA.js
+@@ -689,14 +689,53 @@
+     "whitelistPh": {
+         "UA": "напр. 12345, 67890"
+     },
+-    "language": {
+-        "UA": "Мова"
++    "dataMenu": {
++        "UA": "Імпорт / експорт налаштувань"
++    },
++    "importPerm": {
++        "UA": "Кому дозволено імпорт налаштувань"
++    },
++    "importPermD": {
++        "UA": "Ці люди можуть експортувати та імпортувати всі ваші налаштування HSC (крім головного вимикача та списків прав). Типово лише власник."
++    },
++    "importNoPerm": {
++        "UA": "Вам не дозволено імпортувати чи експортувати їхні налаштування"
++    },
++    "confirmRemoteImport": {
++        "UA": "Імпортувати ці налаштування для {name}? Їхні налаштування буде перезаписано."
++    },
++    "remoteImportOk": {
++        "UA": "✅ Налаштування імпортовано для {name}"
++    },
++    "xferTimeout": {
++        "UA": "⚠️ {name} не відповідає"
++    },
++    "xferDenied": {
++        "UA": "⚠️ {name}: відмовлено або не вдалося виконати"
+     },
+-    "languageD": {
+-        "UA": "Мова інтерфейсу. Auto = мова гри; або обрати вручну."
++    "xferTooBig": {
++        "UA": "⚠️ Налаштування HSC завеликі для надсилання"
++    },
++    "settingsExportedBy": {
++        "UA": "👁 {who} експортував(ла) ваші налаштування HSC"
++    },
++    "settingsImportedBy": {
++        "UA": "📥 {who} імпортував(ла) налаштування у ваш HSC"
+     },
+     "exportD": {
+-        "UA": "Завантажити всі налаштування як JSON."
++        "UA": "Завантажити налаштування в JSON (без мови, гучності та завантажених звуків)."
++    },
++    "volume": {
++        "UA": "Гучність HSC: {n}%"
++    },
++    "mute": {
++        "UA": "Вимкнути звук"
++    },
++    "unmute": {
++        "UA": "Увімкнути звук"
++    },
++    "language": {
++        "UA": "Мова"
+     },
+     "importD": {
+         "UA": "Відновити всі налаштування з JSON."
+diff --git a/Translation/VI.js b/Translation/VI.js
+index eb84d12..86bf4bf 100644
+--- a/Translation/VI.js
++++ b/Translation/VI.js
+@@ -689,14 +689,53 @@
+     "whitelistPh": {
+         "VI": "VD: 12345, 67890"
+     },
+-    "language": {
+-        "VI": "Ngôn ngữ"
++    "dataMenu": {
++        "VI": "Nhập / xuất cài đặt"
++    },
++    "importPerm": {
++        "VI": "Ai được nhập cài đặt"
++    },
++    "importPermD": {
++        "VI": "Người trong danh sách có thể xuất và nhập toàn bộ cài đặt HSC của bạn (không gồm công tắc và danh sách quyền). Mặc định chỉ chủ nhân."
++    },
++    "importNoPerm": {
++        "VI": "Bạn không được phép nhập hoặc xuất cài đặt của họ"
++    },
++    "confirmRemoteImport": {
++        "VI": "Nhập cài đặt này cho {name}? Cài đặt của họ sẽ bị ghi đè."
++    },
++    "remoteImportOk": {
++        "VI": "✅ Đã nhập cài đặt cho {name}"
++    },
++    "xferTimeout": {
++        "VI": "⚠️ {name} không phản hồi"
++    },
++    "xferDenied": {
++        "VI": "⚠️ {name} đã từ chối hoặc không thể hoàn tất"
+     },
+-    "languageD": {
+-        "VI": "Ngôn ngữ giao diện. Tự động = theo ngôn ngữ trò chơi; hoặc tự chọn."
++    "xferTooBig": {
++        "VI": "⚠️ Cài đặt HSC quá lớn để gửi"
++    },
++    "settingsExportedBy": {
++        "VI": "👁 {who} đã xuất cài đặt HSC của bạn"
++    },
++    "settingsImportedBy": {
++        "VI": "📥 {who} đã nhập cài đặt vào HSC của bạn"
+     },
+     "exportD": {
+-        "VI": "Tải toàn bộ cài đặt xuống dạng JSON."
++        "VI": "Tải cài đặt dạng JSON (không gồm ngôn ngữ, âm lượng và âm thanh tải lên)."
++    },
++    "volume": {
++        "VI": "Âm lượng HSC: {n}%"
++    },
++    "mute": {
++        "VI": "Tắt tiếng"
++    },
++    "unmute": {
++        "VI": "Bật tiếng"
++    },
++    "language": {
++        "VI": "Ngôn ngữ"
+     },
+     "importD": {
+         "VI": "Khôi phục toàn bộ cài đặt từ tệp JSON."
+diff --git a/docs/architecture.md b/docs/architecture.md
+index b7d5603..6f35b16 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -12,7 +12,7 @@
+ 
+ | 目錄 | 責任 |
+ |---|---|
+-| `core/` | 設定模型與預設值、儲存、設定序列化／遷移、指令、Hidden 訊息送出佇列、初始化、集中式 Hooks |
++| `core/` | 設定模型與預設值、儲存、設定序列化／遷移、指令、Hidden 訊息送出佇列、初始化、集中式 Hooks、跨玩家設定匯出／匯入（`remote-settings.js`，只送給指定成員，由被操作方驗證 `importWhitelist`） |
+ | `effects/` | 語音、日常干擾與強控的視覺／聲音效果；效果生命週期與表情狀態 |
+ | `hypno/` | 催眠值與強控狀態機、符咒動畫、進度球、說話攔截 |
+ | `ui/` | 聊天室控制面板、BC 偏好設定頁、個人資料頁遠端編輯、CSS |
+diff --git a/scripts/test-settings.mjs b/scripts/test-settings.mjs
+index 9c06905..31af811 100644
+--- a/scripts/test-settings.mjs
++++ b/scripts/test-settings.mjs
+@@ -1,5 +1,5 @@
+ import assert from 'node:assert/strict';
+-import { normalizeSettings, serializeSettings } from '../src/core/settings-data.js';
++import { buildExport, mergeImport, normalizeSettings, serializeSettings } from '../src/core/settings-data.js';
+ globalThis.window = {};
+ const { makeDefaultConfig } = await import('../src/core/config.js');
+ const defaults = makeDefaultConfig();
+@@ -24,4 +24,21 @@ for (const bad of ['"><img src=x onerror=alert(1)>', 'red', '#12345', '#gggggg',
+ assert.equal(normalizeSettings(defaults, { hypnoAnimColor: '#A1b2C3' }).hypnoAnimColor, '#A1b2C3');
+ for (const input of [null, [], 2, 'bad']) assert.throws(() => normalizeSettings(defaults, input));
+ assert.equal(serializeSettings({ ...defaults, textSource: 'DB' }).customTexts.length, 0);
++
++// 匯出／匯入
++const mine = { ...makeDefaultConfig(), lang: 'JA', volume: 20, muted: true };
++mine.sounds.hypno = ['idb:local', 'https://example.com/a.mp3'];
++const exported = buildExport(mine);
++for (const key of ['lang', 'volume', 'muted']) assert.ok(!(key in exported), key);
++assert.deepEqual(exported.sounds.hypno, ['', 'https://example.com/a.mp3']);
++const remote = buildExport(mine, { remote: true });
++for (const key of ['enabled', 'whitelist', 'editModes', 'importWhitelist']) assert.ok(!(key in remote), key);
++const hostile = { enabled: false, importWhitelist: [999], whitelist: [999], editModes: { catalyst: 'any' }, lang: 'EN', volume: 100, intensity: 2,
++    sounds: { hypno: ['', 'javascript:alert(1)'] } };
++const merged = mergeImport(mine, mine, hostile, { remote: true });
++for (const key of ['enabled', 'importWhitelist', 'whitelist', 'editModes', 'lang', 'volume', 'muted']) assert.deepEqual(merged.settings[key], mine[key], key);
++assert.equal(merged.settings.intensity, 2);
++assert.deepEqual(merged.sounds.hypno, ['idb:local', '']);
++assert.deepEqual(mergeImport(makeDefaultConfig(), mine, { intensity: 2 }).sounds.hypno, mine.sounds.hypno);
++assert.deepEqual(makeDefaultConfig().importWhitelist, ['$owner']);
+ console.log('Settings round trip, migration, type/range validation and persistence coverage passed.');
+diff --git a/src/core/config.js b/src/core/config.js
+index ee62507..6fda2cd 100644
+--- a/src/core/config.js
++++ b/src/core/config.js
+@@ -44,6 +44,8 @@ import { toLines } from '../util/text.js';
+             climax:         true,  // 高潮特效
+             climaxMode:    "orgasm", // orgasm=高潮才觸發 | always=每次催眠都觸發
+             sound:          false, // 喘息聲音（預設關閉）
++            volume:         50,    // HSC 音效總音量（0~100）
++            muted:          false, // HSC 靜音
+ 
+             // ── 強度 ──
+             intensity:      1.0,   // 0.1~3.0
+@@ -56,6 +58,8 @@ import { toLines } from '../util/text.js';
+             // ── 觸發 ──（觸發對象已取消：任何人說出觸發詞/[Voice] 都會觸發）
+             //   whitelist 可含 MemberNumber 或代號 $owner（主人）/$lover（愛人），驗證時即時展開
+             whitelist:      ['$owner', '$lover', '$white'],
++            //   允許匯出／匯入我全部設定的對象（格式同 whitelist；預設僅主人）
++            importWhitelist: ['$owner'],
+             triggerWords:   [],    // 自訂觸發詞（除了 [Voice]）
+             seeOthersPant:  false, // 收到他人催眠廣播時，是否在其角色上顯示喘氣（預設關閉）
+             seeOthersHypno: true,  // 在他人角色頭上顯示其催眠進度球（讀 OnlineSharedSettings；預設開啟）
+diff --git a/src/core/net.js b/src/core/net.js
+index c210776..5ebef00 100644
+--- a/src/core/net.js
++++ b/src/core/net.js
+@@ -34,11 +34,12 @@ function _flush() {
+  * @param {object} [opts]
+  * @param {string} [opts.dedupeKey] 去重鍵；同鍵在 dedupeMs 內只送一次
+  * @param {number} [opts.dedupeMs=800] 去重視窗
++ * @param {number} [opts.target] 只送給此 MemberNumber
+  * @param {boolean} [opts.priority=false] 插隊到佇列最前（回覆類可用，讓對方早點收到）
+  * @returns {boolean} 是否已排入（被去重丟棄則回 false）
+  */
+ export function hscServerSend(content, dictionary, opts = {}) {
+-    const { dedupeKey = null, dedupeMs = 800, priority = false } = opts;
++    const { dedupeKey = null, dedupeMs = 800, priority = false, target = null } = opts;
+     if (dedupeKey) {
+         const now = Date.now();
+         const prev = _dedupe.get(dedupeKey);
+@@ -49,6 +50,7 @@ export function hscServerSend(content, dictionary, opts = {}) {
+     }
+     const payload = { Type: 'Hidden', Content: content };
+     if (dictionary != null) payload.Dictionary = dictionary;
++    if (target != null) payload.Target = target;   // 只送給指定成員，不廣播全房
+     const job = { payload };
+     if (priority) _sendQ.unshift(job); else _sendQ.push(job);
+     if (!_sendTimer) _sendTimer = setTimeout(_flush, 0);
+diff --git a/src/core/remote-settings.js b/src/core/remote-settings.js
+new file mode 100644
+index 0000000..12185a9
+--- /dev/null
++++ b/src/core/remote-settings.js
+@@ -0,0 +1,115 @@
++// ════════════════════════════════════════
++//  跨玩家匯出／匯入全部設定（隱藏訊息，只送給對方本人）
++//  權限由「被操作的一方」以自己的 importWhitelist 驗證；回覆只接受自己發出過的請求。
++// ════════════════════════════════════════
++import { CONFIG, makeDefaultConfig } from './config.js';
++import { buildExport, mergeImport } from './settings-data.js';
++import { applyRemoteSettings, downloadSettings, pickSettingsFile } from './storage.js';
++import { hscServerSend } from './net.js';
++import { printChat } from './commands.js';
++import { ui } from '../expansion/i18n.js';
++import { resolveWhitelistNumbers } from '../ui/panel.js';
++import { hscConfirm } from '../ui/profile.js';
++import { EXT } from '../ui/preference.js';
++import { safeDisplayName } from '../util/text.js';
++import { displayName } from '../util/util.js';
++import { warnOnce } from '../util/diag.js';
++
++const MAX_PACKED = 50000;    // 單則訊息的壓縮後上限
++const MAX_JSON = 200000;     // 解壓後上限
++const TIMEOUT = 8000;
++const pending = new Map();   // 'export:123' -> timer
++
++const canTransferMine = sender => resolveWhitelistNumbers({ list: CONFIG.importWhitelist }).has(sender);
++const nameOf = num => safeDisplayName(displayName(ChatRoomCharacter?.find(c => c.MemberNumber === num)) || num);
++const pack = data => LZString.compressToBase64(JSON.stringify(data));
++function unpack(text) {
++    if (typeof text !== 'string' || text.length > MAX_PACKED) throw new Error('Invalid settings payload');
++    const json = LZString.decompressFromBase64(text);
++    if (!json || json.length > MAX_JSON) throw new Error('Invalid settings payload');
++    const data = JSON.parse(json);
++    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid settings payload');
++    return data;
++}
++function send(type, target, extra = {}) {
++    hscServerSend(type, [{ Tag: type, Target: target, ...extra }], { target, priority: true });
++}
++function expect(kind, num) {
++    const key = kind + ':' + num;
++    clearTimeout(pending.get(key));
++    pending.set(key, setTimeout(() => {
++        pending.delete(key);
++        printChat(ui('xferTimeout', { name: nameOf(num) }), 8000);
++    }, TIMEOUT));
++}
++function take(kind, num) {
++    const key = kind + ':' + num;
++    if (!pending.has(key)) return false;
++    clearTimeout(pending.get(key));
++    pending.delete(key);
++    return true;
++}
++
++export function requestRemoteExport(num) {
++    expect('export', num);
++    send('HSC_ExportReq', num);
++}
++
++export function importToRemote(num, name) {
++    pickSettingsFile(saved => {
++        // 先在本端整理：不把權限名單、語言、音量等排除欄位送出去
++        const data = buildExport({ ...CONFIG, ...saved, sounds: saved.sounds || {} }, { remote: true });
++        for (const key of Object.keys(data)) if (key !== 'v' && !Object.hasOwn(saved, key)) delete data[key];
++        const packed = pack(data);
++        if (packed.length > MAX_PACKED) { printChat(ui('xferTooBig'), 8000); return; }
++        hscConfirm(ui('confirmRemoteImport', { name }), () => {
++            expect('import', num);
++            send('HSC_Import', num, { Data: packed });
++        });
++    });
++}
++
++function onExportReq(sender) {
++    if (!canTransferMine(sender)) { send('HSC_ExportReply', sender); return; }
++    const packed = pack(buildExport(CONFIG, { remote: true }));
++    if (packed.length > MAX_PACKED) { send('HSC_ExportReply', sender); return; }
++    send('HSC_ExportReply', sender, { Data: packed });
++    printChat(ui('settingsExportedBy', { who: nameOf(sender) }), 8000);
++}
++function onExportReply(sender, d) {
++    if (!take('export', sender)) return;   // 沒有要求過的檔案一律不下載
++    if (!d.Data) { printChat(ui('xferDenied', { name: nameOf(sender) }), 8000); return; }
++    // 經 mergeImport 正規化後再存檔
++    const { settings, sounds } = mergeImport(makeDefaultConfig(), makeDefaultConfig(), unpack(d.Data), { remote: true });
++    downloadSettings(buildExport({ ...settings, sounds }, { remote: true }), `HSC-settings-${sender}.json`);
++}
++function onImport(sender, d) {
++    let ok = false;
++    try { ok = canTransferMine(sender) && applyRemoteSettings(unpack(d.Data)); }
++    catch (err) { warnOnce('remote-settings:import', err); }
++    send('HSC_ImportAck', sender, { Ok: ok });
++    if (ok) printChat(ui('settingsImportedBy', { who: nameOf(sender) }), 8000);
++}
++function onImportAck(sender, d) {
++    if (!take('import', sender)) return;
++    const name = nameOf(sender);
++    if (!d.Ok) { printChat(ui('xferDenied', { name }), 8000); return; }
++    printChat(ui('remoteImportOk', { name }), 8000);
++    // 開著的編輯頁仍是匯入前的文本，關掉以免之後存檔蓋回去
++    if (EXT.ctx === 'remote' && Number(EXT.remote?.C?.MemberNumber) === sender) EXT.closeRemote();
++}
++
++const HANDLERS = { HSC_ExportReq: onExportReq, HSC_ExportReply: onExportReply, HSC_Import: onImport, HSC_ImportAck: onImportAck };
++
++/** 處理跨玩家設定訊息；是本模組的訊息回 true（呼叫端不再往下傳）。 */
++export function handleSettingsMessage(data) {
++    if (data?.Type !== 'Hidden' || !Object.hasOwn(HANDLERS, data.Content)) return false;
++    const d = (data.Dictionary || []).find(x => x && x.Tag === data.Content);
++    if (d && Number(d.Target) === Player?.MemberNumber) {
++        // 延到下一輪：避免在 BC 的 socket 事件流程內送訊息／同步帳號
++        setTimeout(() => {
++            try { HANDLERS[data.Content](Number(data.Sender), d); } catch (err) { warnOnce('remote-settings:handle', err); }
++        }, 0);
++    }
++    return true;
++}
+diff --git a/src/core/settings-data.js b/src/core/settings-data.js
+index 4dc9bc0..2e67b3e 100644
+--- a/src/core/settings-data.js
++++ b/src/core/settings-data.js
+@@ -1,3 +1,4 @@
++import { cleanStringList } from '../util/text.js';
+     // 深合併：以 defaults 為底，用 saved 覆蓋（陣列直接取代）
+     function mergeDefaults(defaults, saved) {
+         if (Array.isArray(defaults)) return Array.isArray(saved) ? saved : defaults;
+@@ -49,13 +50,13 @@
+             saved.arousalStepVoice = v; saved.arousalStepDepth = v;
+         }
+         const result = mergeDefaults(structuredClone(defaults), saved);
+-        result.whitelist = [...new Set(result.whitelist.filter(v =>
++        for (const key of ['whitelist', 'importWhitelist']) result[key] = [...new Set(result[key].filter(v =>
+             (Number.isSafeInteger(v) && v > 0) || ['$owner', '$lover', '$friend', '$white'].includes(v)))];
+         result.expressionSets = result.expressionSets.filter(v => v && typeof v === 'object' && !Array.isArray(v)).slice(0, 10)
+             .map(v => Object.fromEntries(['Eyebrows', 'Eyes', 'Eyes2', 'Mouth', 'Blush', '右眼_Luzi', '左眼_Luzi']
+                 .filter(key => Object.hasOwn(v, key))
+                 .map(key => [key, typeof v[key] === 'string' ? v[key] : null])));
+-        const ranges = { intensity: [0.1, 3], autoWakeMin: [15, 99], hypnoExtendSec: [10, 990], depthIntervalMin: [1, 99], hypnoAnimStyle: [1, 12], arousalStepVoice: [0, 20], arousalStepDepth: [0, 20], hypnoVoiceStep: [0, 20], hypnoDepthStep: [0, 20] };
++        const ranges = { volume: [0, 100], intensity: [0.1, 3], autoWakeMin: [15, 99], hypnoExtendSec: [10, 990], depthIntervalMin: [1, 99], hypnoAnimStyle: [1, 12], arousalStepVoice: [0, 20], arousalStepDepth: [0, 20], hypnoVoiceStep: [0, 20], hypnoDepthStep: [0, 20] };
+         for (const [key, [min, max]] of Object.entries(ranges)) result[key] = Math.max(min, Math.min(max, result[key]));
+         // 顏色會進入 CSS／innerHTML（效果演示）與公告；只接受 #rrggbb，匯入或同步來的惡意字串一律退回預設。
+         if (typeof result.hypnoAnimColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(result.hypnoAnimColor)) result.hypnoAnimColor = defaults.hypnoAnimColor;
+@@ -72,4 +73,43 @@ function serializeSettings(config) {
+     if (saved.textSource !== 'ES') saved.customTexts = [];
+     return saved;
+ }
+-export { mergeDefaults, normalizeSettings, serializeSettings };
++// ── 匯出／匯入 ──
++// 個人偏好：任何匯出都不帶，匯入時也保留本機值
++const LOCAL_KEYS = ['lang', 'volume', 'muted'];
++// 跨玩家匯入／匯出另外排除：總開關與權限名單只能由本人決定
++const OWNER_KEYS = ['enabled', 'whitelist', 'editModes', 'importWhitelist'];
++const excludedKeys = remote => (remote ? [...LOCAL_KEYS, ...OWNER_KEYS] : LOCAL_KEYS);
++const SOUND_SLOTS = { hypno: 5, climax: 5, depth: 3, voice: 3 };
++const isSoundUrl = v => typeof v === 'string' && v.length <= 500 && /^https?:\/\//i.test(v);
++// 依分類處理音效格；keep(匯入值, 本機值) 決定每格內容
++function mapSounds(source, local, keep) {
++    return Object.fromEntries(Object.entries(SOUND_SLOTS).map(([cat, max]) => {
++        if (!Array.isArray(source?.[cat])) return [cat, [...(local?.[cat] || [])]];
++        return [cat, Array.from({ length: Math.min(max, Math.max(source[cat].length, local?.[cat]?.length || 0)) },
++            (_, i) => keep(source[cat][i], local?.[cat]?.[i]))];
++    }));
++}
++
++/** 匯出內容：音效只帶網址，本機上傳（idb:）的格子留空。 */
++function buildExport(config, { remote = false } = {}) {
++    const data = serializeSettings(config);
++    for (const key of excludedKeys(remote)) delete data[key];
++    data.sounds = mapSounds(config.sounds, null, v => (isSoundUrl(v) ? v : ''));
++    return data;
++}
++
++/**
++ * 匯入結果。base：未提供欄位的來源（本人匯入用預設值；他人匯入用目前設定）。
++ * 匯入的空格不會蓋掉本機上傳的音效。
++ */
++function mergeImport(base, current, incoming, { remote = false } = {}) {
++    const settings = normalizeSettings(base, incoming);
++    for (const key of excludedKeys(remote)) settings[key] = structuredClone(current[key]);
++    // 他人送來的文字清單：限制筆數與長度，避免撐爆帳號儲存空間
++    if (remote) for (const key of ['customTexts', 'emoteList', 'wakeWords', 'responseList', 'allowedPhrases', 'triggerWords']) settings[key] = cleanStringList(settings[key], 200, 500);
++    const sounds = mapSounds(incoming.sounds, current.sounds, (next, old) =>
++        (isSoundUrl(next) ? next : (typeof old === 'string' && old.startsWith('idb:') ? old : '')));
++    delete settings.sounds;
++    return { settings, sounds };
++}
++export { mergeDefaults, normalizeSettings, serializeSettings, buildExport, mergeImport };
+diff --git a/src/core/storage.js b/src/core/storage.js
+index 836b381..3ff1135 100644
+--- a/src/core/storage.js
++++ b/src/core/storage.js
+@@ -1,4 +1,4 @@
+-import { mergeDefaults, normalizeSettings, serializeSettings } from './settings-data.js';
++import { buildExport, mergeDefaults, mergeImport, normalizeSettings, serializeSettings } from './settings-data.js';
+ import { disableHypno } from '../hypno/hypno.js';
+ import { notifyUser, printChat } from './commands.js';
+ import { T } from '../util/util.js';
+@@ -76,8 +76,7 @@ import { waitUntil } from '../util/wait.js';
+         setExpressionSets(CONFIG.expressionSets);
+     }
+     // 整份設定的互動套用入口：匯入與重設共用副作用順序。
+-    function applySettings(saved) {
+-        const sounds = CONFIG.sounds;
++    function applySettings(saved, sounds = CONFIG.sounds) {
+         _applySaved(saved);
+         CONFIG.sounds = sounds;
+         _saveBlocked = false;
+@@ -321,15 +320,15 @@ import { waitUntil } from '../util/wait.js';
+     };
+ 
+     // ════════════════════════════════════════
+-    //  匯出 / 匯入（全部設定；DB 文本/音效於後續階段一併納入）
++    //  匯出 / 匯入（不含語言與音量；本機上傳的音效不匯出）
+     // ════════════════════════════════════════
+-    function exportSettings() {
++    function downloadSettings(hsc, filename = 'HSC-settings.json') {
+         try {
+-            const data = { plugin: 'Liko-HSC', v: MOD_VER, hsc: serializeConfig() };
++            const data = { plugin: 'Liko-HSC', v: MOD_VER, hsc };
+             const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+             const url  = URL.createObjectURL(blob);
+             const a    = document.createElement('a');
+-            a.href = url; a.download = 'HSC-settings.json';
++            a.href = url; a.download = filename;
+             document.body.appendChild(a); a.click(); a.remove();
+             setTimeout(() => URL.revokeObjectURL(url), 1000);
+             printChat(ui('exportDone'), 6000);
+@@ -338,8 +337,10 @@ import { waitUntil } from '../util/wait.js';
+             notifyUser(T('⚠️ HSC 設定匯出失敗：', '⚠️ HSC settings export failed: ') + e.message);
+         }
+     }
++    const exportSettings = () => downloadSettings(buildExport(CONFIG));
+ 
+-    function importSettings() {
++    // 讓使用者選檔，解析後把設定物件交給 onData
++    function pickSettingsFile(onData) {
+         const inp = document.createElement('input');
+         inp.type = 'file'; inp.accept = 'application/json,.json';
+         inp.onchange = () => {
+@@ -349,13 +350,13 @@ import { waitUntil } from '../util/wait.js';
+             r.onload = () => {
+                 try {
+                     const data  = JSON.parse(String(r.result));
+-                    const saved = data.hsc || data;
+                     if (data.plugin && data.plugin !== 'Liko-HSC') throw new Error('Not an HSC settings file');
+-                    applySettings(saved);
+-                    printChat(ui('importDone'), 6000);
++                    const saved = data.hsc || data;
++                    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new Error('Settings must be an object');
++                    onData(saved);
+                 } catch (e) {
+                     console.warn('🐈‍⬛ [HSC] 匯入失敗:', e);
+-                    printChat('⚠️ HSC 設定匯入失敗：' + e.message, 8000);
++                    notifyUser(T('⚠️ HSC 設定匯入失敗：', '⚠️ HSC settings import failed: ') + e.message);
+                 }
+             };
+             r.onerror = () => { warnOnce('storage:importRead', r.error); notifyUser(T('⚠️ HSC 無法讀取匯入檔案', '⚠️ HSC could not read the import file')); };
+@@ -363,6 +364,20 @@ import { waitUntil } from '../util/wait.js';
+         };
+         inp.click();
+     }
++    function importSettings() {
++        pickSettingsFile(saved => {
++            const { settings, sounds } = mergeImport(makeDefaultConfig(), CONFIG, saved);
++            applySettings(settings, sounds);
++            printChat(ui('importDone'), 6000);
++        });
++    }
++    // 他人匯入：只覆蓋檔案有提供的欄位；設定尚未載入或暫停儲存中一律拒絕
++    function applyRemoteSettings(incoming) {
++        if (!_settingsLoaded || _saveBlocked) return false;
++        const { settings, sounds } = mergeImport(CONFIG, CONFIG, incoming, { remote: true });
++        applySettings(settings, sounds);
++        return true;
++    }
+ 
+ export {
+     applySettings,
+@@ -380,4 +395,7 @@ export {
+     HSCDB,
+     exportSettings,
+     importSettings,
++    downloadSettings,
++    pickSettingsFile,
++    applyRemoteSettings,
+ };
+diff --git a/src/effects/sound.js b/src/effects/sound.js
+index 4e81b83..79b2abe 100644
+--- a/src/effects/sound.js
++++ b/src/effects/sound.js
+@@ -54,6 +54,21 @@ import { warnOnce } from '../util/diag.js';
+         return _audioCtx;
+     }
+ 
++    // HSC 專用總音量：只影響本插件的音效，與 BC 的音量設定互不相干
++    let _masterGain = null;
++    const _masterVolume = () => (CONFIG.muted ? 0 : CONFIG.volume / 100);
++    function _getMasterGain(ctx) {
++        if (!_masterGain || _masterGain.context !== ctx) {
++            _masterGain = ctx.createGain();
++            _masterGain.connect(ctx.destination);
++        }
++        return _masterGain;
++    }
++    // 音量／靜音變更後呼叫，播放中的音效立即生效
++    function applyVolume() {
++        if (_masterGain) _masterGain.gain.value = _masterVolume();
++    }
++
+     // 預載所有音源（進房間後呼叫一次）
+     // 失敗時用 printChat 留訊息（10 秒後自動消失）
+     function preloadSounds() {
+@@ -124,7 +139,7 @@ import { warnOnce } from '../util/diag.js';
+                 const ctx = _getAudioCtx();
+                 const src = ctx.createBufferSource(); src.buffer = buf;
+                 const g = ctx.createGain(); g.gain.value = Math.min(Math.max(vol, 0), 1);
+-                src.connect(g); g.connect(ctx.destination); src.start();
++                src.connect(g); g.connect(_getMasterGain(ctx)); applyVolume(); src.start();
+                 sources.add(src);
+                 if (stopPrev) _previewSrc = src;
+                 src.onended = () => { sources.delete(src); src.disconnect(); g.disconnect(); if (_previewSrc === src) _previewSrc = null; };
+@@ -195,6 +210,7 @@ export {
+     SOUND_DEFAULTS,
+     _sndNameCache,
+     _getAudioCtx,
++    applyVolume,
+     preloadSounds,
+     resolveSoundBuffer,
+     playSoundEntry,
+diff --git a/src/expansion/i18n.js b/src/expansion/i18n.js
+index ae27efa..ac44b4f 100644
+--- a/src/expansion/i18n.js
++++ b/src/expansion/i18n.js
+@@ -43,7 +43,7 @@ import { assetUrl } from '../util/icons.js';
+     // 可選語言（auto = 依遊戲語系）
+     const HSC_LANGS = ['auto', 'TW', 'CN', 'EN', 'JA', 'KO', 'DE', 'FR', 'ES', 'VI', 'RU', 'UA'];
+     // 國旗 emoji（國家碼 regional indicator）；顯示需白嫖 BC country-flag polyfill 的
+-    // "Twemoji Country Flags" 字體（見 preference.js 的 select()）。auto 用地球=跟隨 BC 語系。
++    // "Twemoji Country Flags" 字體（見 ui/header-controls.js）。auto 用地球=跟隨 BC 語系。
+     const HSC_LANG_FLAGS = { auto: '🌐', TW: '🇹🇼', CN: '🇨🇳', EN: '🇬🇧', JA: '🇯🇵', KO: '🇰🇷', DE: '🇩🇪', FR: '🇫🇷', ES: '🇪🇸', VI: '🇻🇳', RU: '🇷🇺', UA: '🇺🇦' };
+     const HSC_LANG_NAMES = { auto: 'Auto', TW: '繁體中文', CN: '简体中文', EN: 'English', JA: '日本語', KO: '한국어', DE: 'Deutsch', FR: 'Français', ES: 'Español', VI: 'Tiếng Việt', RU: 'Русский', UA: 'Українська' };
+ 
+@@ -164,8 +164,21 @@ import { assetUrl } from '../util/icons.js';
+         whitelistD: '會員編號或代號（$owner＝主人、$lover＝愛人含 AFC、$friend＝好友、$white＝BC白名單），逗號或空白分隔。各類「白名單」編輯權限共用此名單。', whitelistPh: '例：$owner, $lover, $friend, $white, 12345',
+         textsResetD: '把催眠文本／狀態訊息／觸發詞重設為「目前語言」的預設值（切換語言後可用來更新翻譯）。',
+         confirmTextsReset: '會用目前語言的預設覆蓋你的催眠文本、狀態訊息與觸發詞，確定嗎？',
+-        language: '語言', languageD: '介面語言。Auto＝依遊戲登入語系；也可手動選擇。',
+-        exportD: '把所有設定下載為 JSON 檔。', importD: '從 JSON 檔還原所有設定。',
++        dataMenu: '匯入／匯出設定',
++        importPerm: '允許匯入設定的對象',
++        importPermD: '名單內的人可匯出、匯入你的全部 HSC 設定（不能改開關與權限名單）。預設僅主人。',
++        importNoPerm: '對方未允許你匯入／匯出設定',
++        confirmRemoteImport: '確定要把這份設定匯入給 {name} 嗎？對方的設定會被覆蓋。',
++        remoteImportOk: '✅ 已匯入設定給 {name}',
++        xferTimeout: '⚠️ {name} 沒有回應',
++        xferDenied: '⚠️ {name} 拒絕或無法完成',
++        xferTooBig: '⚠️ HSC 設定檔過大，無法傳送',
++        settingsExportedBy: '👁 {who} 匯出了你的 HSC 設定',
++        settingsImportedBy: '📥 {who} 匯入了你的 HSC 設定',
++        exportD: '把設定下載為 JSON 檔（不含語言、音量與自行上傳的音效）。',
++        volume: 'HSC 音量：{n}%', mute: '靜音', unmute: '取消靜音',
++        language: '語言',
++        importD: '從 JSON 檔還原所有設定。',
+         triggerTarget: '觸發對象', anyone: '任何人', whitelistOnly: '僅白名單', whitelist: '白名單',
+         allowOthersOn: '允許他人增減我的文本：開', allowOthersOff: '允許他人增減我的文本：關',
+         climaxMode: '高潮模式', climaxOnOrgasm: '僅高潮時', climaxAlways: '每次觸發',
+diff --git a/src/ui/header-controls.js b/src/ui/header-controls.js
+new file mode 100644
+index 0000000..37a18c8
+--- /dev/null
++++ b/src/ui/header-controls.js
+@@ -0,0 +1,233 @@
++// ════════════════════════════════════════
++//  設定頁右上角按鈕群：由離開鈕（1815）往左依固定間距排列
++//  canvas 按鈕 + HTML 浮層；浮層隨設定頁收尾一併移除。
++// ════════════════════════════════════════
++import { CONFIG, makeDefaultConfig } from '../core/config.js';
++import { applySettings, exportSettings, importSettings, saveSettings } from '../core/storage.js';
++import { importToRemote, requestRemoteExport } from '../core/remote-settings.js';
++import { hscConfirm } from './profile.js';
++import { applyVolume } from '../effects/sound.js';
++import { HSC_LANGS, HSC_LANG_NAMES, HSC_LANG_FLAGS, ensureLang, hscLang, ui } from '../expansion/i18n.js';
++import { HSC_Z } from '../util/zlayers.js';
++import { getMainCanvasEl } from '../util/geometry.js';
++
++const EXIT_X = 1815, BUTTON_SIZE = 90, BUTTON_STEP = 100;
++const FLAG_FONT = '"Twemoji Country Flags","Segoe UI Emoji",sans-serif';
++
++// 256×256 viewBox 的圖示路徑；長條橫跨 x=40~216
++const ICON_DATA = 'M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM168,208H88V152h80Zm40,0H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z';
++const ICON_ON = 'M56,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM88,24a8,8,0,0,0-8,8V224a8,8,0,0,0,16,0V32A8,8,0,0,0,88,24Zm40,32a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,128,56Zm40,32a8,8,0,0,0-8,8v64a8,8,0,0,0,16,0V96A8,8,0,0,0,168,88Zm40-16a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,208,72Z';
++const ICON_MUTED = 'M56,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM53.92,34.62A8,8,0,1,0,42.08,45.38L80,87.09V224a8,8,0,0,0,16,0V104.69l24,26.4V192a8,8,0,0,0,16,0V148.69l66.08,72.69a8,8,0,1,0,11.84-10.76ZM88,44.43a8,8,0,0,0,8-8V32a8,8,0,0,0-16,0v4.43A8,8,0,0,0,88,44.43Zm40,44a8,8,0,0,0,8-8V64a8,8,0,0,0-16,0V80.43A8,8,0,0,0,128,88.43Zm40,44a8,8,0,0,0,8-8V96a8,8,0,0,0-16,0v28.43A8,8,0,0,0,168,132.43ZM208,72a8,8,0,0,0-8,8v88.43a8,8,0,0,0,16,0V80A8,8,0,0,0,208,72Z';
++
++const isMuted = () => CONFIG.muted || CONFIG.volume <= 0;
++const volumeLabel = () => ui('volume', { n: isMuted() ? 0 : CONFIG.volume });
++
++let popup = null;   // { kind, el, dispose }
++
++export function closeHeaderPopup() {
++    popup?.dispose();
++    popup = null;
++}
++
++function drawDataIcon(ctx, [x, y]) {
++    ctx.save();
++    ctx.translate(x + 13, y + 13);
++    ctx.scale(64 / 256, 64 / 256);
++    ctx.fillStyle = 'black';
++    ctx.fill(new Path2D(ICON_DATA));
++    ctx.restore();
++}
++
++function drawVolumeIcon(ctx, [x, y]) {
++    ctx.save();
++    ctx.translate(x + 13, y + 13);
++    ctx.scale(64 / 256, 64 / 256);
++    if (isMuted()) {
++        ctx.fillStyle = 'black';
++        ctx.fill(new Path2D(ICON_MUTED));
++    } else {
++        const path = new Path2D(ICON_ON);
++        ctx.fillStyle = '#BBBBBB';
++        ctx.fill(path);
++        // 由左至右依音量百分比塗黑（50% = 一半黑、一半灰）
++        ctx.beginPath();
++        ctx.rect(40, 0, 176 * CONFIG.volume / 100, 256);
++        ctx.clip();
++        ctx.fillStyle = 'black';
++        ctx.fill(path);
++    }
++    ctx.restore();
++}
++
++function drawLanguageFlag(ctx, [x, y]) {
++    const lang = hscLang();   // Auto 時顯示實際套用的語言
++    const flags = window.Liko?.__Sys_Flags__;
++    const country = flags?.forLanguage(lang);
++    if (country && flags.draw(ctx, country, x + 13, y + 21, 64, 48)) return;
++    ctx.save();
++    ctx.font = '48px ' + FLAG_FONT;
++    ctx.textAlign = 'center';
++    ctx.textBaseline = 'middle';
++    ctx.fillStyle = 'black';
++    ctx.fillText(HSC_LANG_FLAGS[lang] || '🌐', x + 45, y + 45);   // SVG 尚未載入時的後備
++    ctx.restore();
++}
++
++// 按鈕群：陣列順序 = 由右至左；增減按鈕不需重算座標。remote 為訪問他人時的頁面資料。
++const BUTTONS = {
++    lang:   { width: 260, tip: () => ui('language'), draw: drawLanguageFlag, build: el => buildLanguages(el) },
++    volume: { width: 320, tip: volumeLabel, draw: drawVolumeIcon, build: el => buildVolume(el) },
++    data:   { width: 260, tip: () => ui('dataMenu'), draw: drawDataIcon, build: (el, remote) => buildData(el, remote),
++              disabled: remote => !!remote && !remote.canImport },
++};
++function layout(remote) {
++    return (remote ? ['data'] : ['lang', 'volume', 'data']).map((kind, i) =>
++        ({ kind, ...BUTTONS[kind], rect: [EXIT_X - BUTTON_STEP * (i + 1), 75, BUTTON_SIZE, BUTTON_SIZE] }));
++}
++
++export function drawHeaderControls(remote = null) {
++    applyVolume();   // 匯入設定／恢復預設後，播放中的音效也跟著更新
++    for (const b of layout(remote)) {
++        const disabled = !!b.disabled?.(remote);
++        const tip = disabled ? ui('importNoPerm') : popup ? '' : b.tip();
++        DrawButton(...b.rect, '', disabled ? '#888' : 'White', '', tip, disabled);
++        b.draw(MainCanvas, b.rect);
++    }
++}
++
++export function clickHeaderControls(remote = null) {
++    const b = layout(remote).find(item => MouseIn(...item.rect));
++    if (!b) return false;
++    if (!b.disabled?.(remote)) togglePopup(b.kind, b.rect, b.width, el => b.build(el, remote));
++    return true;
++}
++
++// 浮層右緣對齊按鈕、位置隨 canvas 縮放；點外面或按 Esc 關閉
++function togglePopup(kind, rect, width, build) {
++    const same = popup?.kind === kind;
++    closeHeaderPopup();
++    if (same) return;
++    const el = document.createElement('div');
++    Object.assign(el.style, {
++        position: 'fixed', zIndex: HSC_Z.dialog, boxSizing: 'border-box', overflowY: 'auto', maxHeight: '60vh',
++        padding: '8px', background: '#301B3D', color: '#ffffff', border: '2px solid #8E44A1',
++        borderRadius: '8px', boxShadow: '0 8px 30px rgba(0,0,0,0.6)', fontFamily: FLAG_FONT, fontSize: '18px',
++    });
++    const cv = getMainCanvasEl();
++    const anchor = () => {
++        const r = cv?.getBoundingClientRect();
++        if (!r) return null;
++        const [x, y, w, h] = rect;
++        return { left: r.left + x / 2000 * r.width, right: r.left + (x + w) / 2000 * r.width,
++                 top: r.top + y / 1000 * r.height, bottom: r.top + (y + h) / 1000 * r.height };
++    };
++    const place = () => {
++        const a = anchor();
++        if (!a) return;
++        const w = Math.min(width, window.innerWidth - 16);
++        el.style.width = `${w}px`;
++        el.style.left = `${Math.max(8, Math.min(window.innerWidth - w - 8, a.right - w))}px`;
++        el.style.top = `${a.bottom + 4}px`;
++    };
++    const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); closeHeaderPopup(); } };
++    const onOutside = e => {
++        const a = anchor();
++        // 點在自己的按鈕上交給 click() 切換，避免關掉後立刻又打開
++        const onButton = a && e.clientX >= a.left && e.clientX <= a.right && e.clientY >= a.top && e.clientY <= a.bottom;
++        if (!el.contains(e.target) && !onButton) closeHeaderPopup();
++    };
++    build(el);
++    document.body.appendChild(el);
++    place();
++    window.addEventListener('resize', place);
++    document.addEventListener('keydown', onKey, true);
++    document.addEventListener('pointerdown', onOutside, true);
++    popup = {
++        kind, el,
++        dispose() {
++            window.removeEventListener('resize', place);
++            document.removeEventListener('keydown', onKey, true);
++            document.removeEventListener('pointerdown', onOutside, true);
++            el.remove();
++        },
++    };
++}
++
++function popupButton(text) {
++    const b = document.createElement('button');
++    b.type = 'button';
++    b.textContent = text;
++    Object.assign(b.style, {
++        display: 'block', width: '100%', boxSizing: 'border-box', padding: '8px 10px', margin: '0',
++        border: '0', borderRadius: '4px', background: 'transparent', color: 'inherit', font: 'inherit',
++        textAlign: 'left', cursor: 'pointer',
++    });
++    return b;
++}
++
++function buildData(el, remote) {
++    const num = Number(remote?.C?.MemberNumber);
++    const items = remote
++        ? [['export', 'exportD', () => requestRemoteExport(num)],
++           ['import', 'importD', () => importToRemote(num, remote.name)]]
++        : [['export', 'exportD', exportSettings],
++           ['import', 'importD', importSettings],
++           ['resetAll', 'resetAllD', () => hscConfirm(ui('confirmResetAll'), () => applySettings(makeDefaultConfig()))]];
++    for (const [label, desc, run] of items) {
++        const row = popupButton(ui(label));
++        row.title = ui(desc);
++        row.addEventListener('click', () => { closeHeaderPopup(); run(); });
++        el.appendChild(row);
++    }
++}
++
++function buildLanguages(el) {
++    const flags = window.Liko?.__Sys_Flags__;
++    const current = CONFIG.lang || 'auto';
++    for (const code of HSC_LANGS) {
++        const label = `${HSC_LANG_FLAGS[code] || ''} ${HSC_LANG_NAMES[code] || code}`.trim();
++        const row = popupButton(label);
++        if (flags?.renderLabel) flags.renderLabel(row, label);   // 以 SVG 國旗取代 emoji
++        if (code === current) row.style.background = '#8E44A1';
++        row.addEventListener('click', () => {
++            CONFIG.lang = code;
++            saveSettings();
++            ensureLang(code);
++            closeHeaderPopup();
++        });
++        el.appendChild(row);
++    }
++}
++
++function buildVolume(el) {
++    const title = document.createElement('div');
++    title.style.textAlign = 'center';
++    const slider = document.createElement('input');
++    Object.assign(slider, { type: 'range', min: '0', max: '100', step: '1' });
++    Object.assign(slider.style, { width: '100%', margin: '12px 0', accentColor: '#b060c0', cursor: 'pointer' });
++    const mute = popupButton('');
++    Object.assign(mute.style, { textAlign: 'center', background: '#8E44A1' });
++    const sync = () => {
++        title.textContent = volumeLabel();
++        slider.value = String(isMuted() ? 0 : CONFIG.volume);
++        mute.textContent = isMuted() ? ui('unmute') : ui('mute');
++    };
++    slider.addEventListener('input', () => {
++        CONFIG.volume = Number(slider.value);
++        CONFIG.muted = false;
++        applyVolume();
++        sync();
++    });
++    slider.addEventListener('change', () => saveSettings());
++    mute.addEventListener('click', () => {
++        if (isMuted()) {
++            CONFIG.muted = false;
++            if (CONFIG.volume <= 0) CONFIG.volume = 50;
++        } else CONFIG.muted = true;
++        applyVolume();
++        saveSettings();
++        sync();
++    });
++    el.append(title, slider, mute);
++    sync();
++}
+diff --git a/src/ui/panel.js b/src/ui/panel.js
+index 05d0379..62eb56b 100644
+--- a/src/ui/panel.js
++++ b/src/ui/panel.js
+@@ -299,9 +299,9 @@ import { warnOnce } from '../util/diag.js';
+     // 把白名單（數字 + $owner/$lover/$friend/$white 代號）展開成 MemberNumber 集合
+     //  publicOnly=true：用於「公開可讀」的 OnlineSharedSettings 快照。$friend / $white 是玩家的私人名單，
+     //  不應展開公布（對方要知道自己能否編輯，改走 HSC_PermQuery/PermReply 即時詢問，只回給詢問者本人）。
+-    function resolveWhitelistNumbers({ publicOnly = false } = {}) {
++    function resolveWhitelistNumbers({ publicOnly = false, list = CONFIG.whitelist } = {}) {
+         const set = new Set();
+-        for (const e of (CONFIG.whitelist || [])) {
++        for (const e of (list || [])) {
+             if (typeof e === 'number') set.add(e);
+             else if (e === '$owner')  getOwnerNumbers().forEach(n => set.add(n));
+             else if (e === '$lover')  getLoverNumbers().forEach(n => set.add(n));
+diff --git a/src/ui/preference.js b/src/ui/preference.js
+index eff08f0..9f801c6 100644
+--- a/src/ui/preference.js
++++ b/src/ui/preference.js
+@@ -1,14 +1,15 @@
+ import { createPreferenceLayout, PREF_LAYOUT } from './preference-layout.js';
+ import { _expandExpr, captureFaceImage, cycleExpression, saveExpression } from '../effects/character-fx.js';
+-import { CONFIG, DEFAULT_EXPRESSIONS, HSC_SCREEN, MOD_VER, makeDefaultConfig, setExpressionSets } from '../core/config.js';
++import { CONFIG, DEFAULT_EXPRESSIONS, HSC_SCREEN, MOD_VER, setExpressionSets } from '../core/config.js';
+ import { applyDepthLoop } from '../effects/depth.js';
+ import { assetUrl, imageUrl } from '../util/icons.js';
+ import { disableHypno } from '../hypno/hypno.js';
+-import { HSC_LANGS, HSC_LANG_NAMES, HSC_LANG_FLAGS, ensureLang, ui } from '../expansion/i18n.js';
++import { ui } from '../expansion/i18n.js';
++import { clickHeaderControls, closeHeaderPopup, drawHeaderControls } from './header-controls.js';
+ import { WL_TOKENS } from './panel.js';
+-import { hscConfirm } from './profile.js';
+ import { SOUND_DEFAULTS, SOUND_PRESETS, _sndNameCache, deleteLocalSound, playSoundEntry, uploadSoundFile } from '../effects/sound.js';
+-import { HSCDB, applySettings, exportSettings, importSettings, publishSharedSettings, saveSettings } from '../core/storage.js';
++import { hscConfirm } from './profile.js';
++import { HSCDB, publishSharedSettings, saveSettings } from '../core/storage.js';
+ import { HSC_Z } from '../util/zlayers.js';
+ import { warnOnce } from '../util/diag.js';
+ import { T } from '../util/util.js';
+@@ -104,6 +105,7 @@ import { toLines } from '../util/text.js';
+         unload() { this._cleanup(); },
+         exit() { this.hoverDesc = ''; this._cleanup(); },
+         _cleanup() {
++            closeHeaderPopup();
+             this._clearExprPreview();
+             this._unbindCanvasEvents();
+             for (const id in this._inputs) { try { this._inputs[id].remove(); } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ } }
+@@ -219,6 +221,7 @@ import { toLines } from '../util/text.js';
+                             : 'Hypnotic Slave Club  v' + MOD_VER,
+                      950, 110, 'Black', '');
+             DrawButton(1815, 75, 90, 90, '', 'White', 'Icons/Exit.png', ui('exit'));
++            drawHeaderControls(remote ? this.remote : null);
+ 
+             // 左上「HSC 啟用」主開關（僅個人設定）
+             if (!remote) {
+@@ -456,6 +459,7 @@ import { toLines } from '../util/text.js';
+                 else if (typeof PreferenceExit === 'function') PreferenceExit();
+                 return;
+             }
++            if (clickHeaderControls(remote ? this.remote : null)) return;
+             if (!remote && MouseIn(100, 205, 300, 50)) {
+                 CONFIG.enabled = !CONFIG.enabled; saveSettings();
+                 if (!CONFIG.enabled) { try { disableHypno(); } catch (err) { warnOnce('preference:click', err); } }   // 總開關關 → 歸零狀態並清除所有顯示中效果
+@@ -645,40 +649,6 @@ import { toLines } from '../util/text.js';
+             el.style.fontSize = Math.round(20 * sy) + 'px';
+         },
+ 
+-        // 原生下拉選單（點開即有卷軸）；options = [[value,label],...]
+-        select(id, cx, cy, w, h, value, options, onChange) {
+-            this._inputsUsed.add(id);
+-            let el = this._inputs[id];
+-            if (!el) {
+-                el = document.createElement('select');
+-                Object.assign(el.style, {
+-                    position: 'fixed', zIndex: HSC_Z.prefInput, boxSizing: 'border-box',
+-                    background: '#8E44A1', color: '#ffffff',
+-                    border: '1px solid #b060c0', borderRadius: '4px',
+-                    // "Twemoji Country Flags" 讓語言下拉的國旗顯示（白嫖 BC polyfill 注入的字體）；
+-                    // 非語言下拉沒有國旗碼點，不受影響。
+-                    padding: '2px 6px', fontFamily: '"Twemoji Country Flags",sans-serif', outline: 'none', cursor: 'pointer',
+-                });
+-                el.addEventListener('keydown', ev => ev.stopPropagation());
+-                el.addEventListener('change', () => { if (onChange) onChange(el.value); });
+-                document.body.appendChild(el);
+-                this._inputs[id] = el;
+-            }
+-            const sig = options.map(o => o[0] + ':' + o[1]).join('|');
+-            if (el._sig !== sig) {
+-                el._sig = sig; el.innerHTML = '';
+-                for (const [val, label] of options) {
+-                    const o = document.createElement('option');
+-                    o.value = val; o.textContent = label;
+-                    o.style.background = '#301B3D'; o.style.color = '#ffffff';
+-                    el.appendChild(o);
+-                }
+-            }
+-            if (document.activeElement !== el) el.value = value;
+-            window.Liko?.__Sys_Flags__?.bindSelect(el);
+-            this._placeInput(el, cx, cy, w, h);
+-        },
+-
+         // ════════ 基本設定 ════════
+         _run_basic() {
+             const flow = this._layout();
+@@ -708,26 +678,30 @@ import { toLines } from '../util/text.js';
+             // ── 允許編輯對象 ──
+             cy = flow.row(ROW_HEIGHT, PREF_LAYOUT.sectionGap);
+             this.title(cy, ui('editPermTitle'), ui('editPermTitleD'));
+-            const setWhitelist = value => {
+-                CONFIG.whitelist = [...new Set(value.split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(Boolean)
+-                    .map(s => /^\d+$/.test(s) ? Number(s) : s)
+-                    .filter(s => typeof s === 'number' || WL_TOKENS.includes(s)))];
+-                saveSettings(); publishSharedSettings();
+-            };
+-            cy = flow.row();
+-            const shortcuts = [['$owner', 'whitelistOwner'], ['$lover', 'whitelistLover'], ['$white', 'whitelist'], ['$friend', 'whitelistFriend']];
+-            shortcuts.forEach(([token, label], i) => {
+-                this.btn(CTRL_X + i * 124, cy - ROW_HEIGHT / 2, 116, ROW_HEIGHT, ui(label), 'White', token, () => {
+-                    if ((CONFIG.whitelist || []).includes(token)) return;
+-                    setWhitelist([...(CONFIG.whitelist || []), token].join(', '));
+-                    const input = this._inputs['hsc-whitelist'];
+-                    if (input) input.value = CONFIG.whitelist.join(', ');
++            // 名單列：常用代號捷徑 + 輸入框（代號或會員編號）
++            const memberList = (key, inputId, titleKey, descKey) => {
++                const set = value => {
++                    CONFIG[key] = [...new Set(value.split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(Boolean)
++                        .map(s => /^\d+$/.test(s) ? Number(s) : s)
++                        .filter(s => typeof s === 'number' || WL_TOKENS.includes(s)))];
++                    saveSettings(); publishSharedSettings();
++                };
++                cy = flow.row();
++                const shortcuts = [['$owner', 'whitelistOwner'], ['$lover', 'whitelistLover'], ['$white', 'whitelist'], ['$friend', 'whitelistFriend']];
++                shortcuts.forEach(([token, label], i) => {
++                    this.btn(CTRL_X + i * 124, cy - ROW_HEIGHT / 2, 116, ROW_HEIGHT, ui(label), 'White', token, () => {
++                        if ((CONFIG[key] || []).includes(token)) return;
++                        set([...(CONFIG[key] || []), token].join(', '));
++                        const input = this._inputs[inputId];
++                        if (input) input.value = CONFIG[key].join(', ');
++                    });
+                 });
+-            });
+-            cy = flow.row();
+-            this.title(cy, ui('whitelist'), ui('whitelistD'));
+-            this.input('hsc-whitelist', CTRL_X, cy - ROW_HEIGHT / 2, 480, ROW_HEIGHT, (CONFIG.whitelist || []).join(', '),
+-                { placeholder: ui('whitelistPh'), onChange: setWhitelist });
++                cy = flow.row();
++                this.title(cy, ui(titleKey), ui(descKey));
++                this.input(inputId, CTRL_X, cy - ROW_HEIGHT / 2, 480, ROW_HEIGHT, (CONFIG[key] || []).join(', '),
++                    { placeholder: ui('whitelistPh'), onChange: set });
++            };
++            memberList('whitelist', 'hsc-whitelist', 'whitelist', 'whitelistD');
+ 
+             const em = CONFIG.editModes || (CONFIG.editModes = {});
+             const setEdit = (cat, m) => { em[cat] = m; saveSettings(); publishSharedSettings(); };
+@@ -739,24 +713,10 @@ import { toLines } from '../util/text.js';
+                 COLS.forEach(([m, lb], ci) => this.toggle(CTRL_X + ci * 124, cy - ROW_HEIGHT / 2, 118, ROW_HEIGHT, lb, (em[cat] || 'off') === m, null, () => setEdit(cat, m)));
+             });
+ 
+-            // ── 語言 ──
++            // ── 允許匯入設定的對象 ──
+             cy = flow.row(ROW_HEIGHT, PREF_LAYOUT.sectionGap);
+-            this.title(cy, ui('language'), ui('languageD'));
+-            this.select('hsc-lang', CTRL_X, cy - ROW_HEIGHT / 2, 240, ROW_HEIGHT, CONFIG.lang || 'auto',
+-                HSC_LANGS.map(l => [l, (HSC_LANG_FLAGS[l] ? HSC_LANG_FLAGS[l] + ' ' : '') + (HSC_LANG_NAMES[l] || l)]),
+-                v => { CONFIG.lang = v; saveSettings(); ensureLang(v); });
+-            cy = flow.row(ROW_HEIGHT, PREF_LAYOUT.sectionGap);
+-
+-            // ── 導出 / 導入 / 恢復預設 ──
+-            const BW = 200, BGAP = 16;
+-            const cX = (FRAME_X + FRAME_W / 2);
+-            const expX = Math.round(cX - (BW * 3 + BGAP * 2) / 2);
+-            this.btn(expX, cy - ROW_HEIGHT / 2, BW, ROW_HEIGHT, ui('export'), 'White', ui('exportD'), () => exportSettings());
+-            this.btn(expX + (BW + BGAP), cy - ROW_HEIGHT / 2, BW, ROW_HEIGHT, ui('import'), 'White', ui('importD'), () => importSettings());
+-            this.btn(expX + (BW + BGAP) * 2, cy - ROW_HEIGHT / 2, BW, ROW_HEIGHT, ui('resetAll'), 'White', ui('resetAllD'),
+-                () => hscConfirm(ui('confirmResetAll'), () => {
+-                    applySettings(makeDefaultConfig());
+-                }));
++            this.title(cy, ui('importPerm'), ui('importPermD'));
++            memberList('importWhitelist', 'hsc-import-list', 'whitelist', 'importPermD');
+         },
+ 
+         // ════════ 效果設定 ════════
+@@ -1001,6 +961,7 @@ import { toLines } from '../util/text.js';
+             this._defaultDesc = ui('remoteEditHint');
+             const flow = this._layout();
+             this.title(flow.row(), ui('tab_texts'), ui('remoteEditHint'));
++            if (!r.cats.length) this.title(flow.row(), ui('profileEditOff'), '');
+             r.cats.forEach(c => {
+                 this.title(flow.row(PREF_LAYOUT.rowHeight, PREF_LAYOUT.sectionGap), c.label + (c.editable ? '' : ' 🔒'), c.editable ? '' : ui('profileEditNoPerm'));
+                 this.input('hsc-rtext-' + c.key, CONTENT_X, flow.block(120), 800, 120, (c.data || []).join('\n'),
+diff --git a/src/ui/profile.js b/src/ui/profile.js
+index b30f375..d8f8ee5 100644
+--- a/src/ui/profile.js
++++ b/src/ui/profile.js
+@@ -8,6 +8,7 @@ import { EXT, waitForPreference } from './preference.js';
+ import { interfereEnterLeave } from '../effects/state-fx.js';
+ import { publishSharedSettings, saveSettings } from '../core/storage.js';
+ import { hscServerSend } from '../core/net.js';
++import { handleSettingsMessage } from '../core/remote-settings.js';
+ import { HSC_Z } from '../util/zlayers.js';
+ import { safeDisplayName, cleanStringList, clampNumber } from '../util/text.js';
+ import { warnOnce } from '../util/diag.js';
+@@ -69,7 +70,7 @@ import { displayName } from '../util/util.js';
+         const pc = _permCache[C.MemberNumber];
+         if (pc && (Date.now() - pc.ts < 60000)) return pc.can;
+         const modes = _viewerEditModes(info);
+-        return { catalyst: _viewerCanEdit(info, modes.catalyst), status: _viewerCanEdit(info, modes.status), trigger: _viewerCanEdit(info, modes.trigger), wake: _viewerCanEdit(info, modes.wake), response: _viewerCanEdit(info, modes.response), allowed: _viewerCanEdit(info, modes.allowed) };
++        return { catalyst: _viewerCanEdit(info, modes.catalyst), status: _viewerCanEdit(info, modes.status), trigger: _viewerCanEdit(info, modes.trigger), wake: _viewerCanEdit(info, modes.wake), response: _viewerCanEdit(info, modes.response), allowed: _viewerCanEdit(info, modes.allowed), import: false };
+     }
+ 
+     // 其他插件是否正在全螢幕子頁（BCX / LSCG / MPA）→ 我們就不畫按鈕、也不接管，讓路給它們
+@@ -137,7 +138,7 @@ import { displayName } from '../util/util.js';
+                     // 「剛被加白名單卻仍顯示無權限」改由推播解決：對方發 HSC_Changed / 角色 re-sync → 清快取重查。
+                     if (C.MemberNumber !== _permViewing) _permViewing = C.MemberNumber;
+                     _ensurePerm(C.MemberNumber);
+-                    const can = _permFor(C, info), canEdit = can.catalyst || can.status || can.trigger || can.wake || can.response || can.allowed;
++                    const can = _permFor(C, info), canEdit = can.catalyst || can.status || can.trigger || can.wake || can.response || can.allowed || can.import;
+                     // 對方停用 HSC（總開關關）→ 灰掉並提示，避免不清楚而反覆點擊。舊版沒公告 enabled → undefined 視為啟用。
+                     const hscOff = info.enabled === false;
+                     const tip = hscOff ? ui('profileEditDisabled')
+@@ -206,6 +207,7 @@ import { displayName } from '../util/util.js';
+                 const data = args[0];
+                 // 信息干擾（強控中）：把人員進/出訊息改寫成模糊幻覺敘述，攔截原訊息
+                 try { if (interfereEnterLeave(data)) return; } catch (err) { warnOnce('profile:hookRemoteEdit', err); }
++                if (handleSettingsMessage(data)) return;   // 跨玩家匯出／匯入
+                 // 對方通知「其權限相關設定（editModes/白名單）變了」→ 清掉對他的快取，下次看其 profile 重查一次
+                 if (data && data.Type === 'Hidden' && data.Content === 'HSC_Changed') {
+                     _invalidatePerm(Number(data.Sender));
+@@ -220,8 +222,9 @@ import { displayName } from '../util/util.js';
+                             const wl = resolveWhitelistNumbers();
+                             const can = m => m === 'any' || (m === 'whitelist' && wl.has(sender));
+                             const cc = can(em.catalyst), cs = can(em.status), ct = can(em.trigger), cw = can(em.wake), cr = can(em.response), ca = can(em.allowed);
++                            const ci = resolveWhitelistNumbers({ list: CONFIG.importWhitelist }).has(sender);
+                             hscServerSend('HSC_PermReply', [{
+-                                Tag: 'HSC_PermReply', Target: sender, cc, cs, ct, cw, cr, ca,
++                                Tag: 'HSC_PermReply', Target: sender, cc, cs, ct, cw, cr, ca, ci,
+                                 texts:    cc ? (CONFIG.customTexts || [])  : [],
+                                 emotes:   cs ? (CONFIG.emoteList || [])    : [],
+                                 triggers: ct ? (CONFIG.triggerWords || []) : [],
+@@ -250,7 +253,7 @@ import { displayName } from '../util/util.js';
+                         const d = _hiddenEntry(data, 'HSC_PermReply');
+                         if (d && Number(d.Target) === Player?.MemberNumber) {
+                             _permCache[Number(data.Sender)] = {
+-                                can: { catalyst: !!d.cc, status: !!d.cs, trigger: !!d.ct, wake: !!d.cw, response: !!d.cr, allowed: !!d.ca },
++                                can: { catalyst: !!d.cc, status: !!d.cs, trigger: !!d.ct, wake: !!d.cw, response: !!d.cr, allowed: !!d.ca, import: !!d.ci },
+                                 texts: cleanStringList(d.texts),
+                                 emotes: cleanStringList(d.emotes),
+                                 triggers: cleanStringList(d.triggers),
+@@ -425,6 +428,7 @@ import { displayName } from '../util/util.js';
+         } catch (err) { warnOnce('profile:_doOpenRemoteSettings#3', err); }
+         EXT.openRemote({
+             C, name, cats,
++            canImport: !!pc?.can.import,
+             onSave: (savedCats) => {
+                 const dict = { Tag: 'HSC_SetTexts', Target: C.MemberNumber };
+                 savedCats.forEach(c => {

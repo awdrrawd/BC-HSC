@@ -54,6 +54,21 @@ import { warnOnce } from '../util/diag.js';
         return _audioCtx;
     }
 
+    // HSC 專用總音量：只影響本插件的音效，與 BC 的音量設定互不相干
+    let _masterGain = null;
+    const _masterVolume = () => (CONFIG.muted ? 0 : CONFIG.volume / 100);
+    function _getMasterGain(ctx) {
+        if (!_masterGain || _masterGain.context !== ctx) {
+            _masterGain = ctx.createGain();
+            _masterGain.connect(ctx.destination);
+        }
+        return _masterGain;
+    }
+    // 音量／靜音變更後呼叫，播放中的音效立即生效
+    function applyVolume() {
+        if (_masterGain) _masterGain.gain.value = _masterVolume();
+    }
+
     // 預載所有音源（進房間後呼叫一次）
     // 失敗時用 printChat 留訊息（10 秒後自動消失）
     function preloadSounds() {
@@ -124,7 +139,7 @@ import { warnOnce } from '../util/diag.js';
                 const ctx = _getAudioCtx();
                 const src = ctx.createBufferSource(); src.buffer = buf;
                 const g = ctx.createGain(); g.gain.value = Math.min(Math.max(vol, 0), 1);
-                src.connect(g); g.connect(ctx.destination); src.start();
+                src.connect(g); g.connect(_getMasterGain(ctx)); applyVolume(); src.start();
                 sources.add(src);
                 if (stopPrev) _previewSrc = src;
                 src.onended = () => { sources.delete(src); src.disconnect(); g.disconnect(); if (_previewSrc === src) _previewSrc = null; };
@@ -195,6 +210,7 @@ export {
     SOUND_DEFAULTS,
     _sndNameCache,
     _getAudioCtx,
+    applyVolume,
     preloadSounds,
     resolveSoundBuffer,
     playSoundEntry,

@@ -689,14 +689,53 @@
     "whitelistPh": {
         "CN": "例：12345, 67890"
     },
-    "language": {
-        "CN": "语言"
+    "dataMenu": {
+        "CN": "导入／导出设置"
     },
-    "languageD": {
-        "CN": "界面语言。Auto＝依游戏登录语系；也可手动选择。"
+    "importPerm": {
+        "CN": "允许导入设置的对象"
+    },
+    "importPermD": {
+        "CN": "名单内的人可导出、导入你的全部 HSC 设置（不能改开关与权限名单）。默认仅主人。"
+    },
+    "importNoPerm": {
+        "CN": "对方未允许你导入／导出设置"
+    },
+    "confirmRemoteImport": {
+        "CN": "确定要把这份设置导入给 {name} 吗？对方的设置会被覆盖。"
+    },
+    "remoteImportOk": {
+        "CN": "✅ 已导入设置给 {name}"
+    },
+    "xferTimeout": {
+        "CN": "⚠️ {name} 没有回应"
+    },
+    "xferDenied": {
+        "CN": "⚠️ {name} 拒绝或无法完成"
+    },
+    "xferTooBig": {
+        "CN": "⚠️ HSC 设置文件过大，无法传送"
+    },
+    "settingsExportedBy": {
+        "CN": "👁 {who} 导出了你的 HSC 设置"
+    },
+    "settingsImportedBy": {
+        "CN": "📥 {who} 导入了你的 HSC 设置"
     },
     "exportD": {
-        "CN": "把所有设置下载为 JSON 档。"
+        "CN": "把设置下载为 JSON 文件（不含语言、音量与自行上传的音效）。"
+    },
+    "volume": {
+        "CN": "HSC 音量：{n}%"
+    },
+    "mute": {
+        "CN": "静音"
+    },
+    "unmute": {
+        "CN": "取消静音"
+    },
+    "language": {
+        "CN": "语言"
     },
     "importD": {
         "CN": "从 JSON 档还原所有设置。"
