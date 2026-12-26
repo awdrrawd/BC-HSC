@@ -69,9 +69,16 @@ Bondage Club UserScript：收到 `[Voice]` 訊息或自訂觸發詞時，播放�
 |---|---|
 | **Tampermonkey / Violentmonkey** | 安裝 **[loader.user.js](https://awdrrawd.github.io/BC-HSC/loader.user.js)**，載入器會抓取 CI 發佈在 GitHub Pages 的最新版 |
 | **瀏覽器控制台** | 進入 BC 後按 F12 → Console 貼上下方程式碼（BC R128 起已內建 [bcModSdk](https://github.com/Jomshir98/bondage-club-mod-sdk)） |
+| **書籤** | 使用下方的書籤程式碼 |
 
 ```javascript
 import(`https://awdrrawd.github.io/BC-HSC/assets/main.js?v=${Date.now()}`);
+```
+
+**書籤安裝**：新增一個書籤，把下面整行貼到「網址」欄位；進入 BC 後點一下該書籤即可載入（重新整理後需再點一次）。
+
+```javascript
+javascript:(function(){import('https://awdrrawd.github.io/BC-HSC/assets/main.js?v='+Date.now());})();
 ```
 
 選用相容：BCX（「Hear my voice」類規則）、LSCG（進度球顯示在其狀態圖示上方）、[AFC](https://github.com/awdrrawd/BC-AFC)（`$lover` 白名單）、WCE（表情眼睛組）。
