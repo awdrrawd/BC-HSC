@@ -68,9 +68,16 @@ Traditional Chinese, Simplified Chinese, English, Japanese, Korean, German, Fren
 |---|---|
 | **Tampermonkey / Violentmonkey** | Install **[loader.user.js](https://awdrrawd.github.io/BC-HSC/loader.user.js)**; it always loads the latest build from GitHub Pages |
 | **Browser console** | In BC, press F12 → Console and paste the line below ([bcModSdk](https://github.com/Jomshir98/bondage-club-mod-sdk) is built into BC since R128) |
+| **Bookmarklet** | Use the bookmarklet below |
 
 ```javascript
 import(`https://awdrrawd.github.io/BC-HSC/assets/main.js?v=${Date.now()}`);
+```
+
+**Bookmarklet**: Create a bookmark and paste the whole line below into its URL field. Click it once BC is open (click again after a reload).
+
+```javascript
+javascript:(function(){import('https://awdrrawd.github.io/BC-HSC/assets/main.js?v='+Date.now());})();
 ```
 
 Optional compatibility: BCX, LSCG, [AFC](https://github.com/awdrrawd/BC-AFC), WCE.
