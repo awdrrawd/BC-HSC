@@ -1,3 +1,4 @@
+import { ui } from '../expansion/i18n.js';
 import { transientEffects } from '../effects/lifecycle.js';
 import { CONFIG } from '../core/config.js';
 import { runEffect } from '../effects/run.js';
@@ -178,31 +179,19 @@ import { getMainCanvasEl } from './geometry.js';
     function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
     // ── 語言判斷（每次呼叫時才讀，確保 TranslationLanguage 已載入）──
-    function isZh() {
-        try {
-            if (typeof TranslationLanguage !== 'undefined' && TranslationLanguage) {
-                const l = TranslationLanguage.toLowerCase();
-                return l === 'cn' || l === 'tw';
-            }
-        } catch (err) { warnOnce('util:isZh', err); }
-        return (navigator.language || '').toLowerCase().startsWith('zh');
-    }
-
-    function T(zh, en) { return isZh() ? zh : en; }
-
     const TOGGLE_LABELS = {
-        pinkFlash:      () => ['🌸', T('粉紅暈染','Pink Flash')],
-        hypnoSpiral:    () => ['🌀', T('催眠螺旋','Hypno Spiral')],
-        hypnoWaves:     () => ['〰️', T('同心電波','Hypno Waves')],
-        screenDistort:  () => ['🔮', T('畫面扭曲','Distortion')],
-        vignette:       () => ['🌑', T('邊緣暗角','Vignette')],
-        danmaku:        () => ['💬', T('彈幕文字','Danmaku')],
-        steamParticles: () => ['💨', T('喘氣白霧','Steam FX')],
-        expression:     () => ['😳', T('表情切換','Expression')],
-        climax:         () => ['💥', T('高潮特效','Climax FX')],
-        sound:          () => ['🔊', T('喘息聲音','Sound')],
-        dualSound:      () => ['🔊', T('雙重音效','Dual Sound')],
-        centerHeadshot: () => ['🖼', T('中央頭像','Headshot')],
+        pinkFlash:      () => ['🌸', ui('panel_pinkFlash')],
+        hypnoSpiral:    () => ['🌀', ui('panel_spiral')],
+        hypnoWaves:     () => ['〰️', ui('panel_waves')],
+        screenDistort:  () => ['🔮', ui('panel_distort')],
+        vignette:       () => ['🌑', ui('panel_vignette')],
+        danmaku:        () => ['💬', ui('panel_danmaku')],
+        steamParticles: () => ['💨', ui('panel_steam')],
+        expression:     () => ['😳', ui('panel_expression')],
+        climax:         () => ['💥', ui('panel_climax')],
+        sound:          () => ['🔊', ui('panel_sound')],
+        dualSound:      () => ['🔊', ui('panel_dualSound')],
+        centerHeadshot: () => ['🖼', ui('panel_headshot')],
     };
 
     function getOverlay() {
@@ -252,8 +241,6 @@ export {
     triggerVoiceEffect,
     wait,
     randInt,
-    isZh,
-    T,
     TOGGLE_LABELS,
     getOverlay,
 };

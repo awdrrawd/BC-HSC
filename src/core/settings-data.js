@@ -76,9 +76,37 @@ function serializeSettings(config) {
 // ── 匯出／匯入 ──
 // 個人偏好：任何匯出都不帶，匯入時也保留本機值
 const LOCAL_KEYS = ['lang', 'volume', 'muted'];
-// 跨玩家匯入／匯出另外排除：總開關與權限名單只能由本人決定
-const OWNER_KEYS = ['enabled', 'whitelist', 'editModes', 'importWhitelist'];
+// 跨玩家匯入／匯出另外排除：總開關、權限名單與文本儲存位置只能由本人決定
+const OWNER_KEYS = ['enabled', 'whitelist', 'editModes', 'importWhitelist', 'textSource'];
 const excludedKeys = remote => (remote ? [...LOCAL_KEYS, ...OWNER_KEYS] : LOCAL_KEYS);
+
+// 匯出／匯入視窗的勾選項目；新增設定欄位時必須歸入其中一組（測試會檢查）
+const SECTION_KEYS = {
+    basic: ['enabled', 'voiceEnabled', 'depthEnabled', 'hypnoEnabled', 'hypnoClimax', 'seeOthersPant', 'seeOthersHypno',
+        'seeOthersTalisman', 'showProfileButton', 'whitelist', 'editModes', 'importWhitelist'],
+    voice: ['intensity', 'arousalStepVoice', 'hypnoVoiceStep', 'pinkFlash', 'hypnoSpiral', 'hypnoWaves', 'screenDistort',
+        'vignette', 'danmaku', 'steamParticles', 'expression', 'chatFade', 'climax', 'climaxMode', 'sound', 'centerHeadshot',
+        'dualSound', 'emoteEnabled'],
+    daily: ['depthIntervalMin', 'arousalStepDepth', 'hypnoDepthStep', 'depthEffects'],
+    state: ['autoWake', 'autoWakeMin', 'hypnoExtend', 'hypnoExtendSec', 'forcedGrowthDiv', 'hypnoAnimEnabled', 'hypnoAnimStyle',
+        'hypnoAnimColor', 'headTalisman', 'faceCensor', 'faceCensorStyle', 'nameCensor', 'crowd', 'stateDanmakuChat',
+        'stateDanmakuWhisper', 'stateMsgSmoke', 'stateMsgInterfere'],
+    expr: ['expressionSets'],
+    sounds: ['sounds', 'soundSource'],
+    texts: ['textSource', 'customTexts', 'emoteList', 'triggerWords', 'wakeWords', 'responseList', 'allowedPhrases'],
+};
+const SECTION_IDS = Object.keys(SECTION_KEYS);
+// 文本清單 → 對應的編輯權限類別（editModes）
+const TEXT_PERMS = { customTexts: 'catalyst', emoteList: 'status', triggerWords: 'trigger', wakeWords: 'wake', responseList: 'response', allowedPhrases: 'allowed' };
+const sectionKeys = (incoming, id, remote) => SECTION_KEYS[id].filter(k => !excludedKeys(remote).includes(k) && Object.hasOwn(incoming, k));
+/** 匯入檔裡實際有內容的項目。 */
+const presentSections = (incoming, { remote = false } = {}) => SECTION_IDS.filter(id => sectionKeys(incoming, id, remote).length);
+/** 只保留勾選項目的欄位（保留版本號）。 */
+function pickSections(data, sections = SECTION_IDS) {
+    const keys = new Set(['v', ...sections.flatMap(id => SECTION_KEYS[id] || [])]);
+    return Object.fromEntries(Object.entries(data).filter(([k]) => keys.has(k)));
+}
+
 const SOUND_SLOTS = { hypno: 5, climax: 5, depth: 3, voice: 3 };
 const isSoundUrl = v => typeof v === 'string' && v.length <= 500 && /^https?:\/\//i.test(v);
 // 依分類處理音效格；keep(匯入值, 本機值) 決定每格內容
@@ -99,17 +127,67 @@ function buildExport(config, { remote = false } = {}) {
 }
 
 /**
- * 匯入結果。base：未提供欄位的來源（本人匯入用預設值；他人匯入用目前設定）。
+ * 匯入結果。只覆蓋「有勾選且檔案有提供」的欄位，其餘保留 current。
+ * textKeys：可寫入的文本清單（null = 不限制，僅限本人匯入）。
  * 匯入的空格不會蓋掉本機上傳的音效。
  */
-function mergeImport(base, current, incoming, { remote = false } = {}) {
-    const settings = normalizeSettings(base, incoming);
-    for (const key of excludedKeys(remote)) settings[key] = structuredClone(current[key]);
-    // 他人送來的文字清單：限制筆數與長度，避免撐爆帳號儲存空間
-    if (remote) for (const key of ['customTexts', 'emoteList', 'wakeWords', 'responseList', 'allowedPhrases', 'triggerWords']) settings[key] = cleanStringList(settings[key], 200, 500);
-    const sounds = mapSounds(incoming.sounds, current.sounds, (next, old) =>
-        (isSoundUrl(next) ? next : (typeof old === 'string' && old.startsWith('idb:') ? old : '')));
+function mergeImport(current, incoming, { remote = false, sections = SECTION_IDS, textKeys = null } = {}) {
+    const normalized = normalizeSettings(current, incoming);
+    const settings = structuredClone(current);
+    let sounds = structuredClone(current.sounds);
+    const applied = [], report = {};
+    for (const id of SECTION_IDS) {
+        const keys = sectionKeys(incoming, id, remote);
+        if (!keys.length) { report[id] = { status: 'absent' }; continue; }
+        if (!sections.includes(id)) { report[id] = { status: 'skipped' }; continue; }
+        const entry = report[id] = { status: 'ok', denied: [], adjusted: 0, badSounds: 0 };
+        const before = applied.length;
+        for (const key of keys) {
+            if (textKeys && TEXT_PERMS[key] && !textKeys.has(key)) { entry.denied.push(TEXT_PERMS[key]); continue; }
+            if (key === 'sounds') {
+                sounds = mapSounds(incoming.sounds, current.sounds, (next, old) => {
+                    if (isSoundUrl(next)) return next;
+                    if (next) entry.badSounds++;
+                    return typeof old === 'string' && old.startsWith('idb:') ? old : '';
+                });
+                applied.push(key);
+                continue;
+            }
+            const raw = incoming[key];
+            let value = normalized[key];
+            // 型別或選項不合格的單值不套用；超出範圍的數字套用夾限後的值
+            if ((raw === null || typeof raw !== 'object') && raw !== value) {
+                entry.adjusted++;
+                if (!(Number.isFinite(raw) && typeof value === 'number')) continue;
+            }
+            // 他人送來的文字清單：限制筆數與長度，避免撐爆帳號儲存空間
+            if (remote && TEXT_PERMS[key]) value = cleanStringList(value, 200, 500);
+            if (Array.isArray(raw) && Array.isArray(value)) entry.adjusted += Math.max(0, raw.length - value.length);
+            settings[key] = structuredClone(value);
+            applied.push(key);
+        }
+        const wrote = applied.length > before;
+        if (entry.denied.length) entry.status = wrote ? 'partial' : 'denied';
+        else if (!wrote) entry.status = 'failed';
+    }
     delete settings.sounds;
-    return { settings, sounds };
+    return { settings, sounds, applied, report };
 }
-export { mergeDefaults, normalizeSettings, serializeSettings, buildExport, mergeImport };
+
+/** 合併跨玩家匯入結果：local 是送出端整理的結果，peer 是對方回報（不可信，只取已知值）。 */
+function mergeReports(local, peer) {
+    const count = v => (Number.isSafeInteger(v) && v > 0 ? Math.min(v, 999) : 0);
+    const cats = Object.values(TEXT_PERMS);
+    return Object.fromEntries(Object.entries(local).map(([id, mine]) => {
+        const theirs = peer?.[id];
+        if (!theirs || !['ok', 'partial'].includes(mine.status)) return [id, mine];
+        const out = { ...mine };
+        if (['partial', 'denied', 'failed'].includes(theirs.status)) out.status = theirs.status;
+        const extra = Array.isArray(theirs.denied) ? theirs.denied.filter(c => cats.includes(c)) : [];
+        out.denied = [...new Set([...(mine.denied || []), ...extra])];
+        out.pending = count(theirs.pending);
+        return [id, out];
+    }));
+}
+export { mergeDefaults, normalizeSettings, serializeSettings, buildExport, mergeImport, mergeReports, presentSections, pickSections,
+    SECTION_KEYS, SECTION_IDS, TEXT_PERMS, LOCAL_KEYS };

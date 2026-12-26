@@ -26,6 +26,189 @@
     "importDone": {
         "VI": "📥 Đã nhập cài đặt HSC"
     },
+    "xferExportTitle": {
+        "VI": "Xuất cài đặt"
+    },
+    "xferImportTitle": {
+        "VI": "Nhập cài đặt"
+    },
+    "xferImportRemoteTitle": {
+        "VI": "Nhập cài đặt cho {name}"
+    },
+    "exportJson": {
+        "VI": "Xuất ra JSON"
+    },
+    "importBtn": {
+        "VI": "Nhập"
+    },
+    "noPermission": {
+        "VI": "Bạn không có quyền"
+    },
+    "secAbsent": {
+        "VI": "Không có trong tệp"
+    },
+    "secNoEdit": {
+        "VI": "Bạn không có quyền sửa văn bản"
+    },
+    "secPartialEdit": {
+        "VI": "Chỉ nhập những văn bản bạn được phép sửa"
+    },
+    "secOwnerOnly": {
+        "VI": "Công tắc và danh sách quyền chỉ chủ nhân mới đổi được"
+    },
+    "exportSoundNote": {
+        "VI": "Âm thanh tải lên từ máy không được xuất"
+    },
+    "resultTitle": {
+        "VI": "Kết quả nhập"
+    },
+    "resOk": {
+        "VI": "✅ Thành công"
+    },
+    "resSkipped": {
+        "VI": "➖ Không chọn, đã bỏ qua"
+    },
+    "resAbsent": {
+        "VI": "➖ Không có trong tệp"
+    },
+    "resDenied": {
+        "VI": "⛔ Không có quyền"
+    },
+    "resPartial": {
+        "VI": "⚠️ Thành công một phần"
+    },
+    "resFailed": {
+        "VI": "❌ Thất bại"
+    },
+    "resDeniedList": {
+        "VI": "Không có quyền: {list}"
+    },
+    "resAdjusted": {
+        "VI": "Đã sửa hoặc bỏ qua {n} giá trị không hợp lệ"
+    },
+    "resBadSound": {
+        "VI": "Không nhập {n} URL âm thanh sai định dạng"
+    },
+    "resPendingSound": {
+        "VI": "{n} URL âm thanh cần được cho phép trong cài đặt âm thanh mới phát (có nút cho phép tất cả)"
+    },
+    "resNone": {
+        "VI": "Không có mục nào được nhập"
+    },
+    "sndTrustConfirm": {
+        "VI": "Cho phép URL âm thanh này?\nTrang: {host}\n{url}\n\nKhi phát, trang này sẽ thấy địa chỉ IP của bạn. Chỉ cho phép nguồn tin cậy."
+    },
+    "sndTrustHint": {
+        "VI": "⚠️ Có URL âm thanh do người khác đặt chưa được phép (chưa phát)"
+    },
+    "panel_pinkFlash": {
+        "VI": "Quầng hồng"
+    },
+    "panel_spiral": {
+        "VI": "Xoáy thôi miên"
+    },
+    "panel_waves": {
+        "VI": "Sóng đồng tâm"
+    },
+    "panel_distort": {
+        "VI": "Méo hình"
+    },
+    "panel_vignette": {
+        "VI": "Tối viền"
+    },
+    "panel_danmaku": {
+        "VI": "Chữ bay"
+    },
+    "panel_steam": {
+        "VI": "Hơi thở"
+    },
+    "panel_expression": {
+        "VI": "Biểu cảm"
+    },
+    "panel_climax": {
+        "VI": "Hiệu ứng cực khoái"
+    },
+    "panel_sound": {
+        "VI": "Tiếng thở"
+    },
+    "panel_dualSound": {
+        "VI": "Âm kép"
+    },
+    "panel_headshot": {
+        "VI": "Chân dung"
+    },
+    "panel_openSettings": {
+        "VI": "Mở cài đặt"
+    },
+    "panel_allOn": {
+        "VI": "Bật hết"
+    },
+    "panel_allOff": {
+        "VI": "Tắt hết"
+    },
+    "panel_intensity": {
+        "VI": "Cường độ"
+    },
+    "panel_testPh": {
+        "VI": "Chữ thử…"
+    },
+    "panel_test": {
+        "VI": "▶ Thử"
+    },
+    "panel_daily": {
+        "VI": "🌀 Hằng ngày"
+    },
+    "panel_hypno": {
+        "VI": "💫 Thôi miên"
+    },
+    "errOpenSettings": {
+        "VI": "Không mở được cài đặt"
+    },
+    "errChatBox": {
+        "VI": "Không tìm thấy khung chat"
+    },
+    "errSoundLoad": {
+        "VI": "🔇 Không tải được âm thanh HSC, tạm tắt tiếng"
+    },
+    "errSoundStore": {
+        "VI": "⚠️ HSC không lưu được âm thanh (bộ nhớ đầy hoặc không dùng được)"
+    },
+    "errSoundRead": {
+        "VI": "⚠️ HSC không đọc được tệp âm thanh"
+    },
+    "errSoundDelete": {
+        "VI": "⚠️ HSC không xóa được âm thanh"
+    },
+    "errSoundLib": {
+        "VI": "⚠️ Không đọc được âm thanh cục bộ"
+    },
+    "errBackupWrite": {
+        "VI": "⚠️ HSC không ghi được bản sao lưu cục bộ (bộ nhớ trình duyệt đầy hoặc bị tắt)"
+    },
+    "errSoundSave": {
+        "VI": "⚠️ HSC không lưu được cài đặt âm thanh (bộ nhớ trình duyệt đầy hoặc bị tắt)"
+    },
+    "errLoadBlocked": {
+        "VI": "⚠️ HSC không đọc được cài đặt nên đã tạm dừng lưu để bảo vệ dữ liệu. Hãy nhập tệp cài đặt, hoặc đặt lại nếu chấp nhận mất dữ liệu cũ."
+    },
+    "errLoadCorrupt": {
+        "VI": "⚠️ Một bản cài đặt HSC bị hỏng, đã tải bản còn lại. Bản gốc được giữ trong localStorage (HSC_settings_corrupt_…)."
+    },
+    "errExport": {
+        "VI": "⚠️ Xuất cài đặt HSC thất bại: {msg}"
+    },
+    "errImport": {
+        "VI": "⚠️ Nhập cài đặt HSC thất bại: {msg}"
+    },
+    "errImportRead": {
+        "VI": "⚠️ HSC không đọc được tệp nhập"
+    },
+    "sndTrustAll": {
+        "VI": "⚠️ Cho phép tất cả ({n})"
+    },
+    "sndTrustAllConfirm": {
+        "VI": "Cho phép {n} URL âm thanh sau?\n\n{list}\n\nCác trang này sẽ thấy IP của bạn khi phát. Chỉ cho phép nguồn tin cậy."
+    },
     "editedYourText": {
         "VI": "📝 {who} đã sửa lời thôi miên HSC của bạn"
     },
@@ -696,7 +879,7 @@
         "VI": "Ai được nhập cài đặt"
     },
     "importPermD": {
-        "VI": "Người trong danh sách có thể xuất và nhập toàn bộ cài đặt HSC của bạn (không gồm công tắc và danh sách quyền). Mặc định chỉ chủ nhân."
+        "VI": "Người trong danh sách có thể xuất và nhập cài đặt HSC của bạn (không đổi công tắc và danh sách quyền; văn bản cần thêm quyền sửa). Mặc định chỉ chủ nhân."
     },
     "importNoPerm": {
         "VI": "Bạn không được phép nhập hoặc xuất cài đặt của họ"
@@ -723,7 +906,7 @@
         "VI": "📥 {who} đã nhập cài đặt vào HSC của bạn"
     },
     "exportD": {
-        "VI": "Tải cài đặt dạng JSON (không gồm ngôn ngữ, âm lượng và âm thanh tải lên)."
+        "VI": "Chọn mục rồi tải tệp JSON (không gồm ngôn ngữ, âm lượng và âm thanh tự tải lên)."
     },
     "volume": {
         "VI": "Âm lượng HSC: {n}%"
@@ -738,7 +921,7 @@
         "VI": "Ngôn ngữ"
     },
     "importD": {
-        "VI": "Khôi phục toàn bộ cài đặt từ tệp JSON."
+        "VI": "Nhập từ tệp JSON, chọn mục muốn áp dụng."
     },
     "effectsHint": {
         "VI": "Bật/tắt từng hiệu ứng do VOICE kích hoạt; rê chuột để xem mô tả."

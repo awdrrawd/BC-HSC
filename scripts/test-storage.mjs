@@ -21,7 +21,7 @@ function setup({ account, backup, quarantineFails = false }) {
         normalizeSettings: (d, s) => { if (s.bad) throw new Error('bad'); return { ...d, ...s }; },
         serializeSettings: c => ({ name: c.name }),
         setExpressionSets() {}, disableHypno() {}, applyDepthLoop() {}, warnOnce() {},
-        notifyUser: t => notices.push(t), printChat() {}, T: (zh) => zh, mergeDefaults: (d) => d,
+        notifyUser: t => notices.push(t), printChat() {}, ui: k => k, mergeDefaults: (d) => d,
         console: { warn() {}, log() {} }, setTimeout, clearTimeout,
     });
     ctx.setConfig = c => { ctx.CONFIG = c; };

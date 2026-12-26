@@ -8,7 +8,8 @@ import { parseVoiceText } from '../effects/run.js';
 import { preloadSounds } from '../effects/sound.js';
 import { handleStateChatFx } from '../effects/state-fx.js';
 import { saveSettings } from '../core/storage.js';
-import { T, TOGGLE_LABELS, extractChatText, triggerVoiceEffect } from '../util/util.js';
+import { ui } from '../expansion/i18n.js';
+import { TOGGLE_LABELS, extractChatText, triggerVoiceEffect } from '../util/util.js';
 import { warnOnce } from '../util/diag.js';
 
     // ════════════════════════════════════════
@@ -65,14 +66,14 @@ import { warnOnce } from '../util/diag.js';
                     PreferenceSubscreenExtensionsOpen(PREF_ID);
             } catch (err) { warnOnce('panel:gearBtn', err); }
         });
-        gearBtn.title = T('開啟設定頁','Open settings');
+        gearBtn.title = ui('panel_openSettings');
 
         // 全開/全關 + X 關閉按鈕
-        const allOnBtn  = _mkBtn(T('全開','All On'),  '#872626', '#88ff88', () => {
+        const allOnBtn  = _mkBtn(ui('panel_allOn'),  '#872626', '#88ff88', () => {
             getPanelToggles().forEach(t => { CONFIG[t.key] = true; });
             _refreshToggles(); saveSettings();
         });
-        const allOffBtn = _mkBtn(T('全關','All Off'), '#872626', '#ff9999', () => {
+        const allOffBtn = _mkBtn(ui('panel_allOff'), '#872626', '#ff9999', () => {
             getPanelToggles().forEach(t => { CONFIG[t.key] = false; });
             _refreshToggles(); saveSettings();
         });
@@ -105,7 +106,7 @@ import { warnOnce } from '../util/diag.js';
             marginBottom: '6px',
         });
         const intensityLabel = document.createElement('span');
-        intensityLabel.textContent = T('強度','Intensity');
+        intensityLabel.textContent = ui('panel_intensity');
         intensityLabel.style.cssText = 'color:#cc88bb;min-width:28px';
 
         const intensitySlider = document.createElement('input');
@@ -166,7 +167,7 @@ import { warnOnce } from '../util/diag.js';
         // 測試輸入框 + 按鈕
         const testInput = document.createElement('input');
         testInput.type        = 'text';
-        testInput.placeholder = T('測試文字…','Test text…');
+        testInput.placeholder = ui('panel_testPh');
         Object.assign(testInput.style, {
             flex:        '1',
             minWidth:    '80px',
@@ -181,19 +182,19 @@ import { warnOnce } from '../util/diag.js';
         // 阻止 Enter 送出聊天
         testInput.addEventListener('keydown', e => e.stopPropagation());
 
-        const testBtn = _mkBtn(T('▶ 測試','▶ Test'), '#5a1f6e', '#ff99dd', () => {
+        const testBtn = _mkBtn(ui('panel_test'), '#5a1f6e', '#ff99dd', () => {
             const txt = testInput.value.trim() || '你的意識正在沉睡…放鬆，放鬆…';
             triggerVoiceEffect(txt, true);
         });
 
         // 日常干擾是自由勾選的扁平效果，不再使用舊版深度等級。
-        const depthBtn = _mkBtn(T('🌀 日常','🌀 Daily'), '#3a2a6e', '#bb99ff', () => {
+        const depthBtn = _mkBtn(ui('panel_daily'), '#3a2a6e', '#bb99ff', () => {
             refreshCanvasCache();
             runDepthEffect();
         });
 
         // 立即陷入催眠（拉滿催眠值 → 進強控；免每次催到 100%）
-        const hypnoBtn = _mkBtn(T('💫 催眠','💫 Hypnotize'), '#7a1f8e', '#ff99ee', () => {
+        const hypnoBtn = _mkBtn(ui('panel_hypno'), '#7a1f8e', '#ff99ee', () => {
             refreshCanvasCache();
             enterHypnoNow();
         });

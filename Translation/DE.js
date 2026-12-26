@@ -26,6 +26,189 @@
     "importDone": {
         "DE": "📥 HSC-Einstellungen importiert"
     },
+    "xferExportTitle": {
+        "DE": "Einstellungen exportieren"
+    },
+    "xferImportTitle": {
+        "DE": "Einstellungen importieren"
+    },
+    "xferImportRemoteTitle": {
+        "DE": "Einstellungen an {name} importieren"
+    },
+    "exportJson": {
+        "DE": "Als JSON exportieren"
+    },
+    "importBtn": {
+        "DE": "Importieren"
+    },
+    "noPermission": {
+        "DE": "Keine Berechtigung"
+    },
+    "secAbsent": {
+        "DE": "Nicht in dieser Datei"
+    },
+    "secNoEdit": {
+        "DE": "Du darfst diese Texte nicht bearbeiten"
+    },
+    "secPartialEdit": {
+        "DE": "Nur Texte, die du bearbeiten darfst, werden importiert"
+    },
+    "secOwnerOnly": {
+        "DE": "Schalter und Berechtigungslisten kann nur der Besitzer ändern"
+    },
+    "exportSoundNote": {
+        "DE": "Lokal hochgeladene Sounds werden nicht exportiert"
+    },
+    "resultTitle": {
+        "DE": "Importergebnis"
+    },
+    "resOk": {
+        "DE": "✅ Erfolgreich"
+    },
+    "resSkipped": {
+        "DE": "➖ Nicht ausgewählt, übersprungen"
+    },
+    "resAbsent": {
+        "DE": "➖ Nicht in der Datei"
+    },
+    "resDenied": {
+        "DE": "⛔ Keine Berechtigung"
+    },
+    "resPartial": {
+        "DE": "⚠️ Teilweise importiert"
+    },
+    "resFailed": {
+        "DE": "❌ Fehlgeschlagen"
+    },
+    "resDeniedList": {
+        "DE": "Keine Berechtigung: {list}"
+    },
+    "resAdjusted": {
+        "DE": "{n} ungültige(r) Wert(e) angepasst oder ignoriert"
+    },
+    "resBadSound": {
+        "DE": "{n} Sound-URL(s) mit ungültigem Format nicht importiert"
+    },
+    "resPendingSound": {
+        "DE": "{n} Sound-URL(s) spielen erst nach Freigabe in den Sound-Einstellungen (Alle erlauben möglich)"
+    },
+    "resNone": {
+        "DE": "Nichts wurde importiert"
+    },
+    "sndTrustConfirm": {
+        "DE": "Diese Sound-URL erlauben?\nSeite: {host}\n{url}\n\nBeim Abspielen sieht die Seite deine IP-Adresse. Erlaube nur vertrauenswürdige Quellen."
+    },
+    "sndTrustHint": {
+        "DE": "⚠️ Von anderen gesetzte Sound-URLs sind noch nicht erlaubt (bis dahin stumm)"
+    },
+    "panel_pinkFlash": {
+        "DE": "Rosa Schimmer"
+    },
+    "panel_spiral": {
+        "DE": "Hypnosespirale"
+    },
+    "panel_waves": {
+        "DE": "Wellen"
+    },
+    "panel_distort": {
+        "DE": "Verzerrung"
+    },
+    "panel_vignette": {
+        "DE": "Vignette"
+    },
+    "panel_danmaku": {
+        "DE": "Lauftext"
+    },
+    "panel_steam": {
+        "DE": "Atemdunst"
+    },
+    "panel_expression": {
+        "DE": "Mimik"
+    },
+    "panel_climax": {
+        "DE": "Höhepunkt-FX"
+    },
+    "panel_sound": {
+        "DE": "Stöhnlaute"
+    },
+    "panel_dualSound": {
+        "DE": "Doppelton"
+    },
+    "panel_headshot": {
+        "DE": "Porträt"
+    },
+    "panel_openSettings": {
+        "DE": "Einstellungen öffnen"
+    },
+    "panel_allOn": {
+        "DE": "Alle an"
+    },
+    "panel_allOff": {
+        "DE": "Alle aus"
+    },
+    "panel_intensity": {
+        "DE": "Stärke"
+    },
+    "panel_testPh": {
+        "DE": "Testtext…"
+    },
+    "panel_test": {
+        "DE": "▶ Test"
+    },
+    "panel_daily": {
+        "DE": "🌀 Alltag"
+    },
+    "panel_hypno": {
+        "DE": "💫 Hypnose"
+    },
+    "errOpenSettings": {
+        "DE": "Einstellungen konnten nicht geöffnet werden"
+    },
+    "errChatBox": {
+        "DE": "Chatfenster nicht gefunden"
+    },
+    "errSoundLoad": {
+        "DE": "🔇 HSC-Sounds konnten nicht geladen werden, Audio deaktiviert"
+    },
+    "errSoundStore": {
+        "DE": "⚠️ HSC konnte den Sound nicht speichern (Speicher voll oder nicht verfügbar)"
+    },
+    "errSoundRead": {
+        "DE": "⚠️ HSC konnte die Sounddatei nicht lesen"
+    },
+    "errSoundDelete": {
+        "DE": "⚠️ HSC konnte den Sound nicht löschen"
+    },
+    "errSoundLib": {
+        "DE": "⚠️ Lokale Sounds nicht lesbar"
+    },
+    "errBackupWrite": {
+        "DE": "⚠️ HSC konnte die lokale Sicherung nicht schreiben (Browserspeicher voll oder deaktiviert)"
+    },
+    "errSoundSave": {
+        "DE": "⚠️ HSC konnte die Soundeinstellungen nicht speichern (Browserspeicher voll oder deaktiviert)"
+    },
+    "errLoadBlocked": {
+        "DE": "⚠️ HSC konnte die Einstellungen nicht sicher lesen. Speichern ist zum Schutz pausiert. Importiere eine Datei oder setze zurück, wenn die alten Daten verloren gehen dürfen."
+    },
+    "errLoadCorrupt": {
+        "DE": "⚠️ Eine Kopie deiner HSC-Einstellungen war unlesbar; die andere wurde geladen. Das Original liegt in localStorage (HSC_settings_corrupt_…)."
+    },
+    "errExport": {
+        "DE": "⚠️ HSC-Export fehlgeschlagen: {msg}"
+    },
+    "errImport": {
+        "DE": "⚠️ HSC-Import fehlgeschlagen: {msg}"
+    },
+    "errImportRead": {
+        "DE": "⚠️ HSC konnte die Importdatei nicht lesen"
+    },
+    "sndTrustAll": {
+        "DE": "⚠️ Alle erlauben ({n})"
+    },
+    "sndTrustAllConfirm": {
+        "DE": "Diese {n} Sound-URLs erlauben?\n\n{list}\n\nDie Seiten sehen beim Abspielen deine IP-Adresse. Erlaube nur vertrauenswürdige Quellen."
+    },
     "editedYourText": {
         "DE": "📝 {who} hat deinen HSC-Hypnosetext bearbeitet"
     },
@@ -696,7 +879,7 @@
         "DE": "Wer Einstellungen importieren darf"
     },
     "importPermD": {
-        "DE": "Diese Personen können alle deine HSC-Einstellungen exportieren und importieren (nicht den Hauptschalter oder die Rechtelisten). Standard: nur Besitzer."
+        "DE": "Eingetragene Personen können deine HSC-Einstellungen exportieren und importieren (keine Schalter oder Berechtigungslisten; Texte brauchen zusätzlich Bearbeitungsrecht). Standard: nur Besitzer."
     },
     "importNoPerm": {
         "DE": "Du darfst die Einstellungen nicht importieren oder exportieren"
@@ -723,7 +906,7 @@
         "DE": "📥 {who} hat Einstellungen in dein HSC importiert"
     },
     "exportD": {
-        "DE": "Einstellungen als JSON speichern (ohne Sprache, Lautstärke und hochgeladene Töne)."
+        "DE": "Bereiche wählen und als JSON-Datei herunterladen (ohne Sprache, Lautstärke und hochgeladene Sounds)."
     },
     "volume": {
         "DE": "HSC-Lautstärke: {n}%"
@@ -738,7 +921,7 @@
         "DE": "Sprache"
     },
     "importD": {
-        "DE": "Alle Einstellungen aus JSON-Datei wiederherstellen."
+        "DE": "Aus einer JSON-Datei importieren; Bereiche frei wählbar."
     },
     "effectsHint": {
         "DE": "Jeden VOICE-Effekt einzeln schalten; Maus über ein Element zeigt die Beschreibung."

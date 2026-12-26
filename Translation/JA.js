@@ -26,6 +26,189 @@
     "importDone": {
         "JA": "📥 HSC 設定をインポートしました"
     },
+    "xferExportTitle": {
+        "JA": "設定をエクスポート"
+    },
+    "xferImportTitle": {
+        "JA": "設定をインポート"
+    },
+    "xferImportRemoteTitle": {
+        "JA": "{name} に設定をインポート"
+    },
+    "exportJson": {
+        "JA": "JSON にエクスポート"
+    },
+    "importBtn": {
+        "JA": "インポート"
+    },
+    "noPermission": {
+        "JA": "権限がありません"
+    },
+    "secAbsent": {
+        "JA": "ファイルにありません"
+    },
+    "secNoEdit": {
+        "JA": "テキストの編集権限がありません"
+    },
+    "secPartialEdit": {
+        "JA": "編集権限のあるテキストのみインポートします"
+    },
+    "secOwnerOnly": {
+        "JA": "スイッチと権限リストは本人のみ変更できます"
+    },
+    "exportSoundNote": {
+        "JA": "端末にアップロードした音声は含まれません"
+    },
+    "resultTitle": {
+        "JA": "インポート結果"
+    },
+    "resOk": {
+        "JA": "✅ 成功"
+    },
+    "resSkipped": {
+        "JA": "➖ 未選択のためスキップ"
+    },
+    "resAbsent": {
+        "JA": "➖ ファイルになし"
+    },
+    "resDenied": {
+        "JA": "⛔ 権限なし"
+    },
+    "resPartial": {
+        "JA": "⚠️ 一部成功"
+    },
+    "resFailed": {
+        "JA": "❌ 失敗"
+    },
+    "resDeniedList": {
+        "JA": "権限なし：{list}"
+    },
+    "resAdjusted": {
+        "JA": "{n} 件の不正な値を修正または無視しました"
+    },
+    "resBadSound": {
+        "JA": "{n} 件の音声 URL は形式が不正のためインポートしませんでした"
+    },
+    "resPendingSound": {
+        "JA": "{n} 件の音声 URL は音効設定で許可するまで再生されません（一括許可あり）"
+    },
+    "resNone": {
+        "JA": "何もインポートされませんでした"
+    },
+    "sndTrustConfirm": {
+        "JA": "この音声 URL を許可しますか？\nサイト：{host}\n{url}\n\n再生時にそのサイトへ IP アドレスが伝わります。信頼できる場所のみ許可してください。"
+    },
+    "sndTrustHint": {
+        "JA": "⚠️ 他の人が設定した未許可の音声 URL があります（許可まで再生しません）"
+    },
+    "panel_pinkFlash": {
+        "JA": "ピンクの光"
+    },
+    "panel_spiral": {
+        "JA": "催眠スパイラル"
+    },
+    "panel_waves": {
+        "JA": "同心波"
+    },
+    "panel_distort": {
+        "JA": "画面の歪み"
+    },
+    "panel_vignette": {
+        "JA": "周辺減光"
+    },
+    "panel_danmaku": {
+        "JA": "弾幕テキスト"
+    },
+    "panel_steam": {
+        "JA": "吐息の白霧"
+    },
+    "panel_expression": {
+        "JA": "表情切替"
+    },
+    "panel_climax": {
+        "JA": "絶頂演出"
+    },
+    "panel_sound": {
+        "JA": "喘ぎ声"
+    },
+    "panel_dualSound": {
+        "JA": "二重音声"
+    },
+    "panel_headshot": {
+        "JA": "中央の顔"
+    },
+    "panel_openSettings": {
+        "JA": "設定を開く"
+    },
+    "panel_allOn": {
+        "JA": "全てON"
+    },
+    "panel_allOff": {
+        "JA": "全てOFF"
+    },
+    "panel_intensity": {
+        "JA": "強度"
+    },
+    "panel_testPh": {
+        "JA": "テスト文…"
+    },
+    "panel_test": {
+        "JA": "▶ テスト"
+    },
+    "panel_daily": {
+        "JA": "🌀 日常"
+    },
+    "panel_hypno": {
+        "JA": "💫 催眠"
+    },
+    "errOpenSettings": {
+        "JA": "設定を開けませんでした"
+    },
+    "errChatBox": {
+        "JA": "チャット欄が見つかりません"
+    },
+    "errSoundLoad": {
+        "JA": "🔇 HSC 音源の読み込みに失敗したため、音声を一時停止します"
+    },
+    "errSoundStore": {
+        "JA": "⚠️ HSC 効果音を保存できません（保存領域が不足または使用不可）"
+    },
+    "errSoundRead": {
+        "JA": "⚠️ HSC 音声ファイルを読み込めません"
+    },
+    "errSoundDelete": {
+        "JA": "⚠️ HSC 効果音を削除できません"
+    },
+    "errSoundLib": {
+        "JA": "⚠️ ローカル音声を読み込めません"
+    },
+    "errBackupWrite": {
+        "JA": "⚠️ HSC 設定のローカルバックアップを書き込めません（ブラウザの保存領域が満杯か無効）"
+    },
+    "errSoundSave": {
+        "JA": "⚠️ HSC 効果音の設定を保存できません（ブラウザの保存領域が満杯か無効）"
+    },
+    "errLoadBlocked": {
+        "JA": "⚠️ HSC 設定を正しく読み込めないため、元データ保護のため保存を停止しました。設定ファイルをインポートするか、旧データを破棄してよければ「リセット」してください。"
+    },
+    "errLoadCorrupt": {
+        "JA": "⚠️ HSC 設定の一方が破損していたため、もう一方を読み込みました。元データは localStorage（HSC_settings_corrupt_…）に保管しています。"
+    },
+    "errExport": {
+        "JA": "⚠️ HSC 設定のエクスポートに失敗：{msg}"
+    },
+    "errImport": {
+        "JA": "⚠️ HSC 設定のインポートに失敗：{msg}"
+    },
+    "errImportRead": {
+        "JA": "⚠️ HSC インポートファイルを読み込めません"
+    },
+    "sndTrustAll": {
+        "JA": "⚠️ すべて許可（{n}）"
+    },
+    "sndTrustAllConfirm": {
+        "JA": "次の {n} 件の音声 URL を許可しますか？\n\n{list}\n\n再生時にこれらのサイトへ IP アドレスが伝わります。信頼できる場所のみ許可してください。"
+    },
     "editedYourText": {
         "JA": "📝 {who} があなたの HSC 催眠テキストを編集しました"
     },
@@ -696,7 +879,7 @@
         "JA": "設定のインポートを許可する相手"
     },
     "importPermD": {
-        "JA": "リストの相手はあなたの HSC 設定をすべてエクスポート・インポートできます（オン／オフと権限リストは変更不可）。初期値は主人のみ。"
+        "JA": "リストの人は HSC 設定のエクスポートとインポートができます（スイッチと権限リストは変更不可。テキストは編集権限も必要）。初期値は主人のみ。"
     },
     "importNoPerm": {
         "JA": "相手の設定をインポート／エクスポートする権限がありません"
@@ -723,7 +906,7 @@
         "JA": "📥 {who} があなたの HSC 設定をインポートしました"
     },
     "exportD": {
-        "JA": "設定を JSON で保存します（言語・音量・アップロードした音声は含みません）。"
+        "JA": "項目を選んで JSON をダウンロードします（言語・音量・アップロード音声は除く）。"
     },
     "volume": {
         "JA": "HSC 音量：{n}%"
@@ -738,7 +921,7 @@
         "JA": "言語"
     },
     "importD": {
-        "JA": "JSONファイルからすべての設定を復元します。"
+        "JA": "JSON から項目を選んでインポートします。"
     },
     "effectsHint": {
         "JA": "VOICE発動時の各種効果を項目ごとにオン・オフできます。項目にマウスを乗せると説明が表示されます。"

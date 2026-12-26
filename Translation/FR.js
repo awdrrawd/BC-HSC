@@ -26,6 +26,189 @@
     "importDone": {
         "FR": "📥 Réglages HSC importés"
     },
+    "xferExportTitle": {
+        "FR": "Exporter les réglages"
+    },
+    "xferImportTitle": {
+        "FR": "Importer les réglages"
+    },
+    "xferImportRemoteTitle": {
+        "FR": "Importer les réglages chez {name}"
+    },
+    "exportJson": {
+        "FR": "Exporter en JSON"
+    },
+    "importBtn": {
+        "FR": "Importer"
+    },
+    "noPermission": {
+        "FR": "Pas d’autorisation"
+    },
+    "secAbsent": {
+        "FR": "Absent du fichier"
+    },
+    "secNoEdit": {
+        "FR": "Vous ne pouvez pas modifier ses textes"
+    },
+    "secPartialEdit": {
+        "FR": "Seuls les textes que vous pouvez modifier seront importés"
+    },
+    "secOwnerOnly": {
+        "FR": "Les interrupteurs et listes d’autorisation ne sont modifiables que par leur propriétaire"
+    },
+    "exportSoundNote": {
+        "FR": "Les sons téléversés localement ne sont pas exportés"
+    },
+    "resultTitle": {
+        "FR": "Résultat de l’importation"
+    },
+    "resOk": {
+        "FR": "✅ Réussi"
+    },
+    "resSkipped": {
+        "FR": "➖ Non sélectionné, ignoré"
+    },
+    "resAbsent": {
+        "FR": "➖ Absent du fichier"
+    },
+    "resDenied": {
+        "FR": "⛔ Pas d’autorisation"
+    },
+    "resPartial": {
+        "FR": "⚠️ Importé en partie"
+    },
+    "resFailed": {
+        "FR": "❌ Échec"
+    },
+    "resDeniedList": {
+        "FR": "Pas d’autorisation : {list}"
+    },
+    "resAdjusted": {
+        "FR": "{n} valeur(s) non valide(s) ajustée(s) ou ignorée(s)"
+    },
+    "resBadSound": {
+        "FR": "{n} URL de son au format non valide non importée(s)"
+    },
+    "resPendingSound": {
+        "FR": "{n} URL audio à autoriser dans les réglages audio avant lecture (option Tout autoriser)"
+    },
+    "resNone": {
+        "FR": "Rien n’a été importé"
+    },
+    "sndTrustConfirm": {
+        "FR": "Autoriser cette URL de son ?\nSite : {host}\n{url}\n\nÀ la lecture, le site verra votre adresse IP. N’autorisez que des sources fiables."
+    },
+    "sndTrustHint": {
+        "FR": "⚠️ Des URL audio ajoutées par d’autres ne sont pas autorisées (muettes d’ici là)"
+    },
+    "panel_pinkFlash": {
+        "FR": "Halo rose"
+    },
+    "panel_spiral": {
+        "FR": "Spirale"
+    },
+    "panel_waves": {
+        "FR": "Ondes"
+    },
+    "panel_distort": {
+        "FR": "Distorsion"
+    },
+    "panel_vignette": {
+        "FR": "Vignettage"
+    },
+    "panel_danmaku": {
+        "FR": "Texte défilant"
+    },
+    "panel_steam": {
+        "FR": "Buée"
+    },
+    "panel_expression": {
+        "FR": "Expression"
+    },
+    "panel_climax": {
+        "FR": "Effet orgasme"
+    },
+    "panel_sound": {
+        "FR": "Gémissements"
+    },
+    "panel_dualSound": {
+        "FR": "Son double"
+    },
+    "panel_headshot": {
+        "FR": "Portrait"
+    },
+    "panel_openSettings": {
+        "FR": "Ouvrir les réglages"
+    },
+    "panel_allOn": {
+        "FR": "Tout activer"
+    },
+    "panel_allOff": {
+        "FR": "Tout couper"
+    },
+    "panel_intensity": {
+        "FR": "Intensité"
+    },
+    "panel_testPh": {
+        "FR": "Texte test…"
+    },
+    "panel_test": {
+        "FR": "▶ Tester"
+    },
+    "panel_daily": {
+        "FR": "🌀 Quotidien"
+    },
+    "panel_hypno": {
+        "FR": "💫 Hypnotiser"
+    },
+    "errOpenSettings": {
+        "FR": "Impossible d’ouvrir les réglages"
+    },
+    "errChatBox": {
+        "FR": "Zone de chat introuvable"
+    },
+    "errSoundLoad": {
+        "FR": "🔇 Échec du chargement des sons HSC, audio désactivé"
+    },
+    "errSoundStore": {
+        "FR": "⚠️ HSC n’a pas pu enregistrer le son (stockage plein ou indisponible)"
+    },
+    "errSoundRead": {
+        "FR": "⚠️ HSC n’a pas pu lire le fichier audio"
+    },
+    "errSoundDelete": {
+        "FR": "⚠️ HSC n’a pas pu supprimer le son"
+    },
+    "errSoundLib": {
+        "FR": "⚠️ Sons locaux illisibles"
+    },
+    "errBackupWrite": {
+        "FR": "⚠️ HSC n’a pas pu écrire la sauvegarde locale (stockage du navigateur plein ou désactivé)"
+    },
+    "errSoundSave": {
+        "FR": "⚠️ HSC n’a pas pu enregistrer les réglages audio (stockage plein ou désactivé)"
+    },
+    "errLoadBlocked": {
+        "FR": "⚠️ HSC n’a pas pu lire vos réglages. L’enregistrement est suspendu pour les protéger. Importez un fichier ou réinitialisez si vous acceptez de perdre les anciennes données."
+    },
+    "errLoadCorrupt": {
+        "FR": "⚠️ Une copie de vos réglages HSC était illisible ; l’autre a été chargée. L’original est conservé dans localStorage (HSC_settings_corrupt_…)."
+    },
+    "errExport": {
+        "FR": "⚠️ Échec de l’exportation HSC : {msg}"
+    },
+    "errImport": {
+        "FR": "⚠️ Échec de l’importation HSC : {msg}"
+    },
+    "errImportRead": {
+        "FR": "⚠️ HSC n’a pas pu lire le fichier à importer"
+    },
+    "sndTrustAll": {
+        "FR": "⚠️ Tout autoriser ({n})"
+    },
+    "sndTrustAllConfirm": {
+        "FR": "Autoriser ces {n} URL audio ?\n\n{list}\n\nCes sites verront votre adresse IP à la lecture. N’autorisez que des sources fiables."
+    },
     "editedYourText": {
         "FR": "📝 {who} a modifié votre texte d'hypnose HSC"
     },
@@ -696,7 +879,7 @@
         "FR": "Qui peut importer des réglages"
     },
     "importPermD": {
-        "FR": "Ces personnes peuvent exporter et importer tous vos réglages HSC (sauf l’activation et les listes de permissions). Par défaut : propriétaire seul."
+        "FR": "Les personnes listées peuvent exporter et importer vos réglages HSC (ni interrupteurs ni listes ; les textes exigent aussi le droit de modification). Par défaut : propriétaire seul."
     },
     "importNoPerm": {
         "FR": "Vous n’êtes pas autorisé à importer ou exporter ses réglages"
@@ -723,7 +906,7 @@
         "FR": "📥 {who} a importé des réglages dans votre HSC"
     },
     "exportD": {
-        "FR": "Télécharger les réglages en JSON (sans la langue, le volume ni les sons envoyés)."
+        "FR": "Choisir les sections et télécharger un JSON (sans langue, volume ni sons téléversés)."
     },
     "volume": {
         "FR": "Volume HSC : {n}%"
@@ -738,7 +921,7 @@
         "FR": "Langue"
     },
     "importD": {
-        "FR": "Restaurer tous les réglages depuis un JSON."
+        "FR": "Importer depuis un JSON en choisissant les sections."
     },
     "effectsHint": {
         "FR": "Activez chaque effet VOICE ; survolez un élément pour sa description."

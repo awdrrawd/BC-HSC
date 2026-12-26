@@ -1,7 +1,6 @@
-import { buildExport, mergeDefaults, mergeImport, normalizeSettings, serializeSettings } from './settings-data.js';
+import { buildExport, mergeDefaults, mergeImport, normalizeSettings, serializeSettings, presentSections, pickSections, SECTION_IDS } from './settings-data.js';
 import { disableHypno } from '../hypno/hypno.js';
 import { notifyUser, printChat } from './commands.js';
-import { T } from '../util/util.js';
 import { CONFIG, ES_KEY, MOD_VER, makeDefaultConfig, setConfig, setExpressionSets } from './config.js';
 import { applyDepthLoop } from '../effects/depth.js';
 import { ui } from '../expansion/i18n.js';
@@ -9,6 +8,8 @@ import { resolveWhitelistNumbers } from '../ui/panel.js';
 import { hscServerSend } from './net.js';
 import { warnOnce } from '../util/diag.js';
 import { waitUntil } from '../util/wait.js';
+import { countUntrusted, listUntrusted, trustSounds } from './sound-trust.js';
+import { showResultDialog, showSectionDialog } from '../ui/transfer-dialog.js';
 
     // ════════════════════════════════════════
     //  儲存層
@@ -68,7 +69,7 @@ import { waitUntil } from '../util/wait.js';
         try { localStorage.setItem(_backupKey(), raw); }
         catch (err) {
             warnOnce('storage:_writeBackup', err);
-            notifyUser(T('⚠️ HSC 本機設定備份寫入失敗（瀏覽器儲存空間已滿或被停用）', '⚠️ HSC could not write the local settings backup (browser storage full or disabled)'));
+            notifyUser(ui('errBackupWrite'));
         }
     }
     function _applySaved(saved) {
@@ -97,7 +98,7 @@ import { waitUntil } from '../util/wait.js';
     function saveSounds() {
         try { localStorage.setItem(SND_LS_KEY, JSON.stringify(CONFIG.sounds)); } catch (err) {
             warnOnce('storage:saveSounds', err);
-            notifyUser(T('⚠️ HSC 音效設定無法保存（瀏覽器儲存空間已滿或被停用）', '⚠️ HSC could not save sound settings (browser storage full or disabled)'));
+            notifyUser(ui('errSoundSave'));
         }
     }
 
@@ -137,11 +138,9 @@ import { waitUntil } from '../util/wait.js';
         _settingsLoaded = true;                        // ← 之後才允許存檔
         if (_saveBlocked) {
             if (_saveTimer) { clearTimeout(_saveTimer); _saveTimer = null; }
-            notifyUser(T('⚠️ HSC 設定讀取異常，已暫停儲存以保護原資料。請匯入設定檔，或在確定放棄舊資料後「重設」。',
-                '⚠️ HSC could not read your settings safely. Saving is paused to protect them. Import a settings file, or use Reset if you accept losing the old data.'));
+            notifyUser(ui('errLoadBlocked'));
         } else if (failed.length) {
-            notifyUser(T('⚠️ HSC 有一份設定資料毀損，已改用另一份；原資料另存於瀏覽器 localStorage（HSC_settings_corrupt_…）。',
-                '⚠️ One copy of your HSC settings was unreadable; the other copy was loaded. The original is kept in localStorage (HSC_settings_corrupt_…).'));
+            notifyUser(ui('errLoadCorrupt'));
         }
         loadSounds();   // 音效改從 localStorage（跨帳號共用）
         setExpressionSets(CONFIG.expressionSets);
@@ -334,10 +333,15 @@ import { waitUntil } from '../util/wait.js';
             printChat(ui('exportDone'), 6000);
         } catch (e) {
             console.warn('🐈‍⬛ [HSC] 匯出失敗:', e);
-            notifyUser(T('⚠️ HSC 設定匯出失敗：', '⚠️ HSC settings export failed: ') + e.message);
+            notifyUser(ui('errExport', { msg: e.message }));
         }
     }
-    const exportSettings = () => downloadSettings(buildExport(CONFIG));
+    const exportSettings = sections => downloadSettings(pickSections(buildExport(CONFIG), sections));
+
+    function importFailed(e) {
+        console.warn('🐈‍⬛ [HSC] 匯入失敗:', e);
+        showResultDialog(null, [ui('errImport', { msg: e.message })]);
+    }
 
     // 讓使用者選檔，解析後把設定物件交給 onData
     function pickSettingsFile(onData) {
@@ -354,29 +358,42 @@ import { waitUntil } from '../util/wait.js';
                     const saved = data.hsc || data;
                     if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new Error('Settings must be an object');
                     onData(saved);
-                } catch (e) {
-                    console.warn('🐈‍⬛ [HSC] 匯入失敗:', e);
-                    notifyUser(T('⚠️ HSC 設定匯入失敗：', '⚠️ HSC settings import failed: ') + e.message);
-                }
+                } catch (e) { importFailed(e); /* silent-ok: importFailed 會記錄並顯示 */ }
             };
-            r.onerror = () => { warnOnce('storage:importRead', r.error); notifyUser(T('⚠️ HSC 無法讀取匯入檔案', '⚠️ HSC could not read the import file')); };
+            r.onerror = () => { warnOnce('storage:importRead', r.error); showResultDialog(null, [ui('errImportRead')]); };
             r.readAsText(f);
         };
         inp.click();
     }
     function importSettings() {
         pickSettingsFile(saved => {
-            const { settings, sounds } = mergeImport(makeDefaultConfig(), CONFIG, saved);
-            applySettings(settings, sounds);
-            printChat(ui('importDone'), 6000);
+            const present = presentSections(saved);
+            if (!present.length) { showResultDialog(null, [ui('resNone')]); return; }
+            showSectionDialog({
+                title: ui('xferImportTitle'), confirmLabel: ui('importBtn'),
+                disabled: Object.fromEntries(SECTION_IDS.filter(id => !present.includes(id)).map(id => [id, ui('secAbsent')])),
+                onConfirm: sections => {
+                    try {
+                        // 別人套用、仍待許可的網址不能因為自己匯入而順便放行
+                        const held = listUntrusted(CONFIG.sounds);
+                        const { settings, sounds, applied, report } = mergeImport(CONFIG, saved, { sections });
+                        // 本人匯入自己選的檔案 → 其中的網址直接許可
+                        if (applied.includes('sounds')) trustSounds(listUntrusted(sounds).filter(url => !held.includes(url)));
+                        if (applied.length) applySettings(settings, sounds);
+                        if (applied.includes('sounds')) report.sounds.pending = countUntrusted(sounds);
+                        showResultDialog(report, applied.length ? [] : [ui('resNone')]);
+                    } catch (e) { importFailed(e); /* silent-ok: importFailed 會記錄並顯示 */ }
+                },
+            });
         });
     }
-    // 他人匯入：只覆蓋檔案有提供的欄位；設定尚未載入或暫停儲存中一律拒絕
-    function applyRemoteSettings(incoming) {
-        if (!_settingsLoaded || _saveBlocked) return false;
-        const { settings, sounds } = mergeImport(CONFIG, CONFIG, incoming, { remote: true });
-        applySettings(settings, sounds);
-        return true;
+    // 他人匯入：只覆蓋檔案有提供且有權限的欄位；設定尚未載入或暫停儲存中一律拒絕（回 null）
+    function applyRemoteSettings(incoming, textKeys) {
+        if (!_settingsLoaded || _saveBlocked) return null;
+        const { settings, sounds, applied, report } = mergeImport(CONFIG, incoming, { remote: true, textKeys });
+        if (applied.length) applySettings(settings, sounds);
+        if (applied.includes('sounds')) report.sounds.pending = countUntrusted(sounds);
+        return report;
     }
 
 export {
