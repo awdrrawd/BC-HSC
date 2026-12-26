@@ -26,6 +26,189 @@
     "importDone": {
         "CN": "📥 HSC 设置已导入"
     },
+    "xferExportTitle": {
+        "CN": "导出设置"
+    },
+    "xferImportTitle": {
+        "CN": "导入设置"
+    },
+    "xferImportRemoteTitle": {
+        "CN": "导入设置给 {name}"
+    },
+    "exportJson": {
+        "CN": "导出为 JSON"
+    },
+    "importBtn": {
+        "CN": "导入"
+    },
+    "noPermission": {
+        "CN": "你没有权限"
+    },
+    "secAbsent": {
+        "CN": "文件中没有此项目"
+    },
+    "secNoEdit": {
+        "CN": "你没有文本编辑权限"
+    },
+    "secPartialEdit": {
+        "CN": "只会导入你有编辑权限的文本"
+    },
+    "secOwnerOnly": {
+        "CN": "开关与权限名单只能由本人修改"
+    },
+    "exportSoundNote": {
+        "CN": "本机上传的音效不会导出"
+    },
+    "resultTitle": {
+        "CN": "导入结果"
+    },
+    "resOk": {
+        "CN": "✅ 成功"
+    },
+    "resSkipped": {
+        "CN": "➖ 未选择，已跳过"
+    },
+    "resAbsent": {
+        "CN": "➖ 文件中没有"
+    },
+    "resDenied": {
+        "CN": "⛔ 没有权限"
+    },
+    "resPartial": {
+        "CN": "⚠️ 部分成功"
+    },
+    "resFailed": {
+        "CN": "❌ 失败"
+    },
+    "resDeniedList": {
+        "CN": "没有权限：{list}"
+    },
+    "resAdjusted": {
+        "CN": "{n} 项内容不合格，已修正或忽略"
+    },
+    "resBadSound": {
+        "CN": "{n} 个音效网址格式不符，未导入"
+    },
+    "resPendingSound": {
+        "CN": "{n} 个音效网址需到音效设置允许后才会播放（可一键允许全部）"
+    },
+    "resNone": {
+        "CN": "没有任何项目被导入"
+    },
+    "sndTrustConfirm": {
+        "CN": "要允许这个音效网址吗？\n网站：{host}\n{url}\n\n播放时该网站会看到你的 IP，请只允许信任的来源。"
+    },
+    "sndTrustHint": {
+        "CN": "⚠️ 有他人套用、尚未允许的音效网址（允许前不播放）"
+    },
+    "panel_pinkFlash": {
+        "CN": "粉红晕染"
+    },
+    "panel_spiral": {
+        "CN": "催眠螺旋"
+    },
+    "panel_waves": {
+        "CN": "同心电波"
+    },
+    "panel_distort": {
+        "CN": "画面扭曲"
+    },
+    "panel_vignette": {
+        "CN": "边缘暗角"
+    },
+    "panel_danmaku": {
+        "CN": "弹幕文字"
+    },
+    "panel_steam": {
+        "CN": "喘气白雾"
+    },
+    "panel_expression": {
+        "CN": "表情切换"
+    },
+    "panel_climax": {
+        "CN": "高潮特效"
+    },
+    "panel_sound": {
+        "CN": "喘息声音"
+    },
+    "panel_dualSound": {
+        "CN": "双重音效"
+    },
+    "panel_headshot": {
+        "CN": "中央头像"
+    },
+    "panel_openSettings": {
+        "CN": "打开设置页"
+    },
+    "panel_allOn": {
+        "CN": "全开"
+    },
+    "panel_allOff": {
+        "CN": "全关"
+    },
+    "panel_intensity": {
+        "CN": "强度"
+    },
+    "panel_testPh": {
+        "CN": "测试文字…"
+    },
+    "panel_test": {
+        "CN": "▶ 测试"
+    },
+    "panel_daily": {
+        "CN": "🌀 日常"
+    },
+    "panel_hypno": {
+        "CN": "💫 催眠"
+    },
+    "errOpenSettings": {
+        "CN": "打开设置页失败"
+    },
+    "errChatBox": {
+        "CN": "找不到聊天框"
+    },
+    "errSoundLoad": {
+        "CN": "🔇 HSC 音源加载失败，声音效果暂时停用"
+    },
+    "errSoundStore": {
+        "CN": "⚠️ HSC 音效保存失败（本地存储空间不足或无法使用）"
+    },
+    "errSoundRead": {
+        "CN": "⚠️ HSC 无法读取音效文件"
+    },
+    "errSoundDelete": {
+        "CN": "⚠️ HSC 音效删除失败"
+    },
+    "errSoundLib": {
+        "CN": "⚠️ 本地音效库无法读取"
+    },
+    "errBackupWrite": {
+        "CN": "⚠️ HSC 本地设置备份写入失败（浏览器存储空间已满或被停用）"
+    },
+    "errSoundSave": {
+        "CN": "⚠️ HSC 音效设置无法保存（浏览器存储空间已满或被停用）"
+    },
+    "errLoadBlocked": {
+        "CN": "⚠️ HSC 设置读取异常，已暂停保存以保护原数据。请导入设置文件，或在确定放弃旧数据后“重置”。"
+    },
+    "errLoadCorrupt": {
+        "CN": "⚠️ HSC 有一份设置数据损坏，已改用另一份；原数据另存于浏览器 localStorage（HSC_settings_corrupt_…）。"
+    },
+    "errExport": {
+        "CN": "⚠️ HSC 设置导出失败：{msg}"
+    },
+    "errImport": {
+        "CN": "⚠️ HSC 设置导入失败：{msg}"
+    },
+    "errImportRead": {
+        "CN": "⚠️ HSC 无法读取导入文件"
+    },
+    "sndTrustAll": {
+        "CN": "⚠️ 一键允许全部（{n}）"
+    },
+    "sndTrustAllConfirm": {
+        "CN": "要允许以下 {n} 个音效网址吗？\n\n{list}\n\n播放时这些网站会看到你的 IP，请只允许信任的来源。"
+    },
     "editedYourText": {
         "CN": "📝 {who} 编辑了你的 HSC 催眠文本"
     },
@@ -696,7 +879,7 @@
         "CN": "允许导入设置的对象"
     },
     "importPermD": {
-        "CN": "名单内的人可导出、导入你的全部 HSC 设置（不能改开关与权限名单）。默认仅主人。"
+        "CN": "名单内的人可导出、导入你的 HSC 设置（不能改开关与权限名单；文本另需编辑权限）。默认仅主人。"
     },
     "importNoPerm": {
         "CN": "对方未允许你导入／导出设置"
@@ -723,7 +906,7 @@
         "CN": "📥 {who} 导入了你的 HSC 设置"
     },
     "exportD": {
-        "CN": "把设置下载为 JSON 文件（不含语言、音量与自行上传的音效）。"
+        "CN": "选择项目并下载为 JSON 文件（不含语言、音量与自行上传的音效）。"
     },
     "volume": {
         "CN": "HSC 音量：{n}%"
@@ -738,7 +921,7 @@
         "CN": "语言"
     },
     "importD": {
-        "CN": "从 JSON 档还原所有设置。"
+        "CN": "从 JSON 文件导入，可选择要导入的项目。"
     },
     "effectsHint": {
         "CN": "逐项开关 VOICE 触发时的各种效果，鼠标移到项目上可看说明。"

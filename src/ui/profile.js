@@ -456,7 +456,7 @@ import { displayName } from '../util/util.js';
         });
         const msg = document.createElement('div');
         msg.textContent = message;
-        msg.style.cssText = 'font-size:15px;margin-bottom:20px;line-height:1.6;white-space:pre-line';
+        msg.style.cssText = 'font-size:15px;margin-bottom:20px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere;max-height:55vh;overflow-y:auto';
         const row = document.createElement('div');
         row.style.cssText = 'display:flex;gap:14px;justify-content:center';
         const big = 'font-size:16px;padding:10px 28px;border-radius:8px;font-weight:600';

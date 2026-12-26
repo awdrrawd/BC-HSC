@@ -1,10 +1,11 @@
 import { transientEffects } from './lifecycle.js';
 import { notifyUser, printChat } from '../core/commands.js';
 import { CONFIG } from '../core/config.js';
+import { isSoundTrusted } from '../core/sound-trust.js';
 import { soundUrl, fetchAsset } from '../util/icons.js';
 import { EXT } from '../ui/preference.js';
 import { HSCDB, saveSettings } from '../core/storage.js';
-import { T } from '../util/util.js';
+import { ui } from '../expansion/i18n.js';
 import { warnOnce } from '../util/diag.js';
 
     // ════════════════════════════════════════
@@ -96,7 +97,7 @@ import { warnOnce } from '../util/diag.js';
                     // 延遲 3 秒，等玩家看完催眠特效再顯示
                     setTimeout(() => {
                         printChat(
-                            T('🔇 HSC 音源載入失敗，聲音效果暫時停用', '🔇 HSC sound load failed, audio disabled'),
+                            ui('errSoundLoad'),
                             10000  // 10 秒後消失
                         );
                     }, 3000);
@@ -108,12 +109,12 @@ import { warnOnce } from '../util/diag.js';
     // ── 通用音效解析 / 播放（支援 URL 與本機 idb:<id>）──
     function resolveSoundBuffer(entry) {
         return new Promise(resolve => {
-            if (!entry) return resolve(null);
+            if (!isSoundTrusted(entry)) return resolve(null);   // 未許可的網址不連線
             if (_soundBufferCache.has(entry)) return resolve(_soundBufferCache.get(entry));
             const ctx = _getAudioCtx();
             const load = entry.startsWith('idb:')
                 ? HSCDB.get('sounds', entry.slice(4)).then(rec => rec?.bytes ?? null)
-                : fetchAsset(entry).then(r => {
+                : fetchAsset(entry, { referrerPolicy: 'no-referrer' }).then(r => {
                     if (!r.ok) throw new Error(`HTTP ${r.status}`);
                     return r.arrayBuffer();
                 });
@@ -148,7 +149,7 @@ import { warnOnce } from '../util/diag.js';
     }
     // 播放某分類的隨機一個（hypno/climax/depth/voice）；無設定回傳 false
     function playSoundCategory(cat, vol = 0.8, useDefault = true) {
-        let list = ((CONFIG.sounds && CONFIG.sounds[cat]) || []).filter(Boolean);
+        let list = ((CONFIG.sounds && CONFIG.sounds[cat]) || []).filter(isSoundTrusted);   // 全部未許可時改用內建預設
         if (list.length === 0 && useDefault) list = SOUND_DEFAULTS[cat] || [];
         if (list.length === 0) return false;
         playSoundEntry(list[Math.floor(Math.random() * list.length)], vol);
@@ -166,7 +167,7 @@ import { warnOnce } from '../util/diag.js';
                 const id = 'snd_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
                 const name = f.name.replace(/\.[^.]+$/, '');   // 去副檔名當名稱
                 if (!await HSCDB.put('sounds', { id, name, bytes: r.result })) {
-                    notifyUser(T('⚠️ HSC 音效儲存失敗（本機儲存空間不足或無法使用）', '⚠️ HSC could not store the sound (local storage full or unavailable)'));
+                    notifyUser(ui('errSoundStore'));
                     return;   // 不可把格子指向不存在的紀錄
                 }
                 _sndNameCache[id] = name;
@@ -174,7 +175,7 @@ import { warnOnce } from '../util/diag.js';
                 saveSettings();
                 EXT._localLoaded = false;   // 讓音效庫重新載入顯示
             };
-            r.onerror = () => { warnOnce('sound:uploadRead', r.error); notifyUser(T('⚠️ HSC 無法讀取音效檔案', '⚠️ HSC could not read the sound file')); };
+            r.onerror = () => { warnOnce('sound:uploadRead', r.error); notifyUser(ui('errSoundRead')); };
             r.readAsArrayBuffer(f);
         };
         inp.click();
@@ -185,7 +186,7 @@ import { warnOnce } from '../util/diag.js';
     async function deleteLocalSound(id) {
         const ref = 'idb:' + id;
         if (!await HSCDB.delete('sounds', id)) {
-            notifyUser(T('⚠️ HSC 音效刪除失敗', '⚠️ HSC could not delete the sound'));
+            notifyUser(ui('errSoundDelete'));
             return;
         }
         for (const cat in CONFIG.sounds) {

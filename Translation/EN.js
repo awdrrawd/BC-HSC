@@ -26,6 +26,189 @@
     "importDone": {
         "EN": "📥 HSC settings imported"
     },
+    "xferExportTitle": {
+        "EN": "Export settings"
+    },
+    "xferImportTitle": {
+        "EN": "Import settings"
+    },
+    "xferImportRemoteTitle": {
+        "EN": "Import settings to {name}"
+    },
+    "exportJson": {
+        "EN": "Export to JSON"
+    },
+    "importBtn": {
+        "EN": "Import"
+    },
+    "noPermission": {
+        "EN": "No permission"
+    },
+    "secAbsent": {
+        "EN": "Not in this file"
+    },
+    "secNoEdit": {
+        "EN": "You cannot edit their texts"
+    },
+    "secPartialEdit": {
+        "EN": "Only texts you may edit will be imported"
+    },
+    "secOwnerOnly": {
+        "EN": "Switches and permission lists can only be changed by the owner"
+    },
+    "exportSoundNote": {
+        "EN": "Uploaded local sounds are not exported"
+    },
+    "resultTitle": {
+        "EN": "Import result"
+    },
+    "resOk": {
+        "EN": "✅ Success"
+    },
+    "resSkipped": {
+        "EN": "➖ Not selected, skipped"
+    },
+    "resAbsent": {
+        "EN": "➖ Not in file"
+    },
+    "resDenied": {
+        "EN": "⛔ No permission"
+    },
+    "resPartial": {
+        "EN": "⚠️ Partly imported"
+    },
+    "resFailed": {
+        "EN": "❌ Failed"
+    },
+    "resDeniedList": {
+        "EN": "No permission: {list}"
+    },
+    "resAdjusted": {
+        "EN": "{n} invalid value(s) were adjusted or ignored"
+    },
+    "resBadSound": {
+        "EN": "{n} sound URL(s) had an invalid format and were not imported"
+    },
+    "resPendingSound": {
+        "EN": "{n} sound URL(s) need to be allowed in Sound settings before they play (Allow all is available)"
+    },
+    "resNone": {
+        "EN": "Nothing was imported"
+    },
+    "sndTrustConfirm": {
+        "EN": "Allow this sound URL?\nSite: {host}\n{url}\n\nThe site will see your IP address when it plays. Only allow sources you trust."
+    },
+    "sndTrustHint": {
+        "EN": "⚠️ Sound URLs set by others are not allowed yet (muted until allowed)"
+    },
+    "panel_pinkFlash": {
+        "EN": "Pink Flash"
+    },
+    "panel_spiral": {
+        "EN": "Hypno Spiral"
+    },
+    "panel_waves": {
+        "EN": "Hypno Waves"
+    },
+    "panel_distort": {
+        "EN": "Distortion"
+    },
+    "panel_vignette": {
+        "EN": "Vignette"
+    },
+    "panel_danmaku": {
+        "EN": "Danmaku"
+    },
+    "panel_steam": {
+        "EN": "Steam FX"
+    },
+    "panel_expression": {
+        "EN": "Expression"
+    },
+    "panel_climax": {
+        "EN": "Climax FX"
+    },
+    "panel_sound": {
+        "EN": "Sound"
+    },
+    "panel_dualSound": {
+        "EN": "Dual Sound"
+    },
+    "panel_headshot": {
+        "EN": "Headshot"
+    },
+    "panel_openSettings": {
+        "EN": "Open settings"
+    },
+    "panel_allOn": {
+        "EN": "All On"
+    },
+    "panel_allOff": {
+        "EN": "All Off"
+    },
+    "panel_intensity": {
+        "EN": "Intensity"
+    },
+    "panel_testPh": {
+        "EN": "Test text…"
+    },
+    "panel_test": {
+        "EN": "▶ Test"
+    },
+    "panel_daily": {
+        "EN": "🌀 Daily"
+    },
+    "panel_hypno": {
+        "EN": "💫 Hypnotize"
+    },
+    "errOpenSettings": {
+        "EN": "Failed to open settings"
+    },
+    "errChatBox": {
+        "EN": "Chat box not found"
+    },
+    "errSoundLoad": {
+        "EN": "🔇 HSC sound load failed, audio disabled"
+    },
+    "errSoundStore": {
+        "EN": "⚠️ HSC could not store the sound (local storage full or unavailable)"
+    },
+    "errSoundRead": {
+        "EN": "⚠️ HSC could not read the sound file"
+    },
+    "errSoundDelete": {
+        "EN": "⚠️ HSC could not delete the sound"
+    },
+    "errSoundLib": {
+        "EN": "⚠️ Local sounds unreadable"
+    },
+    "errBackupWrite": {
+        "EN": "⚠️ HSC could not write the local settings backup (browser storage full or disabled)"
+    },
+    "errSoundSave": {
+        "EN": "⚠️ HSC could not save sound settings (browser storage full or disabled)"
+    },
+    "errLoadBlocked": {
+        "EN": "⚠️ HSC could not read your settings safely. Saving is paused to protect them. Import a settings file, or use Reset if you accept losing the old data."
+    },
+    "errLoadCorrupt": {
+        "EN": "⚠️ One copy of your HSC settings was unreadable; the other copy was loaded. The original is kept in localStorage (HSC_settings_corrupt_…)."
+    },
+    "errExport": {
+        "EN": "⚠️ HSC settings export failed: {msg}"
+    },
+    "errImport": {
+        "EN": "⚠️ HSC settings import failed: {msg}"
+    },
+    "errImportRead": {
+        "EN": "⚠️ HSC could not read the import file"
+    },
+    "sndTrustAll": {
+        "EN": "⚠️ Allow all ({n})"
+    },
+    "sndTrustAllConfirm": {
+        "EN": "Allow these {n} sound URLs?\n\n{list}\n\nThese sites will see your IP address when playing. Only allow sources you trust."
+    },
     "editedYourText": {
         "EN": "📝 {who} edited your HSC hypnosis text"
     },
@@ -696,7 +879,7 @@
         "EN": "Who may import settings"
     },
     "importPermD": {
-        "EN": "People listed here can export and import all of your HSC settings (not the on/off switch or permission lists). Owner only by default."
+        "EN": "People listed can export and import your HSC settings (not switches or permission lists; texts also need edit permission). Owner only by default."
     },
     "importNoPerm": {
         "EN": "You are not allowed to import or export their settings"
@@ -723,7 +906,7 @@
         "EN": "📥 {who} imported settings into your HSC"
     },
     "exportD": {
-        "EN": "Download settings as JSON (excludes language, volume and uploaded sounds)."
+        "EN": "Choose sections and download a JSON file (no language, volume or uploaded sounds)."
     },
     "volume": {
         "EN": "HSC volume: {n}%"
@@ -738,7 +921,7 @@
         "EN": "Language"
     },
     "importD": {
-        "EN": "Restore all settings from a JSON file."
+        "EN": "Import from a JSON file; choose which sections to apply."
     },
     "effectsHint": {
         "EN": "Toggle each VOICE-trigger effect; hover an item to see its description."

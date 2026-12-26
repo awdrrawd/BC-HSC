@@ -2,7 +2,7 @@ import { CONFIG, MOD_VER, PREF_ID } from './config.js';
 import { triggerClimaxEffect } from '../effects/climax.js';
 import { ui } from '../expansion/i18n.js';
 import { _panel, buildPanel, removePanel } from '../ui/panel.js';
-import { T, triggerVoiceEffect } from '../util/util.js';
+import { triggerVoiceEffect } from '../util/util.js';
 import { wake } from '../hypno/hypno.js';
 import { warnOnce } from '../util/diag.js';
 
@@ -98,7 +98,7 @@ import { warnOnce } from '../util/diag.js';
                 }
             } catch (e) {
                 console.warn('🐈‍⬛ [HSC] 開啟設定頁失敗:', e);
-                printChat('⚠️ ' + T('開啟設定頁失敗','Failed to open settings') + ': ' + e.message);
+                printChat('⚠️ ' + ui('errOpenSettings') + ': ' + e.message);
             }
             return true;
         }
@@ -118,7 +118,7 @@ import { warnOnce } from '../util/diag.js';
         if (sub === 'show') {
             const chatContainer = document.getElementById('TextAreaChatLog') ||
                   document.querySelector('.ChatLog');
-            if (!chatContainer) { printChat('⚠️ ' + T('找不到聊天框','Chat box not found')); return true; }
+            if (!chatContainer) { printChat('⚠️ ' + ui('errChatBox')); return true; }
             // 已開啟則關閉並重建（避免殘留舊面板而無法操作）
             if (_panel) removePanel();
             buildPanel(chatContainer);

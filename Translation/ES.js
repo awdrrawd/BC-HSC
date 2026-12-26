@@ -26,6 +26,189 @@
     "importDone": {
         "ES": "📥 Ajustes de HSC importados"
     },
+    "xferExportTitle": {
+        "ES": "Exportar ajustes"
+    },
+    "xferImportTitle": {
+        "ES": "Importar ajustes"
+    },
+    "xferImportRemoteTitle": {
+        "ES": "Importar ajustes a {name}"
+    },
+    "exportJson": {
+        "ES": "Exportar a JSON"
+    },
+    "importBtn": {
+        "ES": "Importar"
+    },
+    "noPermission": {
+        "ES": "Sin permiso"
+    },
+    "secAbsent": {
+        "ES": "No está en el archivo"
+    },
+    "secNoEdit": {
+        "ES": "No puedes editar sus textos"
+    },
+    "secPartialEdit": {
+        "ES": "Solo se importarán los textos que puedes editar"
+    },
+    "secOwnerOnly": {
+        "ES": "Los interruptores y listas de permisos solo los cambia su dueño"
+    },
+    "exportSoundNote": {
+        "ES": "Los sonidos subidos localmente no se exportan"
+    },
+    "resultTitle": {
+        "ES": "Resultado de la importación"
+    },
+    "resOk": {
+        "ES": "✅ Correcto"
+    },
+    "resSkipped": {
+        "ES": "➖ No seleccionado, omitido"
+    },
+    "resAbsent": {
+        "ES": "➖ No está en el archivo"
+    },
+    "resDenied": {
+        "ES": "⛔ Sin permiso"
+    },
+    "resPartial": {
+        "ES": "⚠️ Importado en parte"
+    },
+    "resFailed": {
+        "ES": "❌ Falló"
+    },
+    "resDeniedList": {
+        "ES": "Sin permiso: {list}"
+    },
+    "resAdjusted": {
+        "ES": "{n} valor(es) no válidos ajustados o ignorados"
+    },
+    "resBadSound": {
+        "ES": "{n} URL de sonido con formato no válido no se importaron"
+    },
+    "resPendingSound": {
+        "ES": "{n} URL de sonido deben permitirse en los ajustes de sonido (hay Permitir todo)"
+    },
+    "resNone": {
+        "ES": "No se importó nada"
+    },
+    "sndTrustConfirm": {
+        "ES": "¿Permitir esta URL de sonido?\nSitio: {host}\n{url}\n\nAl reproducirse, el sitio verá tu IP. Permite solo fuentes de confianza."
+    },
+    "sndTrustHint": {
+        "ES": "⚠️ Hay URL de sonido puestas por otros sin permitir (silenciadas hasta entonces)"
+    },
+    "panel_pinkFlash": {
+        "ES": "Halo rosa"
+    },
+    "panel_spiral": {
+        "ES": "Espiral"
+    },
+    "panel_waves": {
+        "ES": "Ondas"
+    },
+    "panel_distort": {
+        "ES": "Distorsión"
+    },
+    "panel_vignette": {
+        "ES": "Viñeta"
+    },
+    "panel_danmaku": {
+        "ES": "Texto flotante"
+    },
+    "panel_steam": {
+        "ES": "Vaho"
+    },
+    "panel_expression": {
+        "ES": "Expresión"
+    },
+    "panel_climax": {
+        "ES": "Efecto clímax"
+    },
+    "panel_sound": {
+        "ES": "Gemidos"
+    },
+    "panel_dualSound": {
+        "ES": "Sonido doble"
+    },
+    "panel_headshot": {
+        "ES": "Retrato"
+    },
+    "panel_openSettings": {
+        "ES": "Abrir ajustes"
+    },
+    "panel_allOn": {
+        "ES": "Todo sí"
+    },
+    "panel_allOff": {
+        "ES": "Todo no"
+    },
+    "panel_intensity": {
+        "ES": "Intensidad"
+    },
+    "panel_testPh": {
+        "ES": "Texto de prueba…"
+    },
+    "panel_test": {
+        "ES": "▶ Probar"
+    },
+    "panel_daily": {
+        "ES": "🌀 Diario"
+    },
+    "panel_hypno": {
+        "ES": "💫 Hipnotizar"
+    },
+    "errOpenSettings": {
+        "ES": "No se pudieron abrir los ajustes"
+    },
+    "errChatBox": {
+        "ES": "No se encontró el chat"
+    },
+    "errSoundLoad": {
+        "ES": "🔇 Error al cargar los sonidos de HSC, audio desactivado"
+    },
+    "errSoundStore": {
+        "ES": "⚠️ HSC no pudo guardar el sonido (almacenamiento lleno o no disponible)"
+    },
+    "errSoundRead": {
+        "ES": "⚠️ HSC no pudo leer el archivo de sonido"
+    },
+    "errSoundDelete": {
+        "ES": "⚠️ HSC no pudo borrar el sonido"
+    },
+    "errSoundLib": {
+        "ES": "⚠️ Sonidos locales ilegibles"
+    },
+    "errBackupWrite": {
+        "ES": "⚠️ HSC no pudo guardar la copia local (almacenamiento del navegador lleno o desactivado)"
+    },
+    "errSoundSave": {
+        "ES": "⚠️ HSC no pudo guardar los ajustes de sonido (almacenamiento lleno o desactivado)"
+    },
+    "errLoadBlocked": {
+        "ES": "⚠️ HSC no pudo leer tus ajustes. El guardado está en pausa para protegerlos. Importa un archivo o restablece si aceptas perder los datos antiguos."
+    },
+    "errLoadCorrupt": {
+        "ES": "⚠️ Una copia de tus ajustes HSC era ilegible; se cargó la otra. El original se conserva en localStorage (HSC_settings_corrupt_…)."
+    },
+    "errExport": {
+        "ES": "⚠️ Error al exportar los ajustes HSC: {msg}"
+    },
+    "errImport": {
+        "ES": "⚠️ Error al importar los ajustes HSC: {msg}"
+    },
+    "errImportRead": {
+        "ES": "⚠️ HSC no pudo leer el archivo a importar"
+    },
+    "sndTrustAll": {
+        "ES": "⚠️ Permitir todo ({n})"
+    },
+    "sndTrustAllConfirm": {
+        "ES": "¿Permitir estas {n} URL de sonido?\n\n{list}\n\nEstos sitios verán tu IP al reproducir. Permite solo fuentes de confianza."
+    },
     "editedYourText": {
         "ES": "📝 {who} editó tu texto de hipnosis de HSC"
     },
@@ -696,7 +879,7 @@
         "ES": "Quién puede importar ajustes"
     },
     "importPermD": {
-        "ES": "Las personas de la lista pueden exportar e importar todos tus ajustes de HSC (no el interruptor ni las listas de permisos). Por defecto, solo tu propietario."
+        "ES": "Las personas de la lista pueden exportar e importar tus ajustes HSC (no interruptores ni listas; los textos requieren además permiso de edición). Por defecto solo el dueño."
     },
     "importNoPerm": {
         "ES": "No tienes permiso para importar o exportar sus ajustes"
@@ -723,7 +906,7 @@
         "ES": "📥 {who} importó ajustes en tu HSC"
     },
     "exportD": {
-        "ES": "Descargar los ajustes en JSON (sin idioma, volumen ni sonidos subidos)."
+        "ES": "Elige secciones y descarga un JSON (sin idioma, volumen ni sonidos subidos)."
     },
     "volume": {
         "ES": "Volumen de HSC: {n}%"
@@ -738,7 +921,7 @@
         "ES": "Idioma"
     },
     "importD": {
-        "ES": "Restaura todos los ajustes desde un archivo JSON."
+        "ES": "Importar desde un JSON eligiendo las secciones."
     },
     "effectsHint": {
         "ES": "Activa cada efecto disparado por VOICE; pasa el cursor para ver su descripción."

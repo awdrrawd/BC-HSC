@@ -26,6 +26,189 @@
     "importDone": {
         "TW": "📥 HSC 設定已匯入"
     },
+    "xferExportTitle": {
+        "TW": "匯出設定"
+    },
+    "xferImportTitle": {
+        "TW": "匯入設定"
+    },
+    "xferImportRemoteTitle": {
+        "TW": "匯入設定給 {name}"
+    },
+    "exportJson": {
+        "TW": "匯出至 JSON"
+    },
+    "importBtn": {
+        "TW": "匯入"
+    },
+    "noPermission": {
+        "TW": "你沒有權限"
+    },
+    "secAbsent": {
+        "TW": "檔案中沒有此項目"
+    },
+    "secNoEdit": {
+        "TW": "你沒有文本編輯權限"
+    },
+    "secPartialEdit": {
+        "TW": "只會匯入你有編輯權限的文本"
+    },
+    "secOwnerOnly": {
+        "TW": "開關與權限名單只能由本人修改"
+    },
+    "exportSoundNote": {
+        "TW": "本機上傳的音效不會匯出"
+    },
+    "resultTitle": {
+        "TW": "匯入結果"
+    },
+    "resOk": {
+        "TW": "✅ 成功"
+    },
+    "resSkipped": {
+        "TW": "➖ 未選擇，已略過"
+    },
+    "resAbsent": {
+        "TW": "➖ 檔案中沒有"
+    },
+    "resDenied": {
+        "TW": "⛔ 沒有權限"
+    },
+    "resPartial": {
+        "TW": "⚠️ 部分成功"
+    },
+    "resFailed": {
+        "TW": "❌ 失敗"
+    },
+    "resDeniedList": {
+        "TW": "沒有權限：{list}"
+    },
+    "resAdjusted": {
+        "TW": "{n} 項內容不合格，已修正或忽略"
+    },
+    "resBadSound": {
+        "TW": "{n} 個音效網址格式不符，未匯入"
+    },
+    "resPendingSound": {
+        "TW": "{n} 個音效網址需到音效設定允許後才會播放（可一鍵允許全部）"
+    },
+    "resNone": {
+        "TW": "沒有任何項目被匯入"
+    },
+    "sndTrustConfirm": {
+        "TW": "要允許這個音效網址嗎？\n網站：{host}\n{url}\n\n播放時該網站會看到你的 IP，請只允許信任的來源。"
+    },
+    "sndTrustHint": {
+        "TW": "⚠️ 有別人套用、尚未允許的音效網址（允許前不播放）"
+    },
+    "panel_pinkFlash": {
+        "TW": "粉紅暈染"
+    },
+    "panel_spiral": {
+        "TW": "催眠螺旋"
+    },
+    "panel_waves": {
+        "TW": "同心電波"
+    },
+    "panel_distort": {
+        "TW": "畫面扭曲"
+    },
+    "panel_vignette": {
+        "TW": "邊緣暗角"
+    },
+    "panel_danmaku": {
+        "TW": "彈幕文字"
+    },
+    "panel_steam": {
+        "TW": "喘氣白霧"
+    },
+    "panel_expression": {
+        "TW": "表情切換"
+    },
+    "panel_climax": {
+        "TW": "高潮特效"
+    },
+    "panel_sound": {
+        "TW": "喘息聲音"
+    },
+    "panel_dualSound": {
+        "TW": "雙重音效"
+    },
+    "panel_headshot": {
+        "TW": "中央頭像"
+    },
+    "panel_openSettings": {
+        "TW": "開啟設定頁"
+    },
+    "panel_allOn": {
+        "TW": "全開"
+    },
+    "panel_allOff": {
+        "TW": "全關"
+    },
+    "panel_intensity": {
+        "TW": "強度"
+    },
+    "panel_testPh": {
+        "TW": "測試文字…"
+    },
+    "panel_test": {
+        "TW": "▶ 測試"
+    },
+    "panel_daily": {
+        "TW": "🌀 日常"
+    },
+    "panel_hypno": {
+        "TW": "💫 催眠"
+    },
+    "errOpenSettings": {
+        "TW": "開啟設定頁失敗"
+    },
+    "errChatBox": {
+        "TW": "找不到聊天框"
+    },
+    "errSoundLoad": {
+        "TW": "🔇 HSC 音源載入失敗，聲音效果暫時停用"
+    },
+    "errSoundStore": {
+        "TW": "⚠️ HSC 音效儲存失敗（本機儲存空間不足或無法使用）"
+    },
+    "errSoundRead": {
+        "TW": "⚠️ HSC 無法讀取音效檔案"
+    },
+    "errSoundDelete": {
+        "TW": "⚠️ HSC 音效刪除失敗"
+    },
+    "errSoundLib": {
+        "TW": "⚠️ 本機音效庫無法讀取"
+    },
+    "errBackupWrite": {
+        "TW": "⚠️ HSC 本機設定備份寫入失敗（瀏覽器儲存空間已滿或被停用）"
+    },
+    "errSoundSave": {
+        "TW": "⚠️ HSC 音效設定無法保存（瀏覽器儲存空間已滿或被停用）"
+    },
+    "errLoadBlocked": {
+        "TW": "⚠️ HSC 設定讀取異常，已暫停儲存以保護原資料。請匯入設定檔，或在確定放棄舊資料後「重設」。"
+    },
+    "errLoadCorrupt": {
+        "TW": "⚠️ HSC 有一份設定資料毀損，已改用另一份；原資料另存於瀏覽器 localStorage（HSC_settings_corrupt_…）。"
+    },
+    "errExport": {
+        "TW": "⚠️ HSC 設定匯出失敗：{msg}"
+    },
+    "errImport": {
+        "TW": "⚠️ HSC 設定匯入失敗：{msg}"
+    },
+    "errImportRead": {
+        "TW": "⚠️ HSC 無法讀取匯入檔案"
+    },
+    "sndTrustAll": {
+        "TW": "⚠️ 一鍵允許全部（{n}）"
+    },
+    "sndTrustAllConfirm": {
+        "TW": "要允許以下 {n} 個音效網址嗎？\n\n{list}\n\n播放時這些網站會看到你的 IP，請只允許信任的來源。"
+    },
     "editedYourText": {
         "TW": "📝 {who} 編輯了你的 HSC 催眠文本"
     },
@@ -696,7 +879,7 @@
         "TW": "允許匯入設定的對象"
     },
     "importPermD": {
-        "TW": "名單內的人可匯出、匯入你的全部 HSC 設定（不能改開關與權限名單）。預設僅主人。"
+        "TW": "名單內的人可匯出、匯入你的 HSC 設定（不能改開關與權限名單；文本另需編輯權限）。預設僅主人。"
     },
     "importNoPerm": {
         "TW": "對方未允許你匯入／匯出設定"
@@ -723,7 +906,7 @@
         "TW": "📥 {who} 匯入了你的 HSC 設定"
     },
     "exportD": {
-        "TW": "把設定下載為 JSON 檔（不含語言、音量與自行上傳的音效）。"
+        "TW": "選擇項目並下載為 JSON 檔（不含語言、音量與自行上傳的音效）。"
     },
     "volume": {
         "TW": "HSC 音量：{n}%"
@@ -738,7 +921,7 @@
         "TW": "語言"
     },
     "importD": {
-        "TW": "從 JSON 檔還原所有設定。"
+        "TW": "從 JSON 檔匯入，可選擇要匯入的項目。"
     },
     "effectsHint": {
         "TW": "逐項開關 VOICE 觸發時的各種效果，滑鼠移到項目上可看說明。"

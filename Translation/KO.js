@@ -26,6 +26,189 @@
     "importDone": {
         "KO": "📥 HSC 설정을 가져왔습니다"
     },
+    "xferExportTitle": {
+        "KO": "설정 내보내기"
+    },
+    "xferImportTitle": {
+        "KO": "설정 가져오기"
+    },
+    "xferImportRemoteTitle": {
+        "KO": "{name}에게 설정 가져오기"
+    },
+    "exportJson": {
+        "KO": "JSON으로 내보내기"
+    },
+    "importBtn": {
+        "KO": "가져오기"
+    },
+    "noPermission": {
+        "KO": "권한이 없습니다"
+    },
+    "secAbsent": {
+        "KO": "파일에 없는 항목"
+    },
+    "secNoEdit": {
+        "KO": "텍스트 편집 권한이 없습니다"
+    },
+    "secPartialEdit": {
+        "KO": "편집 권한이 있는 텍스트만 가져옵니다"
+    },
+    "secOwnerOnly": {
+        "KO": "스위치와 권한 목록은 본인만 바꿀 수 있습니다"
+    },
+    "exportSoundNote": {
+        "KO": "기기에 업로드한 효과음은 내보내지 않습니다"
+    },
+    "resultTitle": {
+        "KO": "가져오기 결과"
+    },
+    "resOk": {
+        "KO": "✅ 성공"
+    },
+    "resSkipped": {
+        "KO": "➖ 선택 안 함, 건너뜀"
+    },
+    "resAbsent": {
+        "KO": "➖ 파일에 없음"
+    },
+    "resDenied": {
+        "KO": "⛔ 권한 없음"
+    },
+    "resPartial": {
+        "KO": "⚠️ 일부 성공"
+    },
+    "resFailed": {
+        "KO": "❌ 실패"
+    },
+    "resDeniedList": {
+        "KO": "권한 없음: {list}"
+    },
+    "resAdjusted": {
+        "KO": "잘못된 값 {n}개를 수정하거나 무시했습니다"
+    },
+    "resBadSound": {
+        "KO": "형식이 잘못된 효과음 URL {n}개는 가져오지 않았습니다"
+    },
+    "resPendingSound": {
+        "KO": "음향 URL {n}개는 효과음 설정에서 허용해야 재생됩니다(모두 허용 가능)"
+    },
+    "resNone": {
+        "KO": "가져온 항목이 없습니다"
+    },
+    "sndTrustConfirm": {
+        "KO": "이 효과음 URL을 허용할까요?\n사이트: {host}\n{url}\n\n재생 시 해당 사이트가 IP 주소를 알 수 있습니다. 신뢰하는 출처만 허용하세요."
+    },
+    "sndTrustHint": {
+        "KO": "⚠️ 다른 사람이 적용한 미허용 음향 URL이 있습니다(허용 전에는 재생 안 함)"
+    },
+    "panel_pinkFlash": {
+        "KO": "핑크 번짐"
+    },
+    "panel_spiral": {
+        "KO": "최면 나선"
+    },
+    "panel_waves": {
+        "KO": "동심 전파"
+    },
+    "panel_distort": {
+        "KO": "화면 왜곡"
+    },
+    "panel_vignette": {
+        "KO": "비네트"
+    },
+    "panel_danmaku": {
+        "KO": "탄막 글자"
+    },
+    "panel_steam": {
+        "KO": "숨결 김"
+    },
+    "panel_expression": {
+        "KO": "표정 전환"
+    },
+    "panel_climax": {
+        "KO": "절정 효과"
+    },
+    "panel_sound": {
+        "KO": "숨소리"
+    },
+    "panel_dualSound": {
+        "KO": "이중 음향"
+    },
+    "panel_headshot": {
+        "KO": "중앙 초상"
+    },
+    "panel_openSettings": {
+        "KO": "설정 열기"
+    },
+    "panel_allOn": {
+        "KO": "모두 켜기"
+    },
+    "panel_allOff": {
+        "KO": "모두 끄기"
+    },
+    "panel_intensity": {
+        "KO": "강도"
+    },
+    "panel_testPh": {
+        "KO": "테스트 문구…"
+    },
+    "panel_test": {
+        "KO": "▶ 테스트"
+    },
+    "panel_daily": {
+        "KO": "🌀 일상"
+    },
+    "panel_hypno": {
+        "KO": "💫 최면"
+    },
+    "errOpenSettings": {
+        "KO": "설정을 열지 못했습니다"
+    },
+    "errChatBox": {
+        "KO": "채팅창을 찾을 수 없습니다"
+    },
+    "errSoundLoad": {
+        "KO": "🔇 HSC 음원을 불러오지 못해 소리를 일시 중지합니다"
+    },
+    "errSoundStore": {
+        "KO": "⚠️ HSC 효과음을 저장하지 못했습니다(저장 공간 부족 또는 사용 불가)"
+    },
+    "errSoundRead": {
+        "KO": "⚠️ HSC 음향 파일을 읽을 수 없습니다"
+    },
+    "errSoundDelete": {
+        "KO": "⚠️ HSC 효과음을 삭제하지 못했습니다"
+    },
+    "errSoundLib": {
+        "KO": "⚠️ 로컬 음향을 읽을 수 없음"
+    },
+    "errBackupWrite": {
+        "KO": "⚠️ HSC 로컬 설정 백업을 저장하지 못했습니다(브라우저 저장 공간이 가득 찼거나 꺼짐)"
+    },
+    "errSoundSave": {
+        "KO": "⚠️ HSC 음향 설정을 저장하지 못했습니다(브라우저 저장 공간이 가득 찼거나 꺼짐)"
+    },
+    "errLoadBlocked": {
+        "KO": "⚠️ HSC 설정을 읽는 데 문제가 있어 원본 보호를 위해 저장을 중지했습니다. 설정 파일을 가져오거나, 기존 데이터를 버려도 되면 초기화하세요."
+    },
+    "errLoadCorrupt": {
+        "KO": "⚠️ HSC 설정 사본 하나가 손상되어 다른 사본을 불러왔습니다. 원본은 localStorage(HSC_settings_corrupt_…)에 보관됩니다."
+    },
+    "errExport": {
+        "KO": "⚠️ HSC 설정 내보내기 실패: {msg}"
+    },
+    "errImport": {
+        "KO": "⚠️ HSC 설정 가져오기 실패: {msg}"
+    },
+    "errImportRead": {
+        "KO": "⚠️ HSC 가져올 파일을 읽을 수 없습니다"
+    },
+    "sndTrustAll": {
+        "KO": "⚠️ 모두 허용({n})"
+    },
+    "sndTrustAllConfirm": {
+        "KO": "다음 음향 URL {n}개를 허용할까요?\n\n{list}\n\n재생 시 해당 사이트에 IP가 노출됩니다. 신뢰하는 출처만 허용하세요."
+    },
     "editedYourText": {
         "KO": "📝 {who} 님이 당신의 HSC 최면 텍스트를 편집했습니다"
     },
@@ -696,7 +879,7 @@
         "KO": "설정 가져오기를 허용할 대상"
     },
     "importPermD": {
-        "KO": "목록의 사람은 내 HSC 설정 전체를 내보내고 가져올 수 있습니다(켜기/끄기와 권한 목록은 변경 불가). 기본값은 주인만."
+        "KO": "목록의 사람은 HSC 설정을 내보내고 가져올 수 있습니다 (스위치·권한 목록 제외, 텍스트는 편집 권한 필요). 기본값은 주인만."
     },
     "importNoPerm": {
         "KO": "상대의 설정을 가져오거나 내보낼 권한이 없습니다"
@@ -723,7 +906,7 @@
         "KO": "📥 {who}이(가) 내 HSC 설정을 가져왔습니다"
     },
     "exportD": {
-        "KO": "설정을 JSON으로 저장합니다(언어, 음량, 업로드한 소리 제외)."
+        "KO": "항목을 골라 JSON 파일로 내려받습니다 (언어, 음량, 업로드한 효과음 제외)."
     },
     "volume": {
         "KO": "HSC 음량: {n}%"
@@ -738,7 +921,7 @@
         "KO": "언어"
     },
     "importD": {
-        "KO": "JSON 파일에서 모든 설정을 복원합니다."
+        "KO": "JSON 파일에서 원하는 항목만 가져옵니다."
     },
     "effectsHint": {
         "KO": "VOICE 발동 시 각종 효과를 항목별로 켜고 끌 수 있습니다. 항목에 마우스를 올리면 설명이 표시됩니다."

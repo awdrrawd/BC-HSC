@@ -9,10 +9,11 @@ import { clickHeaderControls, closeHeaderPopup, drawHeaderControls } from './hea
 import { WL_TOKENS } from './panel.js';
 import { SOUND_DEFAULTS, SOUND_PRESETS, _sndNameCache, deleteLocalSound, playSoundEntry, uploadSoundFile } from '../effects/sound.js';
 import { hscConfirm } from './profile.js';
+import { countUntrusted, isSoundTrusted, listUntrusted, trustSounds } from '../core/sound-trust.js';
+import { closeTransferDialog } from './transfer-dialog.js';
 import { HSCDB, publishSharedSettings, saveSettings } from '../core/storage.js';
 import { HSC_Z } from '../util/zlayers.js';
 import { warnOnce } from '../util/diag.js';
-import { T } from '../util/util.js';
 import { waitUntil } from '../util/wait.js';
 import { getMainCanvasEl } from '../util/geometry.js';
 import { toLines } from '../util/text.js';
@@ -106,9 +107,10 @@ import { toLines } from '../util/text.js';
         exit() { this.hoverDesc = ''; this._cleanup(); },
         _cleanup() {
             closeHeaderPopup();
+            closeTransferDialog();
             this._clearExprPreview();
             this._unbindCanvasEvents();
-            for (const id in this._inputs) { try { this._inputs[id].remove(); } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ } }
+            for (const id in this._inputs) { try { this._inputs[id]._hscCommit?.(); this._inputs[id].remove(); } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ } }
             this._inputs = {};
             this._drag = null;
             if (this._demoEl) { try { this._demoEl.remove(); } catch { /* silent-ok: DOM 收尾，元素可能已移除 */ } this._demoEl = null; this._demoCur = ''; }
@@ -235,7 +237,8 @@ import { toLines } from '../util/text.js';
             const TABP = Math.min(80, Math.floor(660 / Math.max(1, tabs.length)));
             tabs.forEach((tab, i) => {
                 const y = 285 + i * TABP;
-                DrawButton(100, y, 300, 50, tab.label(),
+                const warn = !remote && tab.key === 'sounds' && countUntrusted(CONFIG.sounds) ? ' ⚠️' : '';
+                DrawButton(100, y, 300, 50, tab.label() + warn,
                            this.activeTab === tab.key ? '#8E44A1' : 'White', '', '', false);
             });
 
@@ -624,9 +627,11 @@ import { toLines } from '../util/text.js';
                         this.scroll = Math.max(0, Math.min(this._maxScroll, this.scroll + (ev.deltaY > 0 ? 60 : -60)));
                     }
                 }, { passive: false });
-                el.addEventListener('input',  () => { if (opts.onChange) opts.onChange(el.value); });
-                el.addEventListener('change', () => { if (opts.onChange) opts.onChange(el.value); });
-                el.addEventListener('blur',   () => { if (opts.onChange) opts.onChange(el.value); });
+                // onCommit：只在使用者實際改過內容、且輸入完成時呼叫一次
+                el._hscCommit = () => { if (el._hscDirty) { el._hscDirty = false; opts.onCommit?.(el.value); } };
+                el.addEventListener('input',  () => { el._hscDirty = true; if (opts.onChange) opts.onChange(el.value); });
+                el.addEventListener('change', () => { if (opts.onChange) opts.onChange(el.value); el._hscCommit(); });
+                el.addEventListener('blur',   () => { if (opts.onChange) opts.onChange(el.value); el._hscCommit(); });
                 document.body.appendChild(el);
                 this._inputs[id] = el;
             }
@@ -1074,6 +1079,16 @@ import { toLines } from '../util/text.js';
             // [cat, 標籤 i18n key, 最大數]
             return [['hypno', 'sndCat_hypno', 5], ['voice', 'sndCat_voice', 3], ['climax', 'sndCat_climax', 5], ['depth', 'sndCat_depth', 3]];
         },
+        // 顯示完整網址讓使用者自行檢查，確認後才加入本機許可名單
+        _askTrustSound(url, then) {
+            let host = url;
+            try { host = new URL(url, location.href).host; } catch { /* silent-ok: 無法解析時直接顯示原字串 */ }
+            hscConfirm(ui('sndTrustConfirm', { host, url }), () => { trustSounds([url]); then?.(); });
+        },
+        // 一鍵許可：只放行視窗上列出的這些網址（確認期間新增的不算）
+        _askTrustAll(urls) {
+            hscConfirm(ui('sndTrustAllConfirm', { n: urls.length, list: urls.join('\n') }), () => trustSounds(urls));
+        },
         // ════════ 音效設定 ════════
         _run_sounds() {
             const flow = this._layout();
@@ -1087,6 +1102,15 @@ import { toLines } from '../util/text.js';
             const S_PLAY_X  = S_CLR_X   - 44;    // ▶   1142
             const S_UP_X    = S_PLAY_X  - 62;    // 上傳 1080
             const FIELD_W   = S_UP_X - 20 - LX;  // 輸入框寬（到上傳前留 20）= 480
+            // 本人正在輸入的內容不算待許可
+            const typing = Object.entries(this._inputs).find(([id, el]) =>
+                id.startsWith('hsc-snd-') && el === document.activeElement && el._hscDirty)?.[1].value.trim();
+            const held = listUntrusted(CONFIG.sounds).filter(url => url !== typing);
+            if (held.length) {
+                this.sep(flow.row(), ui('sndTrustHint'));
+                this.btn(LX, flow.block(PREF_LAYOUT.rowHeight), FIELD_W, ROW_HEIGHT, ui('sndTrustAll', { n: held.length }), '#e0a020', null,
+                    () => this._askTrustAll(held));
+            }
             this._soundCats().forEach(([cat, lbKey, max]) => {
                 const lb = ui(lbKey);
                 this.sep(flow.row(PREF_LAYOUT.rowHeight, PREF_LAYOUT.sectionGap), `── ${ui('sndSlotHead', { name: lb, max })} ──`);
@@ -1096,6 +1120,8 @@ import { toLines } from '../util/text.js';
                     const def   = (DEFAULTS[cat] || [])[i] || '';
                     const isIdb = entry.startsWith('idb:');
                     const rowY = flow.block(PREF_LAYOUT.rowHeight);
+                    const pending = !!entry && entry !== typing && !isSoundTrusted(entry);
+                    const fieldW = pending ? FIELD_W - 50 : FIELD_W;   // 讓出 ⚠️ 按鈕的位置
                     const p2 = MainCanvas.textAlign; MainCanvas.textAlign = 'left';
                     DrawTextFit(lb + (i + 1), CONTENT_X, this._y(rowY + ROW_HEIGHT / 2), 70, 'Black', '');
                     MainCanvas.textAlign = p2;
@@ -1106,13 +1132,21 @@ import { toLines } from '../util/text.js';
                         MainCanvas.textAlign = p3;
                     } else {
                         const ph = def ? ui('sndDefaultPh', { file: def.split('/').pop() }) : ui('sndUnsetPh');
-                        this.input('hsc-snd-' + cat + i, LX, rowY, FIELD_W, ROW_HEIGHT, entry,
-                            { placeholder: ph, onChange: v => { CONFIG.sounds[cat][i] = v.trim(); saveSettings(); } });
+                        this.input('hsc-snd-' + cat + i, LX, rowY, fieldW, ROW_HEIGHT, entry,
+                            { placeholder: ph, onChange: v => { CONFIG.sounds[cat][i] = v.trim(); saveSettings(); },
+                              onCommit: v => trustSounds([v.trim()]) });   // 本人輸入的網址不需許可
                     }
+                    if (pending) this.btn(LX + fieldW + 6, rowY, 44, ROW_HEIGHT, '⚠️', '#e0a020', ui('sndTrustHint'),
+                        () => this._askTrustSound(entry));
                     this.btn(S_UP_X, rowY, 58, ROW_HEIGHT, ui('upload'), '#8E44A1', null,
                         () => uploadSoundFile(cat, i));
                     this.btn(S_PLAY_X, rowY, 40, ROW_HEIGHT, '▶', '#2d5a5a', null,
-                        () => { const e = entry || def; if (e) playSoundEntry(e, 0.9, true); });
+                        () => {
+                            const e = entry || def;
+                            if (!e) return;
+                            if (isSoundTrusted(e)) playSoundEntry(e, 0.9, true);
+                            else this._askTrustSound(e, () => playSoundEntry(e, 0.9, true));
+                        });
                     this.btn(S_CLR_X, rowY, 40, ROW_HEIGHT, '✕', '#872626', null,
                         () => { CONFIG.sounds[cat][i] = ''; saveSettings(); });
                     const picked = this._sndPick && this._sndPick.cat === cat && this._sndPick.i === i;
@@ -1143,7 +1177,7 @@ import { toLines } from '../util/text.js';
                 groups.push(['local', ui('snd_local'), this._localSnd.map(r => ({ entry: 'idb:' + r.id, name: r.name }))]);
 
             if (this._localSndError)
-                groups.push(['local', T('⚠️ 本機音效庫無法讀取', '⚠️ Local sounds unreadable'), []]);
+                groups.push(['local', ui('errSoundLib'), []]);
 
             // 清單視窗（可卷動；比原本短 20px）
             const LX = 1368, LW = 484, LY0 = 256, LBOT = 818, ROW = 38, HEAD = 30;

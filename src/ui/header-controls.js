@@ -5,6 +5,8 @@
 import { CONFIG, makeDefaultConfig } from '../core/config.js';
 import { applySettings, exportSettings, importSettings, saveSettings } from '../core/storage.js';
 import { importToRemote, requestRemoteExport } from '../core/remote-settings.js';
+import { TEXT_PERMS } from '../core/settings-data.js';
+import { showSectionDialog } from './transfer-dialog.js';
 import { hscConfirm } from './profile.js';
 import { applyVolume } from '../effects/sound.js';
 import { HSC_LANGS, HSC_LANG_NAMES, HSC_LANG_FLAGS, ensureLang, hscLang, ui } from '../expansion/i18n.js';
@@ -77,8 +79,7 @@ function drawLanguageFlag(ctx, [x, y]) {
 const BUTTONS = {
     lang:   { width: 260, tip: () => ui('language'), draw: drawLanguageFlag, build: el => buildLanguages(el) },
     volume: { width: 320, tip: volumeLabel, draw: drawVolumeIcon, build: el => buildVolume(el) },
-    data:   { width: 260, tip: () => ui('dataMenu'), draw: drawDataIcon, build: (el, remote) => buildData(el, remote),
-              disabled: remote => !!remote && !remote.canImport },
+    data:   { width: 260, tip: () => ui('dataMenu'), draw: drawDataIcon, build: (el, remote) => buildData(el, remote) },
 };
 function layout(remote) {
     return (remote ? ['data'] : ['lang', 'volume', 'data']).map((kind, i) =>
@@ -88,9 +89,7 @@ function layout(remote) {
 export function drawHeaderControls(remote = null) {
     applyVolume();   // 匯入設定／恢復預設後，播放中的音效也跟著更新
     for (const b of layout(remote)) {
-        const disabled = !!b.disabled?.(remote);
-        const tip = disabled ? ui('importNoPerm') : popup ? '' : b.tip();
-        DrawButton(...b.rect, '', disabled ? '#888' : 'White', '', tip, disabled);
+        DrawButton(...b.rect, '', 'White', '', popup ? '' : b.tip());
         b.draw(MainCanvas, b.rect);
     }
 }
@@ -98,7 +97,7 @@ export function drawHeaderControls(remote = null) {
 export function clickHeaderControls(remote = null) {
     const b = layout(remote).find(item => MouseIn(...item.rect));
     if (!b) return false;
-    if (!b.disabled?.(remote)) togglePopup(b.kind, b.rect, b.width, el => b.build(el, remote));
+    togglePopup(b.kind, b.rect, b.width, el => b.build(el, remote));
     return true;
 }
 
@@ -165,18 +164,37 @@ function popupButton(text) {
     return b;
 }
 
+const editableTexts = remote => new Set(Object.entries(TEXT_PERMS)
+    .filter(([, cat]) => remote.cats?.some(c => c.key === cat && c.editable))
+    .map(([key]) => key));
+
+function showExportDialog() {
+    showSectionDialog({
+        title: ui('xferExportTitle'), confirmLabel: ui('exportJson'),
+        notes: { sounds: ui('exportSoundNote') },
+        onConfirm: exportSettings,
+    });
+}
+
 function buildData(el, remote) {
     const num = Number(remote?.C?.MemberNumber);
     const items = remote
         ? [['export', 'exportD', () => requestRemoteExport(num)],
-           ['import', 'importD', () => importToRemote(num, remote.name)]]
-        : [['export', 'exportD', exportSettings],
+           ['import', 'importD', () => importToRemote(num, remote.name, editableTexts(remote))]]
+        : [['export', 'exportD', showExportDialog],
            ['import', 'importD', importSettings],
            ['resetAll', 'resetAllD', () => hscConfirm(ui('confirmResetAll'), () => applySettings(makeDefaultConfig()))]];
     for (const [label, desc, run] of items) {
         const row = popupButton(ui(label));
         row.title = ui(desc);
         row.addEventListener('click', () => { closeHeaderPopup(); run(); });
+        // 對方未開放匯入權限：按鈕照樣顯示，但反灰並註明
+        if (remote && !remote.canImport) {
+            row.disabled = true;
+            row.textContent = `${ui(label)}（${ui('noPermission')}）`;
+            row.title = ui('importNoPerm');
+            Object.assign(row.style, { color: '#999', cursor: 'not-allowed' });
+        }
         el.appendChild(row);
     }
 }
