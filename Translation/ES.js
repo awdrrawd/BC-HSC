@@ -173,6 +173,48 @@
     "errSoundStore": {
         "ES": "⚠️ HSC no pudo guardar el sonido (almacenamiento lleno o no disponible)"
     },
+    "sndCheckFail": {
+        "ES": "⚠️ No se puede reproducir el sonido ({reason}): {url}"
+    },
+    "sndReasonType": {
+        "ES": "formato de audio no compatible"
+    },
+    "sndReasonMismatch": {
+        "ES": "la extensión no coincide con el contenido"
+    },
+    "sndReasonSize": {
+        "ES": "supera los 5 MB"
+    },
+    "sndReasonNetwork": {
+        "ES": "la descarga falló; revisa la URL y si el sitio permite el acceso desde otros orígenes"
+    },
+    "sndImportWarn": {
+        "ES": "⚠️ Advertencia de seguridad\nLas URL de sonido importadas pueden venir de otra persona. Al reproducirlas, el sitio puede ver tu IP.\nDespués de importar, revisa las URL en «Sonidos» y permítelas tú.\n¿Importar los sonidos?"
+    },
+    "sndRemoteWarn": {
+        "ES": "⚠️ Los sonidos solo se aplican si la otra persona acepta.\nLos demás elementos seleccionados se aplican de inmediato; no necesitas esperar."
+    },
+    "agree": {
+        "ES": "Aceptar"
+    },
+    "decline": {
+        "ES": "Rechazar"
+    },
+    "sndOffer": {
+        "ES": "{who} quiere configurar tus sonidos:\n{list}\nEstos sitios pueden ver tu IP al reproducirlos.\nDespués de aceptar, revisa las URL en «Sonidos» y permítelas tú; las no permitidas no se reproducirán."
+    },
+    "sndOfferDone": {
+        "ES": "✅ Se aplicó la configuración de sonido de {who}"
+    },
+    "sndOfferDenied": {
+        "ES": "Rechazaste la configuración de sonido de {who}; tus sonidos no cambian"
+    },
+    "sndOfferGone": {
+        "ES": "Esta solicitud de sonido caducó o no se puede aplicar"
+    },
+    "resAwait": {
+        "ES": "Esperando aceptación"
+    },
     "errSoundRead": {
         "ES": "⚠️ HSC no pudo leer el archivo de sonido"
     },

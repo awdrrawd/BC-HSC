@@ -173,6 +173,48 @@
     "errSoundStore": {
         "CN": "⚠️ HSC 音效保存失败（本地存储空间不足或无法使用）"
     },
+    "sndCheckFail": {
+        "CN": "⚠️ 音效无法播放（{reason}）：{url}"
+    },
+    "sndReasonType": {
+        "CN": "不是支持的音频格式"
+    },
+    "sndReasonMismatch": {
+        "CN": "扩展名与实际格式不符"
+    },
+    "sndReasonSize": {
+        "CN": "超过 5 MB"
+    },
+    "sndReasonNetwork": {
+        "CN": "无法下载，请检查网址或该网站是否允许跨站读取"
+    },
+    "sndImportWarn": {
+        "CN": "⚠️ 安全警告\n导入的音效网址可能来自别人分享的设置。播放时，网址所在的网站可能看到你的 IP。\n导入后请到“音效设置”检查网址，确认安全再自行允许。\n要导入音效吗？"
+    },
+    "sndRemoteWarn": {
+        "CN": "⚠️ 音效需要对方同意才会应用。\n其他勾选的项目会直接应用，你不需要等待对方回复。"
+    },
+    "agree": {
+        "CN": "同意"
+    },
+    "decline": {
+        "CN": "拒绝"
+    },
+    "sndOffer": {
+        "CN": "{who} 想为你应用音效设置：\n{list}\n播放时这些网站可能看到你的 IP。\n接受后请到“音效设置”检查网址，确认安全再自行允许；未允许的网址不会播放。"
+    },
+    "sndOfferDone": {
+        "CN": "✅ 已应用 {who} 的音效设置"
+    },
+    "sndOfferDenied": {
+        "CN": "已拒绝 {who} 的音效设置，原本的音效保持不变"
+    },
+    "sndOfferGone": {
+        "CN": "这个音效请求已失效或无法应用"
+    },
+    "resAwait": {
+        "CN": "等待对方同意"
+    },
     "errSoundRead": {
         "CN": "⚠️ HSC 无法读取音效文件"
     },

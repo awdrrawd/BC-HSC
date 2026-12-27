@@ -182,7 +182,7 @@ function mergeReports(local, peer) {
         const theirs = peer?.[id];
         if (!theirs || !['ok', 'partial'].includes(mine.status)) return [id, mine];
         const out = { ...mine };
-        if (['partial', 'denied', 'failed'].includes(theirs.status)) out.status = theirs.status;
+        if (['partial', 'denied', 'failed', 'waiting'].includes(theirs.status)) out.status = theirs.status;
         const extra = Array.isArray(theirs.denied) ? theirs.denied.filter(c => cats.includes(c)) : [];
         out.denied = [...new Set([...(mine.denied || []), ...extra])];
         out.pending = count(theirs.pending);

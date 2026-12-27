@@ -8,7 +8,7 @@ import { resolveWhitelistNumbers } from '../ui/panel.js';
 import { hscServerSend } from './net.js';
 import { warnOnce } from '../util/diag.js';
 import { waitUntil } from '../util/wait.js';
-import { countUntrusted, listUntrusted, trustSounds } from './sound-trust.js';
+import { countUntrusted } from './sound-trust.js';
 import { showResultDialog, showSectionDialog } from '../ui/transfer-dialog.js';
 
     // ════════════════════════════════════════
@@ -370,15 +370,12 @@ import { showResultDialog, showSectionDialog } from '../ui/transfer-dialog.js';
             const present = presentSections(saved);
             if (!present.length) { showResultDialog(null, [ui('resNone')]); return; }
             showSectionDialog({
-                title: ui('xferImportTitle'), confirmLabel: ui('importBtn'),
+                title: ui('xferImportTitle'), confirmLabel: ui('importBtn'), guard: { sounds: ui('sndImportWarn') },
                 disabled: Object.fromEntries(SECTION_IDS.filter(id => !present.includes(id)).map(id => [id, ui('secAbsent')])),
                 onConfirm: sections => {
                     try {
-                        // 別人套用、仍待許可的網址不能因為自己匯入而順便放行
-                        const held = listUntrusted(CONFIG.sounds);
+                        // 匯入檔可能是別人分享的：不自動允許任何網址
                         const { settings, sounds, applied, report } = mergeImport(CONFIG, saved, { sections });
-                        // 本人匯入自己選的檔案 → 其中的網址直接許可
-                        if (applied.includes('sounds')) trustSounds(listUntrusted(sounds).filter(url => !held.includes(url)));
                         if (applied.length) applySettings(settings, sounds);
                         if (applied.includes('sounds')) report.sounds.pending = countUntrusted(sounds);
                         showResultDialog(report, applied.length ? [] : [ui('resNone')]);

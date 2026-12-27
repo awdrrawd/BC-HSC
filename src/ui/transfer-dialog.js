@@ -7,7 +7,7 @@ import { HSC_Z } from '../util/zlayers.js';
 
 const SECTION_LABELS = { basic: 'tab_basic', voice: 'tab_voice', daily: 'tab_daily', state: 'tab_state', expr: 'tab_expr', sounds: 'tab_sounds', texts: 'tab_texts' };
 const PERM_LABELS = { catalyst: 'sec_hypnoText', status: 'sec_statusMsg', trigger: 'sec_triggerWords', wake: 'sec_wakeWord', response: 'sec_hypnoResponse', allowed: 'allowedPhrasesLabel' };
-const STATUS_LABELS = { ok: 'resOk', skipped: 'resSkipped', absent: 'resAbsent', denied: 'resDenied', partial: 'resPartial', failed: 'resFailed' };
+const STATUS_LABELS = { ok: 'resOk', skipped: 'resSkipped', absent: 'resAbsent', denied: 'resDenied', partial: 'resPartial', failed: 'resFailed', waiting: 'resAwait' };
 
 let current = null;   // { el, onKey }
 
@@ -47,10 +47,23 @@ function open(title) {
     return { body, footer };
 }
 
+// 疊在目前小窗口上的警告框
+function warn(message, onAgree) {
+    const layer = node('div', 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,0,15,0.7)');
+    const panel = node('div', 'box-sizing:border-box;width:min(400px,88vw);max-height:80vh;overflow-y:auto;padding:20px;border-radius:12px;background:#2a0d36;border:2px solid #e0a020');
+    const footer = node('div', 'display:flex;gap:14px;justify-content:center;margin-top:16px');
+    footer.append(button(ui('agree'), '#8E44A1', () => { layer.remove(); onAgree(); }), button(ui('decline'), '#4a2030', () => layer.remove()));
+    panel.append(node('div', 'white-space:pre-line', message), footer);
+    layer.appendChild(panel);
+    current.el.appendChild(layer);
+    layer.style.color = '#ffddee';
+    layer.style.font = current.el.firstChild.style.font;
+}
+
 /**
- * 勾選項目視窗。disabled: { id: 原因 }、notes: { id: 說明 }。預設全選可用項目。
+ * 勾選項目視窗。disabled: { id: 原因 }、notes: { id: 說明 }。預設全選可用項目；guard: { id: 警告 } 的項目預設不勾，勾選時要先同意警告。
  */
-export function showSectionDialog({ title, message, confirmLabel, disabled = {}, notes = {}, onConfirm }) {
+export function showSectionDialog({ title, message, confirmLabel, disabled = {}, notes = {}, guard = {}, onConfirm }) {
     const { body, footer } = open(title);
     if (message) body.appendChild(node('div', 'margin-bottom:10px;white-space:pre-line', message));
     const boxes = new Map();
@@ -67,9 +80,12 @@ export function showSectionDialog({ title, message, confirmLabel, disabled = {},
         const row = node('label', `display:flex;gap:10px;align-items:flex-start;padding:5px 2px;cursor:${disabled[id] ? 'not-allowed' : 'pointer'};opacity:${disabled[id] ? '0.45' : '1'}`);
         const box = node('input', 'margin:4px 0 0;width:16px;height:16px;accent-color:#b060c0');
         box.type = 'checkbox';
-        box.checked = !disabled[id];
+        box.checked = !disabled[id] && !guard[id];
         box.disabled = !!disabled[id];
-        box.addEventListener('change', sync);
+        box.addEventListener('change', () => {
+            if (guard[id] && box.checked) { box.checked = false; warn(guard[id], () => { box.checked = true; sync(); }); }
+            sync();
+        });
         boxes.set(id, box);
         const text = node('div', '', ui(SECTION_LABELS[id]));
         const note = disabled[id] || notes[id];

@@ -79,7 +79,9 @@ const { soundUrl } = await import('../src/util/icons.js');
 assert.ok(!isSoundTrusted('https://other.example/a.mp3'));
 assert.ok(isSoundTrusted('idb:x'));
 assert.ok(isSoundTrusted(soundUrl('a.mp3')));
-assert.ok(!isSoundTrusted(soundUrl('../../../../evil/repo/a.mp3')));
+// 跳出內建資料夾後不算內建，但 jsDelivr 屬安全來源（免詢問，播放前仍檢測內容）
+assert.ok(isSoundTrusted(soundUrl('../../../../evil/repo/a.mp3')));
+assert.ok(!isSoundTrusted(soundUrl('../../../../evil/repo/a.exe')));
 // 一鍵許可：重複網址只列一次，內建與本機音效不列入
 const incomingSounds = { hypno: ['', 'https://new.example/c.mp3', 'idb:x'], voice: ['https://new.example/c.mp3', 'https://new.example/d.mp3', soundUrl('a.mp3')] };
 assert.equal(countUntrusted(incomingSounds), 2);

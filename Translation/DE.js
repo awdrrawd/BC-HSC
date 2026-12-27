@@ -173,6 +173,48 @@
     "errSoundStore": {
         "DE": "⚠️ HSC konnte den Sound nicht speichern (Speicher voll oder nicht verfügbar)"
     },
+    "sndCheckFail": {
+        "DE": "⚠️ Ton kann nicht abgespielt werden ({reason}): {url}"
+    },
+    "sndReasonType": {
+        "DE": "kein unterstütztes Audioformat"
+    },
+    "sndReasonMismatch": {
+        "DE": "Dateiendung passt nicht zum Inhalt"
+    },
+    "sndReasonSize": {
+        "DE": "größer als 5 MB"
+    },
+    "sndReasonNetwork": {
+        "DE": "Download fehlgeschlagen; prüfe die URL und ob die Website Cross-Origin-Zugriff erlaubt"
+    },
+    "sndImportWarn": {
+        "DE": "⚠️ Sicherheitswarnung\nImportierte Ton-URLs können von jemand anderem stammen. Beim Abspielen kann die Website deine IP sehen.\nPrüfe die URLs nach dem Import unter „Töne“ und erlaube sie selbst.\nTöne importieren?"
+    },
+    "sndRemoteWarn": {
+        "DE": "⚠️ Töne werden nur übernommen, wenn die andere Person zustimmt.\nAndere ausgewählte Punkte gelten sofort; du musst nicht warten."
+    },
+    "agree": {
+        "DE": "Zustimmen"
+    },
+    "decline": {
+        "DE": "Ablehnen"
+    },
+    "sndOffer": {
+        "DE": "{who} möchte deine Töne einstellen:\n{list}\nDiese Websites können beim Abspielen deine IP sehen.\nPrüfe die URLs nach dem Zustimmen unter „Töne“ und erlaube sie selbst; nicht erlaubte URLs werden nicht abgespielt."
+    },
+    "sndOfferDone": {
+        "DE": "✅ Toneinstellungen von {who} übernommen"
+    },
+    "sndOfferDenied": {
+        "DE": "Toneinstellungen von {who} abgelehnt; deine Töne bleiben unverändert"
+    },
+    "sndOfferGone": {
+        "DE": "Diese Tonanfrage ist abgelaufen oder kann nicht übernommen werden"
+    },
+    "resAwait": {
+        "DE": "Warte auf Zustimmung"
+    },
     "errSoundRead": {
         "DE": "⚠️ HSC konnte die Sounddatei nicht lesen"
     },

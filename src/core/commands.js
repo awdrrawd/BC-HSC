@@ -10,7 +10,7 @@ import { warnOnce } from '../util/diag.js';
     //  /hsc 指令系統
     // ════════════════════════════════════════
     // timeoutMs: 若 > 0，訊息在 N 毫秒後自動淡出移除
-    function printChat(text, timeoutMs = 0) {
+    function printChat(text, timeoutMs = 0, actions = []) {
         try {
             const log = document.getElementById('TextAreaChatLog');
             if (!log) throw new Error('no log');
@@ -34,6 +34,16 @@ import { warnOnce } from '../util/diag.js';
             prefix.style.cssText = 'opacity:0.6;font-size:0.85em';
             prefix.textContent = '🌀 HSC';
             el.append(prefix, document.createTextNode('　' + String(text)));
+            // 可直接在聊天室操作的按鈕；按過一次即移除
+            const buttons = actions.map(({ label, onClick }) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = label;
+                b.style.cssText = 'margin:4px 8px 0 0;padding:3px 14px;cursor:pointer;font:inherit;border:1px solid rgb(162,71,255);border-radius:6px';
+                b.addEventListener('click', () => { buttons.forEach(x => x.remove()); onClick(); });
+                return b;
+            });
+            if (buttons.length) el.append(document.createTextNode('\n'), ...buttons);
             log.appendChild(el);
             log.scrollTop = log.scrollHeight;
             if (timeoutMs > 0) {
