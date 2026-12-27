@@ -173,6 +173,48 @@
     "errSoundStore": {
         "FR": "⚠️ HSC n’a pas pu enregistrer le son (stockage plein ou indisponible)"
     },
+    "sndCheckFail": {
+        "FR": "⚠️ Impossible de lire le son ({reason}) : {url}"
+    },
+    "sndReasonType": {
+        "FR": "format audio non pris en charge"
+    },
+    "sndReasonMismatch": {
+        "FR": "l’extension ne correspond pas au contenu"
+    },
+    "sndReasonSize": {
+        "FR": "plus de 5 Mo"
+    },
+    "sndReasonNetwork": {
+        "FR": "échec du téléchargement ; vérifiez l’URL et si le site autorise l’accès inter-origines"
+    },
+    "sndImportWarn": {
+        "FR": "⚠️ Avertissement de sécurité\nLes URL de sons importées peuvent provenir de quelqu’un d’autre. Lors de la lecture, le site peut voir votre IP.\nAprès l’import, vérifiez les URL dans « Sons » et autorisez-les vous-même.\nImporter les sons ?"
+    },
+    "sndRemoteWarn": {
+        "FR": "⚠️ Les sons ne sont appliqués que si l’autre personne accepte.\nLes autres éléments sélectionnés s’appliquent immédiatement ; inutile d’attendre."
+    },
+    "agree": {
+        "FR": "Accepter"
+    },
+    "decline": {
+        "FR": "Refuser"
+    },
+    "sndOffer": {
+        "FR": "{who} souhaite configurer vos sons :\n{list}\nCes sites peuvent voir votre IP lors de la lecture.\nAprès avoir accepté, vérifiez les URL dans « Sons » et autorisez-les vous-même ; les URL non autorisées ne seront pas lues."
+    },
+    "sndOfferDone": {
+        "FR": "✅ Réglages sonores de {who} appliqués"
+    },
+    "sndOfferDenied": {
+        "FR": "Réglages sonores de {who} refusés ; vos sons restent inchangés"
+    },
+    "sndOfferGone": {
+        "FR": "Cette demande de son a expiré ou ne peut pas être appliquée"
+    },
+    "resAwait": {
+        "FR": "En attente d’accord"
+    },
     "errSoundRead": {
         "FR": "⚠️ HSC n’a pas pu lire le fichier audio"
     },

@@ -74,7 +74,7 @@ export function importToRemote(num, name, editable) {
         else if (editable.size < Object.keys(TEXT_PERMS).length) notes.texts = ui('secPartialEdit');
         showSectionDialog({
             title: ui('xferImportRemoteTitle', { name }), message: ui('confirmRemoteImport', { name }),
-            confirmLabel: ui('importBtn'), disabled, notes,
+            confirmLabel: ui('importBtn'), disabled, notes, guard: { sounds: ui('sndRemoteWarn') },
             onConfirm: picked => sendImport(num, saved, noTexts ? [...picked, 'texts'] : picked, editable),
         });
     });
@@ -122,14 +122,42 @@ function textKeysFor(sender) {
         .filter(([, cat]) => modes[cat] === 'any' || (modes[cat] === 'whitelist' && whitelist.has(sender)))
         .map(([key]) => key));
 }
+// 音效要本人在聊天室按同意才套用；同一人再次送來時，舊的按鈕失效
+const offers = new Map();   // sender -> { sounds, soundSource? }
+function offerSounds(sender, offer) {
+    offers.set(sender, offer);
+    const urls = [...new Set(Object.values(offer.sounds).flat().filter(v => typeof v === 'string' && /^https?:/i.test(v)))];
+    const answer = accept => () => {
+        if (offers.get(sender) !== offer) { printChat(ui('sndOfferGone'), 8000); return; }
+        offers.delete(sender);
+        const who = nameOf(sender);
+        if (!accept) { printChat(ui('sndOfferDenied', { who })); return; }
+        try {
+            const report = canTransferMine(sender) ? applyRemoteSettings(offer, new Set()) : null;
+            if (report?.sounds?.status !== 'ok') { printChat(ui('sndOfferGone')); return; }
+            printChat(ui('sndOfferDone', { who }));
+            if (report.sounds.pending) printChat(ui('resPendingSound', { n: report.sounds.pending }));
+        } catch (err) { warnOnce('remote-settings:offer', err); printChat(ui('sndOfferGone')); }
+    };
+    printChat(ui('sndOffer', { who: nameOf(sender), list: urls.map(u => u.slice(0, 500)).join('\n') || '—' }), 0,
+        [{ label: ui('agree'), onClick: answer(true) }, { label: ui('decline'), onClick: answer(false) }]);
+}
 function onImport(sender, d) {
-    let report = null;
-    try { if (canTransferMine(sender)) report = applyRemoteSettings(unpack(d.Data), textKeysFor(sender)); }
-    catch (err) { warnOnce('remote-settings:import', err); }
+    let report = null, offer = null;
+    try {
+        if (canTransferMine(sender)) {
+            const { sounds, soundSource, ...rest } = unpack(d.Data);
+            report = applyRemoteSettings(rest, textKeysFor(sender));
+            if (report && sounds && Object.values(sounds).some(Array.isArray)) {
+                offer = { sounds, ...(soundSource !== undefined && { soundSource }) };
+                report.sounds = { status: 'waiting' };
+            }
+        }
+    } catch (err) { warnOnce('remote-settings:import', err); }
     send('HSC_ImportAck', sender, { Ok: !!report, Report: report || undefined });
-    if (!report || !Object.values(report).some(r => r.status === 'ok' || r.status === 'partial')) return;
-    printChat(ui('settingsImportedBy', { who: nameOf(sender) }), 8000);
-    if (report.sounds?.pending) printChat(ui('resPendingSound', { n: report.sounds.pending }), 12000);
+    if (!report) return;
+    if (Object.values(report).some(r => r.status === 'ok' || r.status === 'partial')) printChat(ui('settingsImportedBy', { who: nameOf(sender) }), 8000);
+    if (offer) offerSounds(sender, offer);
 }
 function onImportAck(sender, d) {
     const context = take('import', sender);

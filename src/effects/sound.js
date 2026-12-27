@@ -2,7 +2,8 @@ import { transientEffects } from './lifecycle.js';
 import { notifyUser, printChat } from '../core/commands.js';
 import { CONFIG } from '../core/config.js';
 import { isSoundTrusted } from '../core/sound-trust.js';
-import { soundUrl, fetchAsset } from '../util/icons.js';
+import { soundUrl, fetchAsset, toPagesUrl } from '../util/icons.js';
+import { checkMedia, fetchChecked } from '../core/media-check.js';
 import { EXT } from '../ui/preference.js';
 import { HSCDB, saveSettings } from '../core/storage.js';
 import { ui } from '../expansion/i18n.js';
@@ -106,21 +107,38 @@ import { warnOnce } from '../util/diag.js';
         });
     }
 
+    // 內建音源保留 CDN→Pages 回退；其他網址一律下載後檢測
+    function loadRemoteSound(url) {
+        if (toPagesUrl(url) === url) return fetchChecked(url);
+        return fetchAsset(url, { referrerPolicy: 'no-referrer' }).then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.arrayBuffer();
+        });
+    }
+
+    function failureText(url, err) {
+        const code = err?.name === 'EncodingError' ? 'type' : err?.message;
+        const known = { type: 'sndReasonType', mismatch: 'sndReasonMismatch', size: 'sndReasonSize' };
+        const reason = known[code] ? ui(known[code]) : /^HTTP /.test(code) ? code : ui('sndReasonNetwork');
+        return ui('sndCheckFail', { url, reason });
+    }
+
     // ── 通用音效解析 / 播放（支援 URL 與本機 idb:<id>）──
-    function resolveSoundBuffer(entry) {
+    function resolveSoundBuffer(entry, onError) {
         return new Promise(resolve => {
             if (!isSoundTrusted(entry)) return resolve(null);   // 未許可的網址不連線
             if (_soundBufferCache.has(entry)) return resolve(_soundBufferCache.get(entry));
             const ctx = _getAudioCtx();
             const load = entry.startsWith('idb:')
                 ? HSCDB.get('sounds', entry.slice(4)).then(rec => rec?.bytes ?? null)
-                : fetchAsset(entry, { referrerPolicy: 'no-referrer' }).then(r => {
-                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-                    return r.arrayBuffer();
-                });
+                : loadRemoteSound(entry);
             load.then(ab => ab ? ctx.decodeAudioData(ab.slice(0)) : null)
                 .then(buf => { if (buf) _soundBufferCache.set(entry, buf); resolve(buf); })
-                .catch(err => { warnOnce(`sound:load:${entry}`, err); resolve(null); });
+                .catch(err => {
+                    warnOnce(`sound:load:${entry}`, err);
+                    onError?.(err);
+                    resolve(null);
+                });
         });
     }
     const sources = new Set();
@@ -130,9 +148,9 @@ import { warnOnce } from '../util/diag.js';
         _previewSrc = null;
     });
     let _previewSrc = null;   // 目前的試聽音源（換一個會停掉前一個）
-    function playSoundEntry(entry, vol = 0.8, stopPrev = false) {
+    function playSoundEntry(entry, vol = 0.8, stopPrev = false, onError) {
         const active = transientEffects.checkpoint();
-        resolveSoundBuffer(entry).then(buf => {
+        resolveSoundBuffer(entry, onError).then(buf => {
             if (!active()) return;
             if (!buf) return;
             try {
@@ -164,6 +182,8 @@ import { warnOnce } from '../util/diag.js';
             if (!f) return;
             const r = new FileReader();
             r.onload = async () => {
+                const check = checkMedia(r.result, { url: 'file:///' + encodeURIComponent(f.name) });
+                if (!check.ok) { notifyUser(ui('sndCheckFail', { url: f.name, reason: check.reason })); return; }
                 const id = 'snd_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
                 const name = f.name.replace(/\.[^.]+$/, '');   // 去副檔名當名稱
                 if (!await HSCDB.put('sounds', { id, name, bytes: r.result })) {
@@ -209,6 +229,7 @@ export {
     SND_BASE,
     SOUND_PRESETS,
     SOUND_DEFAULTS,
+    _soundBufferCache,
     _sndNameCache,
     _getAudioCtx,
     applyVolume,
@@ -217,6 +238,7 @@ export {
     playSoundEntry,
     playSoundCategory,
     uploadSoundFile,
+    failureText,
     deleteLocalSound,
     triggerBreathSound,
 };

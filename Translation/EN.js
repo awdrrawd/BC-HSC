@@ -173,6 +173,48 @@
     "errSoundStore": {
         "EN": "⚠️ HSC could not store the sound (local storage full or unavailable)"
     },
+    "sndCheckFail": {
+        "EN": "⚠️ Sound cannot be played ({reason}): {url}"
+    },
+    "sndReasonType": {
+        "EN": "not a supported audio format"
+    },
+    "sndReasonMismatch": {
+        "EN": "extension does not match the content"
+    },
+    "sndReasonSize": {
+        "EN": "larger than 5 MB"
+    },
+    "sndReasonNetwork": {
+        "EN": "download failed; check the URL and whether the site allows cross-origin access"
+    },
+    "sndImportWarn": {
+        "EN": "⚠️ Security warning\nImported sound URLs may come from someone else. When played, the hosting site may see your IP.\nAfter import, check the URLs in Sound settings and allow them yourself.\nImport sounds?"
+    },
+    "sndRemoteWarn": {
+        "EN": "⚠️ Sounds are applied only if the other player agrees.\nOther selected items apply immediately; you do not need to wait."
+    },
+    "agree": {
+        "EN": "Agree"
+    },
+    "decline": {
+        "EN": "Decline"
+    },
+    "sndOffer": {
+        "EN": "{who} wants to set your sounds:\n{list}\nThese sites may see your IP when played.\nAfter accepting, check the URLs in Sound settings and allow them yourself; URLs not allowed will not play."
+    },
+    "sndOfferDone": {
+        "EN": "✅ Applied sound settings from {who}"
+    },
+    "sndOfferDenied": {
+        "EN": "Declined sound settings from {who}; your sounds are unchanged"
+    },
+    "sndOfferGone": {
+        "EN": "This sound request has expired or cannot be applied"
+    },
+    "resAwait": {
+        "EN": "Waiting for consent"
+    },
     "errSoundRead": {
         "EN": "⚠️ HSC could not read the sound file"
     },

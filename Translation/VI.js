@@ -173,6 +173,48 @@
     "errSoundStore": {
         "VI": "⚠️ HSC không lưu được âm thanh (bộ nhớ đầy hoặc không dùng được)"
     },
+    "sndCheckFail": {
+        "VI": "⚠️ Không thể phát âm thanh ({reason}): {url}"
+    },
+    "sndReasonType": {
+        "VI": "định dạng âm thanh không được hỗ trợ"
+    },
+    "sndReasonMismatch": {
+        "VI": "phần mở rộng không khớp với nội dung"
+    },
+    "sndReasonSize": {
+        "VI": "lớn hơn 5 MB"
+    },
+    "sndReasonNetwork": {
+        "VI": "tải xuống thất bại; hãy kiểm tra URL và xem trang web có cho phép truy cập chéo nguồn không"
+    },
+    "sndImportWarn": {
+        "VI": "⚠️ Cảnh báo bảo mật\nURL âm thanh được nhập có thể đến từ người khác. Khi phát, trang web có thể thấy IP của bạn.\nSau khi nhập, hãy kiểm tra URL trong mục “Âm thanh” và tự cho phép.\nNhập âm thanh?"
+    },
+    "sndRemoteWarn": {
+        "VI": "⚠️ Âm thanh chỉ được áp dụng khi người kia đồng ý.\nCác mục đã chọn khác được áp dụng ngay; bạn không cần chờ."
+    },
+    "agree": {
+        "VI": "Đồng ý"
+    },
+    "decline": {
+        "VI": "Từ chối"
+    },
+    "sndOffer": {
+        "VI": "{who} muốn cài đặt âm thanh cho bạn:\n{list}\nCác trang web này có thể thấy IP của bạn khi phát.\nSau khi đồng ý, hãy kiểm tra URL trong mục “Âm thanh” và tự cho phép; URL chưa được cho phép sẽ không phát."
+    },
+    "sndOfferDone": {
+        "VI": "✅ Đã áp dụng cài đặt âm thanh của {who}"
+    },
+    "sndOfferDenied": {
+        "VI": "Đã từ chối cài đặt âm thanh của {who}; âm thanh của bạn không thay đổi"
+    },
+    "sndOfferGone": {
+        "VI": "Yêu cầu âm thanh này đã hết hạn hoặc không thể áp dụng"
+    },
+    "resAwait": {
+        "VI": "Đang chờ đồng ý"
+    },
     "errSoundRead": {
         "VI": "⚠️ HSC không đọc được tệp âm thanh"
     },

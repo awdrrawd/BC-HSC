@@ -173,6 +173,48 @@
     "errSoundStore": {
         "TW": "⚠️ HSC 音效儲存失敗（本機儲存空間不足或無法使用）"
     },
+    "sndCheckFail": {
+        "TW": "⚠️ 音效無法播放（{reason}）：{url}"
+    },
+    "sndReasonType": {
+        "TW": "不是支援的音訊格式"
+    },
+    "sndReasonMismatch": {
+        "TW": "副檔名與實際格式不符"
+    },
+    "sndReasonSize": {
+        "TW": "超過 5 MB"
+    },
+    "sndReasonNetwork": {
+        "TW": "無法下載，請檢查網址或該網站是否允許跨站讀取"
+    },
+    "sndImportWarn": {
+        "TW": "⚠️ 安全警告\n匯入的音效網址可能來自別人分享的設定。播放時，網址所在的網站可能看到你的 IP。\n匯入後請到「音效設定」檢查網址，確認安全再自行允許。\n要匯入音效嗎？"
+    },
+    "sndRemoteWarn": {
+        "TW": "⚠️ 音效需要對方同意才會套用。\n其他勾選的項目會直接套用，你不需要等待對方回覆。"
+    },
+    "agree": {
+        "TW": "同意"
+    },
+    "decline": {
+        "TW": "拒絕"
+    },
+    "sndOffer": {
+        "TW": "{who} 想為你套用音效設定：\n{list}\n播放時這些網站可能看到你的 IP。\n接受後請到「音效設定」檢查網址，確認安全再自行允許；未允許的網址不會播放。"
+    },
+    "sndOfferDone": {
+        "TW": "✅ 已套用 {who} 的音效設定"
+    },
+    "sndOfferDenied": {
+        "TW": "已拒絕 {who} 的音效設定，原本的音效保持不變"
+    },
+    "sndOfferGone": {
+        "TW": "這個音效請求已失效或無法套用"
+    },
+    "resAwait": {
+        "TW": "等待對方同意"
+    },
     "errSoundRead": {
         "TW": "⚠️ HSC 無法讀取音效檔案"
     },

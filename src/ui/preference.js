@@ -7,8 +7,9 @@ import { disableHypno } from '../hypno/hypno.js';
 import { ui } from '../expansion/i18n.js';
 import { clickHeaderControls, closeHeaderPopup, drawHeaderControls } from './header-controls.js';
 import { WL_TOKENS } from './panel.js';
-import { SOUND_DEFAULTS, SOUND_PRESETS, _sndNameCache, deleteLocalSound, playSoundEntry, uploadSoundFile } from '../effects/sound.js';
+import { SOUND_DEFAULTS, SOUND_PRESETS, _sndNameCache, deleteLocalSound, failureText, playSoundEntry, _soundBufferCache, uploadSoundFile } from '../effects/sound.js';
 import { hscConfirm } from './profile.js';
+import { notifyUser } from '../core/commands.js';
 import { countUntrusted, isSoundTrusted, listUntrusted, trustSounds } from '../core/sound-trust.js';
 import { closeTransferDialog } from './transfer-dialog.js';
 import { HSCDB, publishSharedSettings, saveSettings } from '../core/storage.js';
@@ -1089,6 +1090,11 @@ import { toLines } from '../util/text.js';
         _askTrustAll(urls) {
             hscConfirm(ui('sndTrustAllConfirm', { n: urls.length, list: urls.join('\n') }), () => trustSounds(urls));
         },
+        // 本人按 ▶ 試聽：重新下載，失敗時說明原因
+        _testSound(url) {
+            if (/^https?:/i.test(url)) _soundBufferCache.delete(url);
+            playSoundEntry(url, 0.9, true, err => notifyUser(failureText(url, err)));
+        },
         // ════════ 音效設定 ════════
         _run_sounds() {
             const flow = this._layout();
@@ -1144,8 +1150,8 @@ import { toLines } from '../util/text.js';
                         () => {
                             const e = entry || def;
                             if (!e) return;
-                            if (isSoundTrusted(e)) playSoundEntry(e, 0.9, true);
-                            else this._askTrustSound(e, () => playSoundEntry(e, 0.9, true));
+                            if (isSoundTrusted(e)) this._testSound(e);
+                            else this._askTrustSound(e, () => this._testSound(e));
                         });
                     this.btn(S_CLR_X, rowY, 40, ROW_HEIGHT, '✕', '#872626', null,
                         () => { CONFIG.sounds[cat][i] = ''; saveSettings(); });
